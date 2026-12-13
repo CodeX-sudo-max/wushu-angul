@@ -1,0 +1,465 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Angul Wushu Association — Contact Us (Dark Theme)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-orange': '#F96822',
+        'accent': '#F3641D',
+        'light-primary': '#C44400',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBCE',
+        'light-on-primary-container': '#370E00',
+        'light-secondary': '#1A1B21',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#FAF9F6',
+        'light-surface-container': '#F3F4F6',
+        'light-surface-container-high': '#E5E7EB',
+        'light-on-surface': '#111318',
+        'light-on-surface-variant': '#4B5563',
+        'light-outline': '#D1D5DB',
+        'light-outline-variant': '#E5E7EB',
+        'dark-primary': '#C44400',
+        'dark-on-primary': '#FFFFFF',
+        'dark-primary-container': '#591C00',
+        'dark-on-primary-container': '#FFDBCE',
+        'dark-secondary': '#1E2028',
+        'dark-on-secondary': '#F5F5F7',
+        'dark-surface': '#0F1014',
+        'dark-surface-container-low': '#14161C',
+        'dark-surface-container': '#181A20',
+        'dark-surface-container-high': '#22252E',
+        'dark-on-surface': '#F5F5F7',
+        'dark-on-surface-variant': '#9CA3AF',
+        'dark-outline': '#2E313B',
+        'dark-outline-variant': '#22252E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-[1024px] flex flex-col bg-dark-surface text-dark-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Shared Navigation Header -->
+  <header class="sticky top-0 z-40 w-full bg-dark-surface/95 border-b border-dark-outline">
+    <div class="max-w-7xl mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-md">
+      <!-- Brand -->
+      <a href="../home-dark/HomeDark.html" class="flex items-center gap-gutter-sm sm:gap-gutter-md min-w-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDe9sVEWpItNNJR8BPR9hsZDUlnE-8dfT6w4qXQkUpFC8NFUnoZQ91wxch_bC-LQt4vVJp5SQrtAW4xvo-YLsdOvNzr_pOlVsHEXvE9w5ieQZ2a8EDCC3XkTe13KKILKpF22NtTZ-SzE7cXWfedO7ve14CwTAE4SauhEHTQNlfE8mefszL4GT1DnHPIg2FXMsM7fiVe3CcYmstNXAwERKHUI-x0hI-h6ZkqpC0ho41dXBcrqli_VNb4zcJ0" alt="Angul Wushu Association Crest" class="w-10 h-10 sm:w-11 sm:h-11 rounded object-cover border border-dark-outline shrink-0">
+        <div class="flex flex-col min-w-0">
+          <span class="font-title text-title-md font-semibold tracking-tight text-dark-on-surface uppercase truncate" data-design-text-token="title-md">ANGUL WUSHU ASSOCIATION</span>
+          <span class="font-body text-label-md text-dark-on-surface-variant truncate" data-design-text-token="label-md">Angul, Odisha, India</span>
+        </div>
+      </a>
+
+      <!-- Primary Nav -->
+      <nav aria-label="Main navigation" class="hidden lg:flex items-center gap-gutter-lg">
+        <a href="../home-dark/HomeDark.html" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Home</a>
+        <a href="../about-us/AboutUs.html" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">About Us</a>
+        <a href="../news-dark/NewsDark.html" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">News</a>
+        <a href="../events-dark/EventsDark.html" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Events</a>
+        <a href="../gallery-dark/GalleryDark.html" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Gallery</a>
+        <a href="../dojos-dark/DojosDark.html" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Explore Dojos</a>
+
+        <!-- More Dropdown -->
+        <div data-component-id="dropdown-menu-standard" data-component-type="dropdown-menu" data-component-variant="standard" class="relative">
+          <button id="more-menu-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu-list" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-brand-orange hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">More</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_drop_down</span>
+          </button>
+
+          <ul id="more-menu-list" role="menu" hidden class="absolute left-0 mt-gutter-sm w-48 rounded-md bg-dark-surface-container border border-dark-outline divide-y divide-dark-outline-variant shadow-xl z-50 overflow-hidden">
+            <li role="menuitem">
+              <a href="#achievements" class="block px-gutter-md py-gutter-md font-label text-label-lg text-dark-on-surface hover:bg-dark-surface-container-high transition-colors duration-state-change" data-design-text-token="label-lg">Achievements</a>
+            </li>
+            <li role="menuitem">
+              <a href="../faq-dark/FaqDark.html" class="block px-gutter-md py-gutter-md font-label text-label-lg text-dark-on-surface hover:bg-dark-surface-container-high transition-colors duration-state-change" data-design-text-token="label-lg">FAQ</a>
+            </li>
+            <li role="menuitem">
+              <a href="ContactDark.html" class="block px-gutter-md py-gutter-md font-label text-label-lg text-brand-orange bg-dark-surface-container-high transition-colors duration-state-change" data-design-text-token="label-lg">Contact Us</a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- Header Right Controls -->
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a href="../contact-light/ContactLight.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Switch to light theme" class="inline-flex items-center justify-center w-10 h-10 rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span>
+        </a>
+
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" aria-label="Share page" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-md h-10 rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline font-label text-label-lg hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">share</span>
+        </button>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-lg h-10 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg hover:bg-brand-orange transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Login</span>
+        </button>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav id="mobile-nav-drawer" aria-label="Mobile navigation" hidden class="lg:hidden border-t border-dark-outline bg-dark-surface px-page-margin py-gutter-md">
+      <div class="flex flex-col gap-gutter-sm">
+        <a href="../home-dark/HomeDark.html" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Home</a>
+        <a href="../about-us/AboutUs.html" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">About Us</a>
+        <a href="../news-dark/NewsDark.html" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">News</a>
+        <a href="../events-dark/EventsDark.html" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Events</a>
+        <a href="../gallery-dark/GalleryDark.html" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Gallery</a>
+        <a href="../dojos-dark/DojosDark.html" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Explore Dojos</a>
+        <div class="pt-gutter-xs border-t border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <a href="#achievements" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Achievements</a>
+          <a href="../faq-dark/FaqDark.html" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">FAQ</a>
+          <a href="ContactDark.html" class="py-gutter-xs font-label text-label-lg text-brand-orange" data-design-text-token="label-lg">Contact Us</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="relative flex-1 flex flex-col overflow-hidden">
+    <!-- Subtle Warm Atmospheric Glow -->
+    <div aria-hidden="true" class="absolute inset-0 pointer-events-none select-none bg-gradient-to-br from-dark-primary-container/20 via-dark-surface to-dark-primary-container/15"></div>
+
+    <!-- Contact Section -->
+    <section aria-labelledby="contact-heading" class="relative z-10 max-w-5xl mx-auto w-full px-page-margin py-section flex flex-col gap-12">
+      <!-- Page Header -->
+      <div class="flex flex-col items-center text-center gap-gutter-sm">
+        <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-dark-primary-container border border-brand-orange/50 text-dark-on-primary-container font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">
+          01 / CONTACT
+        </span>
+        <h1 id="contact-heading" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-dark-on-surface uppercase tracking-tight text-balance">
+          CONTACT US
+        </h1>
+        <p class="font-body text-body-md text-dark-on-surface-variant max-w-xl text-pretty" data-design-text-token="body-md">
+          Get in touch with Wushu Association of Angul for athlete registration, competitions, and training.
+        </p>
+      </div>
+
+      <!-- 2-Column Contact Details & Enquiry Form -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl items-stretch">
+        <!-- Left Card: Contact Details -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-dark-surface-container border border-brand-orange/55 p-gutter-xl flex flex-col justify-between gap-gutter-lg shadow-xl">
+          <div class="flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-md text-dark-on-surface uppercase" data-design-text-token="headline-md">
+              CONTACT DETAILS
+            </h2>
+
+            <div class="divide-y divide-dark-outline">
+              <!-- Address -->
+              <div class="py-gutter-md flex items-start gap-gutter-md">
+                <div class="w-9 h-9 rounded bg-dark-primary-container border border-brand-orange/50 flex items-center justify-center text-brand-orange shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">location_on</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Official Association Address</span>
+                  <p class="font-body text-body-md text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                    Angul Sports Complex, Stadium Road, Angul, Odisha 7511122
+                  </p>
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div class="py-gutter-md flex items-start gap-gutter-md">
+                <div class="w-9 h-9 rounded bg-dark-primary-container border border-brand-orange/50 flex items-center justify-center text-brand-orange shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">mail</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Email</span>
+                  <a href="mailto:contact@angulwushu.org" class="font-body text-body-md text-dark-on-surface-variant hover:text-brand-orange transition-colors duration-state-change" data-design-text-token="body-md">
+                    contact@angulwushu.org
+                  </a>
+                </div>
+              </div>
+
+              <!-- Phone -->
+              <div class="py-gutter-md flex items-start gap-gutter-md">
+                <div class="w-9 h-9 rounded bg-dark-primary-container border border-brand-orange/50 flex items-center justify-center text-brand-orange shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Phone</span>
+                  <a href="tel:+919437284521" class="font-body text-body-md text-dark-on-surface-variant hover:text-brand-orange transition-colors duration-state-change tabular-nums" data-design-text-token="body-md">
+                    +91 94372 84521
+                  </a>
+                </div>
+              </div>
+
+              <!-- District -->
+              <div class="py-gutter-md flex items-start gap-gutter-md">
+                <div class="w-9 h-9 rounded bg-dark-primary-container border border-brand-orange/50 flex items-center justify-center text-brand-orange shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">explore</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">District</span>
+                  <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+                    Angul, Odisha, India
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Map Preview -->
+            <div class="rounded-md overflow-hidden border border-dark-outline">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBzB4zBiy6hmyZvtVTDdw2x1IJulyqtjCAyodq_CBDfKBgaujq6F9oWdt5MIKrUdTDj7kqZ6zn_hqb3pybiFUvsLUaBSynV_LQBRIaTLVNBFVuwnvdmFY1ljTkWExxzhlYtRslpXukZ00ulufk05uahp_BtYOutma1A-6-QOjls0dHbt6EqIwVGjUwfgWKxMAt4nK_9g1qlgPM1I7v58-rihsRauGymDu82xTXayw_f-WaUJEc7LDU6LBQ" alt="Map showing Angul Sports Complex on Stadium Road near NH 55 in Angul, Odisha" class="w-full h-48 object-cover object-center">
+            </div>
+          </div>
+
+          <a href="https://maps.google.com/?q=Angul+Sports+Complex+Odisha" target="_blank" rel="noopener noreferrer" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full h-11 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm hover:bg-brand-orange transition-colors duration-state-change uppercase">
+            <span data-design-text-token="label-lg">VIEW DIRECTIONS</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+
+        <!-- Right Card: Send an Enquiry -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-dark-surface-container border border-brand-orange/55 p-gutter-xl flex flex-col justify-between gap-gutter-lg shadow-xl">
+          <div class="flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-md text-dark-on-surface uppercase" data-design-text-token="headline-md">
+              SEND AN ENQUIRY
+            </h2>
+
+            <form id="contact-enquiry-form" class="flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="contact-full-name" class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Full Name</label>
+                <input id="contact-full-name" type="text" required placeholder="Enter your full name" class="w-full h-11 px-gutter-md rounded bg-dark-surface-container-low text-dark-on-surface border border-dark-outline font-body text-body-md placeholder:text-dark-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus:border-brand-orange">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="contact-email" class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Email Address</label>
+                <input id="contact-email" type="email" required placeholder="Enter your email address" class="w-full h-11 px-gutter-md rounded bg-dark-surface-container-low text-dark-on-surface border border-dark-outline font-body text-body-md placeholder:text-dark-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus:border-brand-orange">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="contact-phone" class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Phone Number</label>
+                <input id="contact-phone" type="tel" required placeholder="Enter your phone number" class="w-full h-11 px-gutter-md rounded bg-dark-surface-container-low text-dark-on-surface border border-dark-outline font-body text-body-md placeholder:text-dark-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus:border-brand-orange">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="contact-query-type" class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Type of Query</label>
+                <select id="contact-query-type" class="w-full h-11 px-gutter-md rounded bg-dark-surface-container-low text-dark-on-surface border border-dark-outline font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus:border-brand-orange">
+                  <option value="athlete-registration">Athlete Registration &amp; Membership</option>
+                  <option value="join-dojo">Join a Training Center / Dojo</option>
+                  <option value="tournaments">Tournaments, Trials &amp; Championships</option>
+                  <option value="affiliate-dojo">Affiliate a New Dojo / Club</option>
+                  <option value="feature-dojo">Get My Dojo Featured</option>
+                  <option value="belt-grading">Belt Grading &amp; Certification</option>
+                  <option value="coaching-seminars">Coaching &amp; Referee Seminars</option>
+                  <option value="school-programs">School / College Self-Defense Programs</option>
+                  <option value="sponsorship-media">Sponsorship &amp; Media Inquiries</option>
+                  <option value="general">General Inquiry &amp; Support</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="contact-subject" class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Subject</label>
+                <input id="contact-subject" type="text" required placeholder="What is your enquiry about?" class="w-full h-11 px-gutter-md rounded bg-dark-surface-container-low text-dark-on-surface border border-dark-outline font-body text-body-md placeholder:text-dark-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus:border-brand-orange">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="contact-message" class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Message</label>
+                <textarea id="contact-message" rows="4" required placeholder="Write your message..." class="w-full px-gutter-md py-gutter-sm rounded bg-dark-surface-container-low text-dark-on-surface border border-dark-outline font-body text-body-md placeholder:text-dark-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus:border-brand-orange"></textarea>
+              </div>
+
+              <p id="contact-form-status" hidden class="font-body text-body-md text-brand-orange" data-design-text-token="body-md">
+                Thank you! Your message has been sent to the Angul Wushu Association secretariat.
+              </p>
+
+              <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full h-11 mt-gutter-xs rounded bg-dark-primary text-dark-on-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm hover:bg-brand-orange transition-colors duration-state-change uppercase">
+                <span data-design-text-token="label-lg">SEND MESSAGE</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </form>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="relative z-10 w-full bg-dark-surface-container-low border-t border-dark-outline">
+    <div class="max-w-7xl mx-auto px-page-margin py-12">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl">
+        <!-- Col 1: Brand & Affiliation -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDe9sVEWpItNNJR8BPR9hsZDUlnE-8dfT6w4qXQkUpFC8NFUnoZQ91wxch_bC-LQt4vVJp5SQrtAW4xvo-YLsdOvNzr_pOlVsHEXvE9w5ieQZ2a8EDCC3XkTe13KKILKpF22NtTZ-SzE7cXWfedO7ve14CwTAE4SauhEHTQNlfE8mefszL4GT1DnHPIg2FXMsM7fiVe3CcYmstNXAwERKHUI-x0hI-h6ZkqpC0ho41dXBcrqli_VNb4zcJ0" alt="Angul Wushu Association Logo" class="w-10 h-10 rounded object-cover border border-dark-outline">
+            <span class="font-title text-title-md font-semibold text-dark-on-surface uppercase" data-design-text-token="title-md">ANGUL WUSHU ASSOCIATION</span>
+          </div>
+          <p class="font-body text-body-md text-dark-on-surface-variant max-w-xs" data-design-text-token="body-md">
+            Affiliated with Odisha Wushu Association &amp; Wushu Association of India
+          </p>
+        </div>
+
+        <!-- Col 2: Quick Links -->
+        <div class="flex flex-col gap-gutter-sm">
+          <h2 class="font-title text-title-md font-semibold text-dark-on-surface mb-gutter-xs" data-design-text-token="title-md">Quick Links</h2>
+          <a href="../dojos-dark/DojosDark.html" class="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-md">Dojo Directory</a>
+          <a href="#achievements" class="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-md">Achievements</a>
+          <a href="../events-dark/EventsDark.html" class="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-md">Events &amp; News</a>
+          <a href="#rules" class="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-md">Rules &amp; Regulations</a>
+        </div>
+
+        <!-- Col 3: Newsletter -->
+        <div class="flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-md font-semibold text-dark-on-surface" data-design-text-token="title-md">Newsletter</h2>
+          <form class="flex items-center gap-gutter-sm" onsubmit="event.preventDefault();">
+            <input type="email" placeholder="Your email address" aria-label="Your email address" class="flex-1 min-w-0 px-gutter-md py-gutter-sm rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline font-body text-body-md placeholder:text-dark-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus:border-brand-orange">
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="px-gutter-lg py-gutter-sm rounded bg-dark-primary text-dark-on-primary font-label text-label-lg hover:bg-brand-orange transition-colors duration-state-change shrink-0">
+              <span data-design-text-token="label-lg">Subscribe</span>
+            </button>
+          </form>
+          <div class="flex items-center gap-gutter-md text-dark-on-surface-variant font-body text-body-md">
+            <a href="#facebook" class="hover:text-dark-on-surface" data-design-text-token="body-md">Facebook</a>
+            <a href="#x" class="hover:text-dark-on-surface" data-design-text-token="body-md">X</a>
+            <a href="#instagram" class="hover:text-dark-on-surface" data-design-text-token="body-md">Instagram</a>
+            <a href="#youtube" class="hover:text-dark-on-surface" data-design-text-token="body-md">YouTube</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-dark-outline text-center flex flex-col gap-gutter-xs">
+        <p class="font-body text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">
+          © 2026 Angul Wushu Association. All rights reserved.
+        </p>
+        <p class="font-body text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">
+          Affiliated with Odisha Wushu Association &amp; Recognized by District Sports Office, Angul, Government of Odisha
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const moreTrigger = document.getElementById('more-menu-trigger');
+      const moreMenu = document.getElementById('more-menu-list');
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileNavDrawer = document.getElementById('mobile-nav-drawer');
+
+      if (moreTrigger && moreMenu) {
+        moreTrigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const isOpen = !moreMenu.hasAttribute('hidden');
+          if (isOpen) {
+            moreMenu.setAttribute('hidden', '');
+            moreTrigger.setAttribute('aria-expanded', 'false');
+          } else {
+            moreMenu.removeAttribute('hidden');
+            moreTrigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+
+        document.addEventListener('click', function (e) {
+          if (!moreMenu.contains(e.target) && e.target !== moreTrigger) {
+            moreMenu.setAttribute('hidden', '');
+            moreTrigger.setAttribute('aria-expanded', 'false');
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            moreMenu.setAttribute('hidden', '');
+            moreTrigger.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      if (mobileMenuBtn && mobileNavDrawer) {
+        mobileMenuBtn.addEventListener('click', function () {
+          const isHidden = mobileNavDrawer.hasAttribute('hidden');
+          if (isHidden) {
+            mobileNavDrawer.removeAttribute('hidden');
+            mobileMenuBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            mobileNavDrawer.setAttribute('hidden', '');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      const contactForm = document.getElementById('contact-enquiry-form');
+      const contactStatus = document.getElementById('contact-form-status');
+      if (contactForm && contactStatus) {
+        contactForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          contactStatus.removeAttribute('hidden');
+          contactForm.reset();
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

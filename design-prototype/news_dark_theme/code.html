@@ -1,0 +1,546 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Angul Wushu Association — News (Dark Theme)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-orange': '#F96822',
+        'accent': '#F3641D',
+        'light-primary': '#C44400',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBCE',
+        'light-on-primary-container': '#370E00',
+        'light-secondary': '#1A1B21',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#FAF9F6',
+        'light-surface-container': '#F3F4F6',
+        'light-surface-container-high': '#E5E7EB',
+        'light-on-surface': '#111318',
+        'light-on-surface-variant': '#4B5563',
+        'light-outline': '#D1D5DB',
+        'light-outline-variant': '#E5E7EB',
+        'dark-primary': '#C44400',
+        'dark-on-primary': '#FFFFFF',
+        'dark-primary-container': '#591C00',
+        'dark-on-primary-container': '#FFDBCE',
+        'dark-secondary': '#1E2028',
+        'dark-on-secondary': '#F5F5F7',
+        'dark-surface': '#0F1014',
+        'dark-surface-container-low': '#14161C',
+        'dark-surface-container': '#181A20',
+        'dark-surface-container-high': '#22252E',
+        'dark-on-surface': '#F5F5F7',
+        'dark-on-surface-variant': '#9CA3AF',
+        'dark-outline': '#2E313B',
+        'dark-outline-variant': '#22252E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-[1024px] flex flex-col bg-dark-surface text-dark-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Shared Navigation Header -->
+  <header class="sticky top-0 z-40 w-full bg-dark-surface/95 border-b border-dark-outline">
+    <div class="max-w-7xl mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-md">
+      <!-- Brand -->
+      <a href="../home-dark/HomeDark.html" class="flex items-center gap-gutter-sm sm:gap-gutter-md min-w-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDe9sVEWpItNNJR8BPR9hsZDUlnE-8dfT6w4qXQkUpFC8NFUnoZQ91wxch_bC-LQt4vVJp5SQrtAW4xvo-YLsdOvNzr_pOlVsHEXvE9w5ieQZ2a8EDCC3XkTe13KKILKpF22NtTZ-SzE7cXWfedO7ve14CwTAE4SauhEHTQNlfE8mefszL4GT1DnHPIg2FXMsM7fiVe3CcYmstNXAwERKHUI-x0hI-h6ZkqpC0ho41dXBcrqli_VNb4zcJ0" alt="Angul Wushu Association Crest" class="w-10 h-10 sm:w-11 sm:h-11 rounded object-cover border border-dark-outline shrink-0">
+        <div class="flex flex-col min-w-0">
+          <span class="font-title text-title-md font-semibold tracking-tight text-dark-on-surface uppercase truncate" data-design-text-token="title-md">ANGUL WUSHU ASSOCIATION</span>
+          <span class="font-body text-label-md text-dark-on-surface-variant truncate" data-design-text-token="label-md">Angul, Odisha, India</span>
+        </div>
+      </a>
+
+      <!-- Primary Nav -->
+      <nav aria-label="Main navigation" class="hidden lg:flex items-center gap-gutter-lg">
+        <a href="../home-dark/HomeDark.html" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Home</a>
+        <a href="../about-us/AboutUs.html" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">About Us</a>
+        <a href="NewsDark.html" class="font-label text-label-lg text-brand-orange transition-colors duration-state-change" data-design-text-token="label-lg">News</a>
+        <a href="#events" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Events</a>
+        <a href="#gallery" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Gallery</a>
+        <a href="#dojos" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Explore Dojos</a>
+
+        <!-- More Dropdown -->
+        <div data-component-id="dropdown-menu-standard" data-component-type="dropdown-menu" data-component-variant="standard" class="relative">
+          <button id="more-menu-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu-list" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">More</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_drop_down</span>
+          </button>
+
+          <ul id="more-menu-list" role="menu" hidden class="absolute left-0 mt-gutter-sm w-48 rounded-md bg-dark-surface-container border border-dark-outline divide-y divide-dark-outline-variant shadow-xl z-50 overflow-hidden">
+            <li role="menuitem">
+              <a href="#achievements" class="block px-gutter-md py-gutter-md font-label text-label-lg text-dark-on-surface hover:bg-dark-surface-container-high transition-colors duration-state-change" data-design-text-token="label-lg">Achievements</a>
+            </li>
+            <li role="menuitem">
+              <a href="#faq" class="block px-gutter-md py-gutter-md font-label text-label-lg text-dark-on-surface hover:bg-dark-surface-container-high transition-colors duration-state-change" data-design-text-token="label-lg">FAQ</a>
+            </li>
+            <li role="menuitem">
+              <a href="#contact" class="block px-gutter-md py-gutter-md font-label text-label-lg text-dark-on-surface hover:bg-dark-surface-container-high transition-colors duration-state-change" data-design-text-token="label-lg">Contact Us</a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- Header Right Controls -->
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a href="../news-light/NewsLight.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Switch to light theme" class="inline-flex items-center justify-center w-10 h-10 rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span>
+        </a>
+
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" aria-label="Share page" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-md h-10 rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline font-label text-label-lg hover:bg-dark-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">share</span>
+        </button>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-lg h-10 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg hover:bg-brand-orange transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Login</span>
+        </button>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-dark-surface-container text-dark-on-surface border border-dark-outline">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav id="mobile-nav-drawer" aria-label="Mobile navigation" hidden class="lg:hidden border-t border-dark-outline bg-dark-surface px-page-margin py-gutter-md">
+      <div class="flex flex-col gap-gutter-sm">
+        <a href="../home-dark/HomeDark.html" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Home</a>
+        <a href="../about-us/AboutUs.html" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">About Us</a>
+        <a href="NewsDark.html" class="py-gutter-xs font-label text-label-lg text-brand-orange" data-design-text-token="label-lg">News</a>
+        <a href="#events" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Events</a>
+        <a href="#gallery" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Gallery</a>
+        <a href="#dojos" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Explore Dojos</a>
+        <div class="pt-gutter-xs border-t border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <a href="#achievements" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Achievements</a>
+          <a href="#faq" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">FAQ</a>
+          <a href="#contact" class="py-gutter-xs font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Contact Us</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- News Sub-header & Search Bar -->
+  <section class="w-full bg-dark-surface-container-low border-b border-dark-outline">
+    <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+      <h1 class="font-headline text-headline-md font-extrabold text-dark-on-surface uppercase tracking-tight" data-design-text-token="headline-md">NEWS</h1>
+
+      <form id="news-search-form" class="w-full sm:w-80 flex items-center" onsubmit="return false;">
+        <div class="relative flex-1 flex items-center">
+          <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+          <input id="news-search-input" data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="icon" type="search" placeholder="Search announcements, notices, media..." aria-label="Search announcements, notices, media" class="w-full h-10 pl-10 pr-3 rounded bg-dark-surface-container border border-dark-outline font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:outline-none focus:border-brand-orange focus-visible:ring-2 focus-visible:ring-brand-orange">
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main Content Over Exact Dark Dojo Hall Background -->
+  <main class="relative flex-1 overflow-x-clip">
+    <div aria-hidden="true" class="absolute inset-0 z-0 pointer-events-none select-none">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrAyr_p7tcm7_WzX5W1t2I-qHtWRb6k88SLY1hWBQPRen5KG1BLHZJfTLKt_6ePvDGqX_LXJ6vDcYq1-mhWIFTGDK7pv4j46GB0bxNARQzf8d_q-PJuf8aTkEH-b82j-8FSujWTPc3bnnDyT9M0DdIWS8pRrhf3wY2EZ1NRve8gOBBf8ShjqQUnbE2fFBSl75lFBXyLb5gsZJUJwDUFrXO2DHbBBZOanTXcwG2jh7iwjt-AGU3MgpLaQP9k" alt class="w-full h-full object-cover object-center">
+    </div>
+
+    <!-- Section 1: Announcements -->
+    <section class="relative z-10 max-w-7xl mx-auto px-page-margin pt-12 pb-16">
+      <div class="flex flex-col gap-gutter-xs mb-6">
+        <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg font-extrabold text-dark-on-surface uppercase drop-shadow-sm" data-design-text-token="headline-lg">
+          ANNOUNCEMENTS
+        </h2>
+        <p class="font-body text-body-md text-dark-on-surface drop-shadow-sm" data-design-text-token="body-md">
+          Recent official notices, circulars, and attached documents.
+        </p>
+      </div>
+
+      <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-dark-surface-container/85 border border-dark-outline p-gutter-lg md:p-gutter-xl shadow-xl">
+        <ul id="announcements-list" class="divide-y divide-dark-outline-variant">
+          <li class="announcement-item py-gutter-md first:pt-0 flex items-center gap-gutter-md">
+            <span class="w-2 h-2 rounded-full bg-brand-orange shrink-0" aria-hidden="true"></span>
+            <a href="#notice-1" class="font-body text-body-lg text-dark-on-surface hover:text-brand-orange transition-colors duration-state-change" data-design-text-token="body-lg">
+              Angul Squad Secures 12 Medals at 32nd Odisha State Wushu Championship – Official Results &amp; Highlights
+            </a>
+          </li>
+          <li class="announcement-item py-gutter-md flex items-center gap-gutter-md">
+            <span class="w-2 h-2 rounded-full bg-brand-orange shrink-0" aria-hidden="true"></span>
+            <a href="#notice-2" class="font-body text-body-lg text-dark-on-surface hover:text-brand-orange transition-colors duration-state-change" data-design-text-token="body-lg">
+              District Selection Trials for 32nd State Wushu Championship – Schedule &amp; Notice (Reg.)
+            </a>
+          </li>
+          <li class="announcement-item py-gutter-md flex items-center gap-gutter-md">
+            <span class="w-2 h-2 rounded-full bg-brand-orange shrink-0" aria-hidden="true"></span>
+            <a href="#notice-3" class="font-body text-body-lg text-dark-on-surface hover:text-brand-orange transition-colors duration-state-change" data-design-text-token="body-lg">
+              Dojo Affiliation &amp; Renewal Guidelines 2026-27 – Official Circular &amp; Attached Document
+            </a>
+          </li>
+          <li class="announcement-item py-gutter-md flex items-center gap-gutter-md">
+            <span class="w-2 h-2 rounded-full bg-brand-orange shrink-0" aria-hidden="true"></span>
+            <a href="#notice-4" class="font-body text-body-lg text-dark-on-surface hover:text-brand-orange transition-colors duration-state-change" data-design-text-token="body-lg">
+              Asmita Khelo India Wushu Women&#39;s League Concludes Successfully in Angul
+            </a>
+          </li>
+          <li class="announcement-item py-gutter-md flex items-center gap-gutter-md">
+            <span class="w-2 h-2 rounded-full bg-brand-orange shrink-0" aria-hidden="true"></span>
+            <a href="#notice-5" class="font-body text-body-lg text-dark-on-surface hover:text-brand-orange transition-colors duration-state-change" data-design-text-token="body-lg">
+              Mandatory Registration for Angul Athletes at Soubhagya Nagar Office – Reg.
+            </a>
+          </li>
+          <li class="announcement-item extra-notice hidden py-gutter-md flex items-center gap-gutter-md">
+            <span class="w-2 h-2 rounded-full bg-brand-orange shrink-0" aria-hidden="true"></span>
+            <a href="#notice-6" class="font-body text-body-lg text-dark-on-surface hover:text-brand-orange transition-colors duration-state-change" data-design-text-token="body-lg">
+              Odisha State Wushu Judges &amp; Referees Refresher Seminar – Angul Nomination List
+            </a>
+          </li>
+          <li class="announcement-item extra-notice hidden py-gutter-md flex items-center gap-gutter-md">
+            <span class="w-2 h-2 rounded-full bg-brand-orange shrink-0" aria-hidden="true"></span>
+            <a href="#notice-7" class="font-body text-body-lg text-dark-on-surface hover:text-brand-orange transition-colors duration-state-change" data-design-text-token="body-lg">
+              Sub-Junior &amp; Junior Summer Conditioning Camp at Talcher &amp; Angul Indoor Hall
+            </a>
+          </li>
+        </ul>
+
+        <div class="pt-gutter-lg">
+          <button id="view-more-notices-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded bg-dark-primary text-dark-on-primary font-label text-label-lg hover:bg-brand-orange transition-colors duration-state-change">
+            <span id="view-more-notices-label" data-design-text-token="label-lg">View More</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Media Coverage -->
+    <section class="relative z-10 max-w-7xl mx-auto px-page-margin pt-4 pb-16">
+      <div class="flex items-center justify-between gap-gutter-md mb-8">
+        <button id="media-prev-btn" type="button" aria-label="Previous media coverage" class="w-10 h-10 rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface flex items-center justify-center hover:border-brand-orange transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        </button>
+
+        <div class="text-center flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg font-extrabold text-dark-on-surface uppercase drop-shadow-sm" data-design-text-token="headline-lg">
+            MEDIA COVERAGE
+          </h2>
+          <p class="font-body text-body-md text-dark-on-surface drop-shadow-sm" data-design-text-token="body-md">
+            Angul Wushu Association featured across newspapers, official news TV channels, YouTube, and online news.
+          </p>
+        </div>
+
+        <button id="media-next-btn" type="button" aria-label="Next media coverage" class="w-10 h-10 rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface flex items-center justify-center hover:border-brand-orange transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </button>
+      </div>
+
+      <!-- 4-Card Carousel Grid -->
+      <div id="media-carousel-track" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+        <!-- Card 1: OTV -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="media-card h-full rounded-md bg-dark-surface-container/85 border border-dark-outline p-gutter-md flex flex-col justify-between gap-gutter-md shadow-lg">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="relative rounded overflow-hidden border border-dark-outline-variant bg-dark-surface-container-high aspect-video">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCuOY0juGfyYvSAtBXI1JEaJXnw_bpZdkFx8c6OWjR1s0RNjBWsxrf-wjfu208Ca8BOnG-UCWe_VGDOq34TpqHk-h8G0gOiEWq3BTsEq4SUGrI2riX11R-ls5B_bK8rh8uoM2r3y6xGChDpcAXvsy3sufxNefQxqkvO5Ua9_AegUzNsvUPFvL2wBZGpMJPc30JCHIXuAR7Iya4C0QVQhyQ_b2IbywxpaR4GLFW9get34rgAPfvtgduwHQ" alt="OTV News Special on Angul Wushu Association" class="w-full h-full object-cover">
+              <div class="absolute inset-0 flex items-center justify-center bg-dark-surface/30">
+                <span class="w-11 h-11 rounded-full bg-dark-surface/80 text-dark-on-surface flex items-center justify-center border border-dark-outline">
+                  <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+                </span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-dark-on-surface-variant uppercase" data-design-text-token="label-sm">TV NEWS • OTV</span>
+              <h3 class="font-title text-title-md font-bold text-dark-on-surface" data-design-text-token="title-md">
+                OTV News Special: Angul Wushu Association&#39;s Grassroots Talent Hunt &amp; Training Camp
+              </h3>
+            </div>
+          </div>
+          <a href="#otv-video" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-brand-orange hover:underline" data-design-text-token="label-md">
+            <span>Watch Video</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+
+        <!-- Card 2: The Samaja -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="media-card h-full rounded-md bg-dark-surface-container/85 border border-dark-outline p-gutter-md flex flex-col justify-between gap-gutter-md shadow-lg">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="relative rounded overflow-hidden border border-dark-outline-variant bg-dark-surface-container-high aspect-video">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCAiSPJcsPDMA2uswtDgAJ5_fmR4hHMFH1MgYkcqIu6yydbKPUqeplUlOBZSafGsTv3prNAxE-XaYsiphLehb1ZjaOH8pOhAGVfRYCOs-TccKsQ86E0mP39cdLg7zdveWTx-2bOtTo8z6Rpm3QDLxNX5glKHps-wbYTclFQgsHyQaynYssle0tW7l4NWGo3i5zn0fofO2YemVQNO1U-m-7h3VD94OAZweo0kxLAFLqobOi5AU4jeovwIFuRGA" alt="The Samaja newspaper feature on Angul Martial Artists" class="w-full h-full object-cover">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-dark-on-surface-variant uppercase" data-design-text-token="label-sm">NEWSPAPER • THE SAMAJA</span>
+              <h3 class="font-title text-title-md font-bold text-dark-on-surface" data-design-text-token="title-md">
+                The Samaja: Angul Martial Artists Dominate State Wushu Championship
+              </h3>
+            </div>
+          </div>
+          <a href="#samaja-article" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-brand-orange hover:underline" data-design-text-token="label-md">
+            <span>Read Article</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+
+        <!-- Card 3: YouTube Broadcast -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="media-card h-full rounded-md bg-dark-surface-container/85 border border-dark-outline p-gutter-md flex flex-col justify-between gap-gutter-md shadow-lg">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="relative rounded overflow-hidden border border-dark-outline-variant bg-dark-surface-container-high aspect-video">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBcDxlK1e2pZ2OUd0BrAVh3EcMK_qdqVjaTq7NFQxw1vGPcMSLAYYU0rlVgcRyO2el0xVKsEE57GqVTruGGg7qvCgK0Jmd5BHcxRkxwQEBGgsAQX9-xi6Gj7PeW5EfA-vabQjijoNKxaO-3HXW-F2N5xklits1VpdInB9bE1qeAzfOrFI9rCvAmFBekZhI-hovUrtcTuKJVDUc2Cy2wki_LJwh0zrHhy7s_98P4fCatqSs-7OnXJsYdszDOem8" alt="Angul Wushu Association Annual Championship YouTube Broadcast" class="w-full h-full object-cover">
+              <div class="absolute inset-0 flex items-center justify-center bg-dark-surface/20">
+                <span class="w-12 h-9 rounded-md bg-dark-primary text-dark-on-primary flex items-center justify-center shadow">
+                  <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+                </span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-dark-on-surface-variant uppercase" data-design-text-token="label-sm">YOUTUBE BROADCAST</span>
+              <h3 class="font-title text-title-md font-bold text-dark-on-surface" data-design-text-token="title-md">
+                Angul Wushu Association Annual Championship &amp; Demonstration Match
+              </h3>
+            </div>
+          </div>
+          <a href="#youtube-broadcast" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-brand-orange hover:underline" data-design-text-token="label-md">
+            <span>Watch Video</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+
+        <!-- Card 4: Odisha Bytes -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="media-card h-full rounded-md bg-dark-surface-container/85 border border-dark-outline p-gutter-md flex flex-col justify-between gap-gutter-md shadow-lg">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="relative rounded overflow-hidden border border-dark-outline-variant bg-dark-surface-container-high aspect-video">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD-ZKxgaYURnZUKduhaC3pOo5_P7_e8-DRcXw5ue78ViBIbskwITlNmr0xT9ZpbiMZ16ItOX6m5tb7NPn4PoO-kaYTuUZz18p_sIwnBH1PW0o0lNEROPU9qsKDZ4OT7ANxR9ZkmgFKSfz98JY-K2PXs5SxtvDIpnSIgTkTXxW-betuv5UZtV-oYtQKuq3_ujYORRargCWnum6OIeQRieWYqVYM33IdTOKZ5sp-L4FQ3U575F0v2o0k1DiQopmy8lv0" alt="Odisha Bytes online feature on rural youth Wushu training" class="w-full h-full object-cover">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-dark-on-surface-variant uppercase" data-design-text-token="label-sm">ONLINE NEWS • ODISHA BYTES</span>
+              <h3 class="font-title text-title-md font-bold text-dark-on-surface" data-design-text-token="title-md">
+                Odisha Bytes: How Angul Wushu Association Is Transforming Rural Youth
+              </h3>
+            </div>
+          </div>
+          <a href="#odisha-bytes" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-brand-orange hover:underline" data-design-text-token="label-md">
+            <span>Read Article</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+      </div>
+
+      <!-- Horizontal Progress Bar Indicator -->
+      <div class="mt-8 flex flex-col items-center gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span>Scroll Horizontal to View All Coverage</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-dark-surface-container/85 border border-dark-outline overflow-hidden flex items-center p-0.5">
+          <div id="media-scroll-thumb" class="h-full w-1/2 rounded-full bg-brand-orange transition-transform duration-surface-enter"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="w-full bg-dark-surface-container-low border-t border-dark-outline">
+    <div class="max-w-7xl mx-auto px-page-margin py-12">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDe9sVEWpItNNJR8BPR9hsZDUlnE-8dfT6w4qXQkUpFC8NFUnoZQ91wxch_bC-LQt4vVJp5SQrtAW4xvo-YLsdOvNzr_pOlVsHEXvE9w5ieQZ2a8EDCC3XkTe13KKILKpF22NtTZ-SzE7cXWfedO7ve14CwTAE4SauhEHTQNlfE8mefszL4GT1DnHPIg2FXMsM7fiVe3CcYmstNXAwERKHUI-x0hI-h6ZkqpC0ho41dXBcrqli_VNb4zcJ0" alt="Angul Wushu Association Logo" class="w-10 h-10 rounded object-cover border border-dark-outline">
+            <span class="font-title text-title-md font-bold text-dark-on-surface uppercase" data-design-text-token="title-md">ANGUL WUSHU ASSOCIATION</span>
+          </div>
+          <p class="font-body text-body-md text-dark-on-surface-variant max-w-xs" data-design-text-token="body-md">
+            Affiliated with Odisha Wushu Association &amp; Wushu Association of India
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <h2 class="font-title text-title-md font-bold text-dark-on-surface mb-gutter-xs" data-design-text-token="title-md">Quick Links</h2>
+          <a href="#dojos" class="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-md">Dojo Directory</a>
+          <a href="#achievements" class="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-md">Achievements</a>
+          <a href="NewsDark.html" class="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-md">Events &amp; News</a>
+          <a href="#rules" class="font-body text-body-md text-dark-on-surface-variant hover:text-dark-on-surface" data-design-text-token="body-md">Rules &amp; Regulations</a>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-md font-bold text-dark-on-surface" data-design-text-token="title-md">Newsletter</h2>
+          <form class="flex items-center gap-gutter-sm" onsubmit="return false;">
+            <input data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" type="email" placeholder="Your email address" aria-label="Your email address" class="flex-1 min-w-0 h-10 px-gutter-md rounded bg-dark-surface-container border border-dark-outline font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:outline-none focus:border-brand-orange focus-visible:ring-2 focus-visible:ring-brand-orange">
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="h-10 px-gutter-lg rounded bg-dark-primary text-dark-on-primary font-label text-label-lg hover:bg-brand-orange transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Subscribe</span>
+            </button>
+          </form>
+          <div class="flex items-center gap-gutter-md pt-gutter-xs text-dark-on-surface-variant">
+            <a href="#facebook" aria-label="Facebook" class="font-label text-label-md hover:text-brand-orange">Facebook</a>
+            <a href="#x" aria-label="X" class="font-label text-label-md hover:text-brand-orange">X</a>
+            <a href="#instagram" aria-label="Instagram" class="font-label text-label-md hover:text-brand-orange">Instagram</a>
+            <a href="#youtube" aria-label="YouTube" class="font-label text-label-md hover:text-brand-orange">YouTube</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-dark-outline-variant text-center flex flex-col gap-gutter-xs">
+        <p class="font-body text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">© 2026 Angul Wushu Association. All rights reserved.</p>
+        <p class="font-body text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">Affiliated with Odisha Wushu Association &amp; Recognized by District Sports Office, Angul, Government of Odisha</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const moreTrigger = document.getElementById('more-menu-trigger');
+      const moreList = document.getElementById('more-menu-list');
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileDrawer = document.getElementById('mobile-nav-drawer');
+
+      if (moreTrigger && moreList) {
+        moreTrigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isHidden = moreList.hasAttribute('hidden');
+          if (isHidden) {
+            moreList.removeAttribute('hidden');
+            moreTrigger.setAttribute('aria-expanded', 'true');
+          } else {
+            moreList.setAttribute('hidden', '');
+            moreTrigger.setAttribute('aria-expanded', 'false');
+          }
+        });
+        document.addEventListener('click', () => {
+          moreList.setAttribute('hidden', '');
+          moreTrigger.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', () => {
+          const isHidden = mobileDrawer.hasAttribute('hidden');
+          if (isHidden) {
+            mobileDrawer.removeAttribute('hidden');
+            mobileBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            mobileDrawer.setAttribute('hidden', '');
+            mobileBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      const viewMoreBtn = document.getElementById('view-more-notices-btn');
+      const viewMoreLabel = document.getElementById('view-more-notices-label');
+      const extraNotices = document.querySelectorAll('.extra-notice');
+      let noticesExpanded = false;
+      if (viewMoreBtn && viewMoreLabel) {
+        viewMoreBtn.addEventListener('click', () => {
+          noticesExpanded = !noticesExpanded;
+          extraNotices.forEach((el) => el.classList.toggle('hidden', !noticesExpanded));
+          viewMoreLabel.textContent = noticesExpanded ? 'View Less' : 'View More';
+        });
+      }
+
+      const searchInput = document.getElementById('news-search-input');
+      const announcements = document.querySelectorAll('.announcement-item');
+      const mediaCards = document.querySelectorAll('.media-card');
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          const q = searchInput.value.trim().toLowerCase();
+          announcements.forEach((item) => {
+            if (!q && item.classList.contains('extra-notice') && !noticesExpanded) {
+              item.classList.add('hidden');
+              return;
+            }
+            const match = item.textContent.toLowerCase().includes(q);
+            item.classList.toggle('hidden', !match);
+          });
+          mediaCards.forEach((card) => {
+            const match = card.textContent.toLowerCase().includes(q);
+            card.classList.toggle('hidden', !match);
+          });
+        });
+      }
+
+      const prevBtn = document.getElementById('media-prev-btn');
+      const nextBtn = document.getElementById('media-next-btn');
+      const thumb = document.getElementById('media-scroll-thumb');
+      let thumbStep = 0;
+      function updateThumb() {
+        if (!thumb) return;
+        thumb.style.transform = `translateX(${thumbStep * 100}%)`;
+      }
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          thumbStep = Math.max(0, thumbStep - 1);
+          updateThumb();
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          thumbStep = Math.min(1, thumbStep + 1);
+          updateThumb();
+        });
+      }
+      updateThumb();
+    })();
+  </script>
+
+
+</body></html>

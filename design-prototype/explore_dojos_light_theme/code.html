@@ -1,0 +1,782 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Angul Wushu Association — Explore Dojos (Light Theme)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-orange': '#F96822',
+        'accent': '#F3641D',
+        'light-primary': '#C44400',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBCE',
+        'light-on-primary-container': '#370E00',
+        'light-secondary': '#1A1B21',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#FAF9F6',
+        'light-surface-container': '#F3F4F6',
+        'light-surface-container-high': '#E5E7EB',
+        'light-on-surface': '#111318',
+        'light-on-surface-variant': '#4B5563',
+        'light-outline': '#D1D5DB',
+        'light-outline-variant': '#E5E7EB',
+        'dark-primary': '#C44400',
+        'dark-on-primary': '#FFFFFF',
+        'dark-primary-container': '#591C00',
+        'dark-on-primary-container': '#FFDBCE',
+        'dark-secondary': '#1E2028',
+        'dark-on-secondary': '#F5F5F7',
+        'dark-surface': '#0F1014',
+        'dark-surface-container-low': '#14161C',
+        'dark-surface-container': '#181A20',
+        'dark-surface-container-high': '#22252E',
+        'dark-on-surface': '#F5F5F7',
+        'dark-on-surface-variant': '#9CA3AF',
+        'dark-outline': '#2E313B',
+        'dark-outline-variant': '#22252E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-[1024px] flex flex-col bg-light-surface text-light-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Shared Navigation Header -->
+  <header class="sticky top-0 z-40 w-full bg-light-surface/95 border-b border-light-outline">
+    <div class="max-w-7xl mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-md">
+      <!-- Brand -->
+      <a href="../home-light/HomeLight.html" class="flex items-center gap-gutter-sm sm:gap-gutter-md min-w-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDe9sVEWpItNNJR8BPR9hsZDUlnE-8dfT6w4qXQkUpFC8NFUnoZQ91wxch_bC-LQt4vVJp5SQrtAW4xvo-YLsdOvNzr_pOlVsHEXvE9w5ieQZ2a8EDCC3XkTe13KKILKpF22NtTZ-SzE7cXWfedO7ve14CwTAE4SauhEHTQNlfE8mefszL4GT1DnHPIg2FXMsM7fiVe3CcYmstNXAwERKHUI-x0hI-h6ZkqpC0ho41dXBcrqli_VNb4zcJ0" alt="Angul Wushu Association Crest" class="w-10 h-10 sm:w-11 sm:h-11 rounded object-cover border border-light-outline shrink-0">
+        <div class="flex flex-col min-w-0">
+          <span class="font-title text-title-md font-semibold tracking-tight text-light-on-surface uppercase truncate" data-design-text-token="title-md">ANGUL WUSHU ASSOCIATION</span>
+          <span class="font-body text-label-md text-light-on-surface-variant truncate" data-design-text-token="label-md">Angul, Odisha, India</span>
+        </div>
+      </a>
+
+      <!-- Primary Nav -->
+      <nav aria-label="Main navigation" class="hidden lg:flex items-center gap-gutter-lg">
+        <a href="../home-light/HomeLight.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Home</a>
+        <a href="../about-us-light/AboutUsLight.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">About Us</a>
+        <a href="../news-light/NewsLight.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">News</a>
+        <a href="../events-light/EventsLight.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Events</a>
+        <a href="../gallery-light/GalleryLight.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Gallery</a>
+        <a href="DojosLight.html" class="font-label text-label-lg text-light-primary transition-colors duration-state-change" data-design-text-token="label-lg">Explore Dojos</a>
+
+        <!-- More Dropdown -->
+        <div data-component-id="dropdown-menu-standard" data-component-type="dropdown-menu" data-component-variant="standard" class="relative">
+          <button id="more-menu-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu-list" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">More</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_drop_down</span>
+          </button>
+
+          <ul id="more-menu-list" role="menu" hidden class="absolute left-0 mt-gutter-sm w-48 rounded-md bg-light-surface border border-light-outline divide-y divide-light-outline-variant shadow-xl z-50 overflow-hidden">
+            <li role="menuitem">
+              <a href="#achievements" class="block px-gutter-md py-gutter-md font-label text-label-lg text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">Achievements</a>
+            </li>
+            <li role="menuitem">
+              <a href="../faq-light/FaqLight.html" class="block px-gutter-md py-gutter-md font-label text-label-lg text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">FAQ</a>
+            </li>
+            <li role="menuitem">
+              <a href="#contact" class="block px-gutter-md py-gutter-md font-label text-label-lg text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change" data-design-text-token="label-lg">Contact Us</a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- Header Right Controls -->
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a href="../dojos-dark/DojosDark.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Switch to dark theme" class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container text-light-on-surface border border-light-outline hover:bg-light-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">light_mode</span>
+        </a>
+
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" aria-label="Share page" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-md h-10 rounded bg-light-surface-container text-light-on-surface border border-light-outline font-label text-label-lg hover:bg-light-surface-container-high transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">share</span>
+        </button>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-lg h-10 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-brand-orange transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Login</span>
+        </button>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container text-light-on-surface border border-light-outline">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav id="mobile-nav-drawer" aria-label="Mobile navigation" hidden class="lg:hidden border-t border-light-outline bg-light-surface px-page-margin py-gutter-md">
+      <div class="flex flex-col gap-gutter-sm">
+        <a href="../home-light/HomeLight.html" class="py-gutter-xs font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Home</a>
+        <a href="../about-us-light/AboutUsLight.html" class="py-gutter-xs font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">About Us</a>
+        <a href="../news-light/NewsLight.html" class="py-gutter-xs font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">News</a>
+        <a href="../events-light/EventsLight.html" class="py-gutter-xs font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Events</a>
+        <a href="../gallery-light/GalleryLight.html" class="py-gutter-xs font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Gallery</a>
+        <a href="DojosLight.html" class="py-gutter-xs font-label text-label-lg text-light-primary" data-design-text-token="label-lg">Explore Dojos</a>
+        <div class="pt-gutter-xs border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+          <a href="#achievements" class="py-gutter-xs font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Achievements</a>
+          <a href="../faq-light/FaqLight.html" class="py-gutter-xs font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">FAQ</a>
+          <a href="#contact" class="py-gutter-xs font-label text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">Contact Us</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 flex flex-col">
+    <!-- Section 1 & 2: Vivid Background + Compact Light Content Containers -->
+    <div class="relative overflow-hidden border-b border-light-outline">
+      <div aria-hidden="true" class="absolute inset-0 z-0 pointer-events-none select-none">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrB9Qa1tLuwddiyuFbUDw1zGR1U-wWfM4JUHeK4W2Eot3AgNO3TVJeFOgjiaOkRmCg2ZET3VlECiaeztpDvZtBawVI2DR5xOjtkXOpx4AeuvTy-BP2A0rzp6uGURipKT0KIuFUAl5Pdi57MaeOTylRKyxFm_bd7cNusLO-Qn33WiA_4m4Brn1y7dB07CJ89gTHS942lVmdiJjC2OznVMOk6KrRNDubolkGyvMYG0PynjW-4yWPa8Q4ch" alt class="w-full h-full object-cover object-center">
+      </div>
+
+      <!-- Section 1: Discover Wushu in Your Neighbourhood -->
+      <section class="relative z-10 max-w-7xl mx-auto px-page-margin pt-section pb-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 rounded-lg bg-light-surface/85 backdrop-blur-sm border border-light-outline/60 p-gutter-xl flex flex-col items-start gap-gutter-md shadow-xl">
+            <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-primary-container border border-light-primary/30 text-light-on-primary-container font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">
+              01 / WUSHU IN ANGUL
+            </span>
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-headline-lg-mobile md:text-headline-lg text-light-on-surface uppercase tracking-tight text-balance">
+              DISCOVER WUSHU IN YOUR <span class="text-light-primary">NEIGHBOURHOOD.</span>
+            </h1>
+            <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+              Wushu provides an opportunity to develop physical fitness, discipline, confidence and martial arts skills.
+            </p>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              The Wushu Association of Angul aims to make training opportunities accessible by helping individuals discover recognised training centres across the district.
+            </p>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Whether you are a beginner or an aspiring competitive athlete, explore the available training centres and find the right place to begin your journey.
+            </p>
+          </div>
+
+          <div class="lg:col-span-6 flex flex-col gap-gutter-sm">
+            <div class="rounded-lg overflow-hidden border border-brand-orange/70 shadow-xl">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCtIWhFeWg9oUj57QlowZv9q5vYgq1hokGMwbQgfELaZHoiqyTRd0dAEYqYpSgbsxXbyhyh4TPTEM2_xF8EwmobVsCp1Rv2jMNIACmBg8a_W7DJ2Q14MygcGO5m9WodplRTNDL_zvoiqAxyQxguoZ60jas8faLsf63Pxc9VwPdAt4tvREUt1EJRuXZAr11Q5ppP5FxJH0gcEg87Wt-wONg-4MqZbc1SKQJHGq8LAfnaMS_F17Htx3s_xBspjj7H4zM" alt="Wushu community athletes and coaches gathered in Angul" class="w-full h-72 sm:h-80 object-cover object-center">
+            </div>
+            <span class="inline-block self-start px-gutter-sm py-gutter-xs rounded bg-light-surface/85 font-label text-label-sm text-light-on-surface uppercase tracking-wider" data-design-text-token="label-sm">
+              WUSHU COMMUNITY / ANGUL
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Find Your Place on the Mat -->
+      <section class="relative z-10 max-w-7xl mx-auto px-page-margin pt-6 pb-section">
+        <div class="flex flex-col items-center text-center mb-8">
+          <div class="rounded-lg bg-light-surface border border-light-outline px-gutter-xl py-gutter-md shadow-md">
+            <span class="font-label text-label-sm text-light-primary uppercase tracking-wider block mb-1" data-design-text-token="label-sm">TRAINING CENTRES</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface uppercase tracking-tight" data-design-text-token="headline-lg">
+              FIND YOUR PLACE <span class="text-light-primary">ON THE MAT.</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 rounded-lg bg-light-surface/90 backdrop-blur-sm border border-light-outline/70 p-gutter-xl flex flex-col items-start gap-gutter-md shadow-xl">
+            <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+              Discover Wushu training centres across Angul and take the first step towards discipline, confidence, strength and sporting excellence.
+            </p>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Explore approved training centres, connect with experienced coaches and begin your Wushu journey.
+            </p>
+            <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+              <a href="#centre-directory" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-lg h-10 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-brand-orange transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Explore Training Centres</span>
+              </a>
+              <a href="#dojo-owners" class="inline-flex items-center justify-center px-gutter-lg h-10 rounded bg-light-surface-container text-light-on-surface border border-light-outline font-label text-label-lg hover:border-brand-orange transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Contact Association</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 flex flex-col gap-gutter-sm">
+            <div class="rounded-lg overflow-hidden border border-light-outline shadow-xl">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAmUGVwLnLUCBeUk-ueMgtRFYPgN4p1-DFnKKJQyF4Cj75sTckSey_fm99D7x4koO7SJfdktszrmYnaFBkYZAkPYEziPRGw2-V9QNs925pYDN-81Rd-6TaQbwPynDht5x3gu-nYg4luHE7BH4z-QdiYps-2m-xgIuzpXkpKLRYDSMtJkdlhCsPvOqt2RVAL0emoHWPtoa7TUZ-g6DN8L9qZfk56o4YXU0SJhvFROBcCPoR2e4nbbRotVdgj-qtY" alt="Wushu athlete performing Taolu sword routine on the mat" class="w-full h-72 sm:h-80 object-cover object-center">
+            </div>
+            <span class="inline-block self-start px-gutter-sm py-gutter-xs rounded bg-light-surface/85 font-label text-label-sm text-light-on-surface uppercase tracking-wider" data-design-text-token="label-sm">
+              WUSHU TAOLU / TRAINING &amp; COMPETITION
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Section 3: Training Centre Finder -->
+    <section class="max-w-7xl mx-auto w-full px-page-margin py-section border-b border-light-outline">
+      <div class="flex flex-col items-center text-center gap-gutter-xs mb-8">
+        <span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm">02 / TRAINING CENTRE FINDER</span>
+        <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface uppercase tracking-tight" data-design-text-token="headline-lg">
+          FIND A WUSHU DOJO NEAR YOU
+        </h2>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+          Choose a name or narrow the directory by locality.
+        </p>
+      </div>
+
+      <div class="max-w-5xl mx-auto rounded-lg bg-light-surface-container-low border border-light-outline p-gutter-lg">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-end">
+          <div class="md:col-span-4 flex flex-col gap-gutter-xs">
+            <label for="dojo-name-select" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Search by Dojo Name</label>
+            <select id="dojo-name-select" class="w-full h-11 px-gutter-md rounded bg-light-surface text-light-on-surface border border-light-outline font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus:border-brand-orange">
+              <option value="all">Choose a dojo</option>
+              <option value="champion">Champion Martial Arts Academy</option>
+              <option value="talcher">Talcher Wushu Academy</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-4 flex flex-col gap-gutter-xs">
+            <label for="dojo-locality-select" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Location</label>
+            <select id="dojo-locality-select" class="w-full h-11 px-gutter-md rounded bg-light-surface text-light-on-surface border border-light-outline font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus:border-brand-orange">
+              <option value="all">Any locality • Angul, Talcher, Banarpal</option>
+              <option value="angul">Angul</option>
+              <option value="talcher">Talcher</option>
+              <option value="banarpal">Banarpal</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-4 flex items-center gap-gutter-sm">
+            <button id="dojo-search-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="flex-1 h-11 px-gutter-md rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-brand-orange transition-colors duration-state-change shrink-0">
+              <span data-design-text-token="label-lg">Search Dojos</span>
+            </button>
+            <button id="dojo-clear-btn" type="button" class="h-11 px-gutter-md rounded bg-light-surface-container text-light-on-surface border border-light-outline font-label text-label-lg hover:border-brand-orange transition-colors duration-state-change shrink-0">
+              <span data-design-text-token="label-lg">Clear Filters</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Centre Directory -->
+    <section id="centre-directory" class="max-w-7xl mx-auto w-full px-page-margin py-section border-b border-light-outline">
+      <div class="flex flex-col items-center text-center gap-gutter-xs mb-8">
+        <span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm">03 / CENTRE DIRECTORY</span>
+        <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface uppercase tracking-tight" data-design-text-token="headline-lg">
+          EXPLORE OUR TRAINING CENTRES
+        </h2>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+          Find a suitable training centre and connect with its coaching team.
+        </p>
+      </div>
+
+      <!-- Status Notice Banner -->
+      <div class="rounded-md bg-light-primary-container border border-light-primary/30 px-gutter-lg py-gutter-md mb-8 flex items-start gap-gutter-md">
+        <span class="material-symbols-outlined text-title-lg text-light-on-primary-container shrink-0 mt-0.5" aria-hidden="true">warning</span>
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-primary-container uppercase tracking-wider" data-design-text-token="label-sm">ACADEMY DIRECTORY STATUS</span>
+          <p class="font-body text-body-md text-light-on-primary-container" data-design-text-token="body-md">
+            Academy published information is listed separately from formal association approvals. No approval status is shown without confirmation.
+          </p>
+        </div>
+      </div>
+
+      <!-- Empty Filter State -->
+      <div id="dojo-empty-state" hidden class="rounded-lg bg-light-surface-container-low border border-light-outline p-gutter-xl text-center mb-8">
+        <p class="font-headline text-title-lg text-light-on-surface uppercase mb-2" data-design-text-token="title-lg">No matching training centres found</p>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Try clearing your locality or dojo name filter to view all listed centres.</p>
+      </div>
+
+      <!-- 2-Column Training Centre Cards -->
+      <div id="dojo-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg mb-8 items-stretch">
+        <!-- Dojo Card 1 -->
+        <article data-dojo-id="champion" data-locality="angul" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="dojo-card rounded-lg bg-light-surface-container-low border border-light-outline p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="rounded-md overflow-hidden border border-light-outline">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCcXz2cY-Ao7WE67IMw7dky85ab_lxli-kl_2HEuirD9X3rddx3potszyW7o3Od9Dx5v_x1Doi_3poaAQIFODK1d_J5sVH1TJJ1uAaFZNJO-wRs11vDY4goSDtl8Ruk857HejA8O-EnRIw1xZE5siJoo9qeKkKx3vCjasNSvu9wTKte-jL4qZl-h2xqdtpQ12LU5hUsHvMYCMJUSVqMBTug1ilib2EaCX1QCRgBz9TVy3YrSIwlYmWRDvwRJNEOD-FP" alt="Young athlete practicing Wushu sword form at Champion Martial Arts Academy" class="w-full h-56 object-cover object-center">
+            </div>
+
+            <div class="flex flex-col items-start gap-gutter-xs">
+              <h3 class="font-headline text-title-lg text-light-on-surface uppercase" data-design-text-token="title-lg">
+                CHAMPION MARTIAL ARTS ACADEMY
+              </h3>
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-light-primary-container border border-light-primary/30 text-light-on-primary-container font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">
+                ACADEMY LISTED • AFFILIATION PENDING
+              </span>
+            </div>
+
+            <div id="dojo-details-champion" hidden class="rounded-md bg-light-surface-container border border-light-outline p-gutter-md flex flex-col gap-gutter-xs">
+              <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md"><span class="text-light-primary font-semibold">Locality:</span> Angul Town (Biju Pattnaik Indoor Hall Area)</p>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md"><span class="text-light-on-surface font-semibold">Disciplines:</span> Taolu (Changquan, Nanquan, Straight Sword) &amp; Beginner Fitness</p>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md"><span class="text-light-on-surface font-semibold">Batches:</span> Mon–Sat • 06:00 AM – 08:00 AM &amp; 04:30 PM – 06:30 PM</p>
+            </div>
+          </div>
+
+          <button type="button" data-toggle-dojo="dojo-details-champion" class="dojo-details-btn w-full h-11 rounded bg-light-surface-container text-light-on-surface border border-light-outline font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm hover:border-brand-orange transition-colors duration-state-change">
+            <span class="dojo-btn-label" data-design-text-token="label-lg">View Details</span>
+            <span class="dojo-btn-icon material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+          </button>
+        </article>
+
+        <!-- Dojo Card 2 -->
+        <article data-dojo-id="talcher" data-locality="talcher" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="dojo-card rounded-lg bg-light-surface-container-low border border-light-outline p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="rounded-md overflow-hidden border border-light-outline">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAYhkRWs4ijmBCzNgWRoF7m4F-r8IV475ZheLZpp5V-TevulVZkFBCITH17yHSPQcRQfq7wvsaOqSOUjiQ9TywY9YEn_fzL8xWpfmdjptG9IVGRksIq7IF9WTpdpjLRXviNSfVhzG90MMgHZCRkRyBRI5KqqjREVDUwQe0K-mFZZvZP78EF3ndJBXIFvgcBQA-5D5YQZwAc3Uao88EczgyI2GoZOP_0_Tv7wjb6krNryUMzaC7wGhdceWf23K4" alt="Athletes sparring in Sanda protective gear at Talcher Wushu Academy" class="w-full h-56 object-cover object-center">
+            </div>
+
+            <div class="flex flex-col items-start gap-gutter-xs">
+              <h3 class="font-headline text-title-lg text-light-on-surface uppercase" data-design-text-token="title-lg">
+                TALCHER WUSHU ACADEMY
+              </h3>
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-light-primary-container border border-light-primary/30 text-light-on-primary-container font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">
+                AFFILIATED TRAINING CENTRE
+              </span>
+            </div>
+
+            <div id="dojo-details-talcher" hidden class="rounded-md bg-light-surface-container border border-light-outline p-gutter-md flex flex-col gap-gutter-xs">
+              <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md"><span class="text-light-primary font-semibold">Locality:</span> Soubhagya Nagar, Talcher</p>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md"><span class="text-light-on-surface font-semibold">Disciplines:</span> Sanda Full-Contact Combat, Taolu &amp; District Squad Prep</p>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md"><span class="text-light-on-surface font-semibold">Batches:</span> Mon–Sat • 06:30 AM – 08:30 AM &amp; 05:00 PM – 07:00 PM</p>
+            </div>
+          </div>
+
+          <button type="button" data-toggle-dojo="dojo-details-talcher" class="dojo-details-btn w-full h-11 rounded bg-light-surface-container text-light-on-surface border border-light-outline font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm hover:border-brand-orange transition-colors duration-state-change">
+            <span class="dojo-btn-label" data-design-text-token="label-lg">View Details</span>
+            <span class="dojo-btn-icon material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+          </button>
+        </article>
+      </div>
+
+      <!-- 2-Column Directory Helper Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+        <div class="rounded-lg bg-light-surface-container-low border border-light-outline p-gutter-lg flex flex-col justify-between items-start gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-title-md text-light-on-surface uppercase" data-design-text-token="title-md">MORE CENTRES TO BE ADDED</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              The association can add new centres as details are confirmed. Contact association for details.
+            </p>
+          </div>
+          <a href="#dojo-owners" class="inline-flex items-center justify-center px-gutter-md h-10 rounded bg-light-surface-container text-light-on-surface border border-light-outline font-label text-label-md hover:border-brand-orange transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Contact Association for Details</span>
+          </a>
+        </div>
+
+        <div class="rounded-lg bg-light-surface-container-low border border-light-outline p-gutter-lg flex flex-col justify-between items-start gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-title-md text-light-on-surface uppercase" data-design-text-token="title-md">CHECK BEFORE YOU TRAIN</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Confirm schedules, eligibility and the academy&#39;s association status before making plans.
+            </p>
+          </div>
+          <a href="#dojo-owners" class="inline-flex items-center justify-center px-gutter-md h-10 rounded bg-light-surface-container text-light-on-surface border border-light-outline font-label text-label-md hover:border-brand-orange transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Contact Association for Details</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Coaches -->
+    <section class="max-w-7xl mx-auto w-full px-page-margin py-section border-b border-light-outline">
+      <div class="flex flex-col items-center text-center gap-gutter-xs mb-10">
+        <span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm">04 / COACHES</span>
+        <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface uppercase tracking-tight" data-design-text-token="headline-lg">
+          LEARN FROM THE PEOPLE WHO GUIDE YOU
+        </h2>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+          Behind every athlete&#39;s progress is a coach who inspires, trains and motivates.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+        <!-- Coach Profile Card -->
+        <article class="rounded-lg bg-light-surface-container-low border border-light-outline p-gutter-lg flex flex-col justify-between items-start gap-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <div class="w-16 h-16 rounded-full bg-light-surface-container border border-light-outline flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant" aria-hidden="true">person</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm">HEAD COACH</span>
+              <h3 class="font-headline text-title-lg text-light-on-surface uppercase" data-design-text-token="title-lg">NAME AWAITING CONFIRMATION</h3>
+              <p class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Champion Martial Arts Academy</p>
+              <p class="font-body text-body-md text-light-on-surface mt-1" data-design-text-token="body-md">NIS-certified (Academy-listed)</p>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md"><span class="text-light-on-surface font-semibold">Experience:</span> Contact association for details</p>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md"><span class="text-light-on-surface font-semibold">Specialisation:</span> Contact association for details</p>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md"><span class="text-light-on-surface font-semibold">Achievements:</span> Contact association for details</p>
+            </div>
+          </div>
+          <a href="#centre-directory" class="inline-flex items-center justify-center px-gutter-md h-10 rounded bg-light-surface-container text-light-on-surface border border-light-outline font-label text-label-md hover:border-brand-orange transition-colors duration-state-change">
+            <span data-design-text-token="label-md">View Dojo</span>
+          </a>
+        </article>
+
+        <!-- Coach Verification Notice Card -->
+        <article class="rounded-lg bg-light-surface-container-low border border-light-outline p-gutter-lg flex flex-col justify-center gap-gutter-sm">
+          <h3 class="font-headline text-title-lg text-light-on-surface uppercase" data-design-text-token="title-lg">
+            COACH PROFILES ARE UPDATED AS CONFIRMED
+          </h3>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            A professional portrait and credentials will be added after the coach&#39;s identity and permission to use the photograph are confirmed. Verified credentials ensure the highest standard of instruction across Angul.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 6: Why Train & For Dojo Owners -->
+    <section class="max-w-7xl mx-auto w-full px-page-margin py-section flex flex-col gap-16">
+      <!-- 05 / Why Train -->
+      <div>
+        <div class="flex flex-col items-center text-center gap-gutter-xs mb-10">
+          <span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm">05 / WHY TRAIN</span>
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface uppercase tracking-tight" data-design-text-token="headline-lg">
+            MORE THAN TRAINING. A FOUNDATION FOR EXCELLENCE.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+          <article class="rounded-lg bg-light-surface-container-low border border-light-outline p-gutter-lg flex flex-col items-center text-center gap-gutter-sm">
+            <div class="w-11 h-11 rounded bg-light-primary-container border border-light-primary/30 flex items-center justify-center text-light-primary">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">event_note</span>
+            </div>
+            <h3 class="font-headline text-title-md text-light-on-surface uppercase" data-design-text-token="title-md">STRUCTURED TRAINING</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Develop Wushu skills through organised training programmes.
+            </p>
+          </article>
+
+          <article class="rounded-lg bg-light-surface-container-low border border-light-outline p-gutter-lg flex flex-col items-center text-center gap-gutter-sm">
+            <div class="w-11 h-11 rounded bg-light-primary-container border border-light-primary/30 flex items-center justify-center text-light-primary">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person_check</span>
+            </div>
+            <h3 class="font-headline text-title-md text-light-on-surface uppercase" data-design-text-token="title-md">EXPERIENCED COACHING</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Learn under the guidance of recognised and qualified coaches, when verified.
+            </p>
+          </article>
+
+          <article class="rounded-lg bg-light-surface-container-low border border-light-outline p-gutter-lg flex flex-col items-center text-center gap-gutter-sm">
+            <div class="w-11 h-11 rounded bg-light-primary-container border border-light-primary/30 flex items-center justify-center text-light-primary">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">emoji_events</span>
+            </div>
+            <h3 class="font-headline text-title-md text-light-on-surface uppercase" data-design-text-token="title-md">COMPETITION OPPORTUNITIES</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Prepare for participation in district, state, national and other recognised competitions.
+            </p>
+          </article>
+
+          <article class="rounded-lg bg-light-surface-container-low border border-light-outline p-gutter-lg flex flex-col items-center text-center gap-gutter-sm">
+            <div class="w-11 h-11 rounded bg-light-primary-container border border-light-primary/30 flex items-center justify-center text-light-primary">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">directions_run</span>
+            </div>
+            <h3 class="font-headline text-title-md text-light-on-surface uppercase" data-design-text-token="title-md">DISCIPLINE AND FITNESS</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Develop confidence, physical fitness and mental resilience.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <!-- 06 / For Dojo Owners -->
+      <article id="dojo-owners" class="rounded-lg bg-light-surface-container-low border border-brand-orange/70 p-gutter-xl flex flex-col items-center text-center gap-gutter-md shadow-lg">
+        <span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm">06 / FOR DOJO OWNERS</span>
+        <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface uppercase tracking-tight" data-design-text-token="headline-lg">
+          WANT YOUR DOJO TO BE FEATURED?
+        </h2>
+        <p class="font-body text-body-md text-light-on-surface-variant max-w-2xl text-pretty" data-design-text-token="body-md">
+          Are you operating a Wushu training centre in Angul? Connect with the Wushu Association of Angul to enquire about affiliation, verification and being listed in the official training-centre directory.
+        </p>
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary-container border border-light-primary/30 text-light-on-primary-container font-label text-label-sm">
+          <span class="material-symbols-outlined text-label-lg text-light-primary" aria-hidden="true">warning</span>
+          <span data-design-text-token="label-sm">An enquiry does not grant affiliation or approval.</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-xs">
+          <a href="#contact" class="inline-flex items-center justify-center px-gutter-lg h-11 rounded bg-light-surface-container text-light-on-surface border border-light-outline font-label text-label-lg hover:border-brand-orange transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Contact the Association</span>
+          </a>
+          <button id="open-dojo-enquiry-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-lg h-11 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-brand-orange transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Submit a Dojo Enquiry</span>
+          </button>
+        </div>
+
+        <!-- Inline Dojo Enquiry Form (Progressive Disclosure) -->
+        <div id="dojo-enquiry-panel" hidden class="w-full max-w-2xl mt-4 pt-6 border-t border-light-outline text-left">
+          <form id="dojo-enquiry-form" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="enq-dojo-name" class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Dojo / Academy Name</label>
+              <input id="enq-dojo-name" type="text" required placeholder="e.g. Banarpal Wushu Centre" class="px-gutter-md py-gutter-sm rounded bg-light-surface text-light-on-surface border border-light-outline font-body text-body-md placeholder:text-light-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus:border-brand-orange">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="enq-dojo-locality" class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Locality &amp; Contact Phone</label>
+              <input id="enq-dojo-locality" type="text" required placeholder="Locality &amp; phone number" class="px-gutter-md py-gutter-sm rounded bg-light-surface text-light-on-surface border border-light-outline font-body text-body-md placeholder:text-light-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus:border-brand-orange">
+            </div>
+            <div class="md:col-span-2 flex items-center justify-between gap-gutter-md">
+              <span id="dojo-enquiry-status" hidden class="font-body text-body-md text-light-primary">Thank you! Your dojo listing enquiry has been recorded.</span>
+              <button type="submit" class="ml-auto px-gutter-lg h-10 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-brand-orange transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Send Enquiry</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="relative z-10 w-full bg-light-surface-container-low border-t border-light-outline">
+    <div class="max-w-7xl mx-auto px-page-margin py-12">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl">
+        <!-- Col 1: Brand & Affiliation -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDe9sVEWpItNNJR8BPR9hsZDUlnE-8dfT6w4qXQkUpFC8NFUnoZQ91wxch_bC-LQt4vVJp5SQrtAW4xvo-YLsdOvNzr_pOlVsHEXvE9w5ieQZ2a8EDCC3XkTe13KKILKpF22NtTZ-SzE7cXWfedO7ve14CwTAE4SauhEHTQNlfE8mefszL4GT1DnHPIg2FXMsM7fiVe3CcYmstNXAwERKHUI-x0hI-h6ZkqpC0ho41dXBcrqli_VNb4zcJ0" alt="Angul Wushu Association Logo" class="w-10 h-10 rounded object-cover border border-light-outline">
+            <span class="font-title text-title-md font-semibold text-light-on-surface uppercase" data-design-text-token="title-md">ANGUL WUSHU ASSOCIATION</span>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant max-w-xs" data-design-text-token="body-md">
+            Affiliated with Odisha Wushu Association &amp; Wushu Association of India
+          </p>
+        </div>
+
+        <!-- Col 2: Quick Links -->
+        <div class="flex flex-col gap-gutter-sm">
+          <h2 class="font-title text-title-md font-semibold text-light-on-surface mb-gutter-xs" data-design-text-token="title-md">Quick Links</h2>
+          <a href="DojosLight.html" class="font-body text-body-md text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="body-md">Dojo Directory</a>
+          <a href="#achievements" class="font-body text-body-md text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="body-md">Achievements</a>
+          <a href="../events-light/EventsLight.html" class="font-body text-body-md text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="body-md">Events &amp; News</a>
+          <a href="#rules" class="font-body text-body-md text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="body-md">Rules &amp; Regulations</a>
+        </div>
+
+        <!-- Col 3: Newsletter -->
+        <div class="flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-md font-semibold text-light-on-surface" data-design-text-token="title-md">Newsletter</h2>
+          <form class="flex items-center gap-gutter-sm" onsubmit="event.preventDefault();">
+            <input type="email" placeholder="Your email address" aria-label="Your email address" class="flex-1 min-w-0 px-gutter-md py-gutter-sm rounded bg-light-surface text-light-on-surface border border-light-outline font-body text-body-md placeholder:text-light-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus:border-brand-orange">
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-brand-orange transition-colors duration-state-change shrink-0">
+              <span data-design-text-token="label-lg">Subscribe</span>
+            </button>
+          </form>
+          <div class="flex items-center gap-gutter-md text-light-on-surface-variant font-body text-body-md">
+            <a href="#facebook" class="hover:text-light-on-surface" data-design-text-token="body-md">Facebook</a>
+            <a href="#x" class="hover:text-light-on-surface" data-design-text-token="body-md">X</a>
+            <a href="#instagram" class="hover:text-light-on-surface" data-design-text-token="body-md">Instagram</a>
+            <a href="#youtube" class="hover:text-light-on-surface" data-design-text-token="body-md">YouTube</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-light-outline text-center flex flex-col gap-gutter-xs">
+        <p class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">
+          © 2026 Angul Wushu Association. All rights reserved.
+        </p>
+        <p class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">
+          Affiliated with Odisha Wushu Association &amp; Recognized by District Sports Office, Angul, Government of Odisha
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const moreTrigger = document.getElementById('more-menu-trigger');
+      const moreMenu = document.getElementById('more-menu-list');
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileNavDrawer = document.getElementById('mobile-nav-drawer');
+
+      if (moreTrigger && moreMenu) {
+        moreTrigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const isOpen = !moreMenu.hasAttribute('hidden');
+          if (isOpen) {
+            moreMenu.setAttribute('hidden', '');
+            moreTrigger.setAttribute('aria-expanded', 'false');
+          } else {
+            moreMenu.removeAttribute('hidden');
+            moreTrigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+
+        document.addEventListener('click', function (e) {
+          if (!moreMenu.contains(e.target) && e.target !== moreTrigger) {
+            moreMenu.setAttribute('hidden', '');
+            moreTrigger.setAttribute('aria-expanded', 'false');
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            moreMenu.setAttribute('hidden', '');
+            moreTrigger.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      if (mobileMenuBtn && mobileNavDrawer) {
+        mobileMenuBtn.addEventListener('click', function () {
+          const isHidden = mobileNavDrawer.hasAttribute('hidden');
+          if (isHidden) {
+            mobileNavDrawer.removeAttribute('hidden');
+            mobileMenuBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            mobileNavDrawer.setAttribute('hidden', '');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      // Dojo Finder Filter
+      const nameSelect = document.getElementById('dojo-name-select');
+      const locSelect = document.getElementById('dojo-locality-select');
+      const searchBtn = document.getElementById('dojo-search-btn');
+      const clearBtn = document.getElementById('dojo-clear-btn');
+      const dojoCards = document.querySelectorAll('.dojo-card');
+      const emptyState = document.getElementById('dojo-empty-state');
+
+      function applyDojoFilter() {
+        const nameVal = nameSelect ? nameSelect.value : 'all';
+        const locVal = locSelect ? locSelect.value : 'all';
+        let visibleCount = 0;
+
+        dojoCards.forEach(function (card) {
+          const cardId = card.getAttribute('data-dojo-id');
+          const cardLoc = card.getAttribute('data-locality');
+          const matchName = nameVal === 'all' || cardId === nameVal;
+          const matchLoc = locVal === 'all' || cardLoc === locVal;
+
+          if (matchName && matchLoc) {
+            card.removeAttribute('hidden');
+            visibleCount += 1;
+          } else {
+            card.setAttribute('hidden', '');
+          }
+        });
+
+        if (emptyState) {
+          if (visibleCount === 0) {
+            emptyState.removeAttribute('hidden');
+          } else {
+            emptyState.setAttribute('hidden', '');
+          }
+        }
+      }
+
+      if (searchBtn) {
+        searchBtn.addEventListener('click', applyDojoFilter);
+      }
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          if (nameSelect) nameSelect.value = 'all';
+          if (locSelect) locSelect.value = 'all';
+          applyDojoFilter();
+        });
+      }
+
+      // Expandable Dojo Details
+      const detailBtns = document.querySelectorAll('.dojo-details-btn');
+      detailBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const targetId = btn.getAttribute('data-toggle-dojo');
+          const panel = targetId ? document.getElementById(targetId) : null;
+          const label = btn.querySelector('.dojo-btn-label');
+          const icon = btn.querySelector('.dojo-btn-icon');
+
+          if (panel) {
+            const isHidden = panel.hasAttribute('hidden');
+            if (isHidden) {
+              panel.removeAttribute('hidden');
+              if (label) label.textContent = 'Hide Details';
+              if (icon) icon.textContent = 'expand_less';
+            } else {
+              panel.setAttribute('hidden', '');
+              if (label) label.textContent = 'View Details';
+              if (icon) icon.textContent = 'expand_more';
+            }
+          }
+        });
+      });
+
+      // Dojo Enquiry Form Toggle
+      const openEnqBtn = document.getElementById('open-dojo-enquiry-btn');
+      const enqPanel = document.getElementById('dojo-enquiry-panel');
+      const enqForm = document.getElementById('dojo-enquiry-form');
+      const enqStatus = document.getElementById('dojo-enquiry-status');
+
+      if (openEnqBtn && enqPanel) {
+        openEnqBtn.addEventListener('click', function () {
+          const isHidden = enqPanel.hasAttribute('hidden');
+          if (isHidden) {
+            enqPanel.removeAttribute('hidden');
+          } else {
+            enqPanel.setAttribute('hidden', '');
+          }
+        });
+      }
+
+      if (enqForm && enqStatus) {
+        enqForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          enqStatus.removeAttribute('hidden');
+          enqForm.reset();
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
