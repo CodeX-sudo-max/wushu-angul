@@ -13,15 +13,13 @@ function GalleryPage() {
   return (
     <>
       <PageIntro
-        eyebrow="Gallery"
-        title={<>The moments<br /><span>that move us.</span></>}
-        description="A visual collection of training, competition and community from the Angul Wushu Association project."
-        image="/images/community-training.webp"
-        imageAlt="Wushu team gathered after a training session"
+        eyebrow="Angul Wushu Association"
+        title="Wushu Gallery"
+        description="Photos, videos and event albums from the Wushu community in Angul."
       />
       <section className="section page-container">
         <div className="section-heading-row gallery-heading">
-          <div><span className="eyebrow">On and off the mat</span><h2>All media.</h2></div>
+          <div><span className="eyebrow">On and off the mat</span><h2>All Media.</h2></div>
           <div className="filter-bar" aria-label="Filter gallery">
             {filters.map((filter) => (
               <button

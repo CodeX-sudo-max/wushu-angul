@@ -1,41 +1,41 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap');
 
 :root {
-  font-family: 'DM Sans', 'Segoe UI', sans-serif;
-  color: #191a1d;
+  font-family: 'Poppins', 'Segoe UI', sans-serif;
+  color: #111318;
   background: #f7f6f3;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --brand: #d94e0a;
+  --brand: #c44400;
   --brand-bright: #f96822;
-  --brand-soft: #fff0e8;
-  --ink: #191a1d;
-  --muted: #65676d;
+  --brand-soft: #ffdbce;
+  --ink: #111318;
+  --muted: #4b5563;
   --surface: #ffffff;
-  --surface-soft: #f7f6f3;
-  --surface-raised: #f0efec;
-  --border: #e6e3de;
-  --header-bg: rgb(255 255 255 / 94%);
-  --shadow: 0 18px 48px rgb(34 28 20 / 9%);
+  --surface-soft: #faf9f6;
+  --surface-raised: #f3f4f6;
+  --border: #d1d5db;
+  --header-bg: rgb(255 255 255 / 95%);
+  --shadow: 0 18px 48px rgb(17 19 24 / 12%);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  color: #f3f2ef;
+  color: #f5f5f7;
   background: #101114;
-  --brand: #ff7a3d;
-  --brand-bright: #ff884f;
-  --brand-soft: #351e14;
-  --ink: #f3f2ef;
-  --muted: #aaa9a5;
-  --surface: #18191d;
-  --surface-soft: #101114;
-  --surface-raised: #222329;
-  --border: #303137;
-  --header-bg: rgb(18 19 22 / 94%);
+  --brand: #f96822;
+  --brand-bright: #f96822;
+  --brand-soft: #591c00;
+  --ink: #f5f5f7;
+  --muted: #9ca3af;
+  --surface: #0f1014;
+  --surface-soft: #0f1014;
+  --surface-raised: #181a20;
+  --border: #2e313b;
+  --header-bg: rgb(15 16 20 / 95%);
   --shadow: 0 18px 48px rgb(0 0 0 / 28%);
 }
 
@@ -62,7 +62,7 @@ button,
 input,
 select,
 textarea {
-  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  font-family: 'Poppins', 'Segoe UI', sans-serif;
 }
 
 button,

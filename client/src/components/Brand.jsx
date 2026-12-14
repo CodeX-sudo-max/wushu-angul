@@ -9,8 +9,8 @@ function Brand({ compact = false }) {
         height="48"
       />
       <span className="brand__words">
-        <strong>ANGUL WUSHU</strong>
-        <span>ASSOCIATION · ODISHA</span>
+        <strong>ANGUL WUSHU ASSOCIATION</strong>
+        <span>Angul, Odisha, India</span>
       </span>
     </a>
   )

@@ -23,11 +23,9 @@ function ContactPage() {
   return (
     <>
       <PageIntro
-        eyebrow="Contact the association"
-        title={<>Let’s start<br /><span>a conversation.</span></>}
-        description="Questions about training, events or Wushu in Angul? Find the office location or use the enquiry form preview."
-        image="/images/community-training.webp"
-        imageAlt="Wushu community gathered together"
+        eyebrow="Angul Wushu Association"
+        title="Contact Us"
+        description="Questions about training, events or Wushu in Angul? Get in touch with the association."
       />
       <section className="section page-container contact-layout">
         <div className="contact-details">

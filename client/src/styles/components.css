@@ -65,6 +65,18 @@
   background: var(--surface);
 }
 
+.button--secondary {
+  border-color: var(--ink);
+  color: var(--surface);
+  background: var(--ink);
+}
+
+.button--secondary:hover {
+  border-color: var(--brand);
+  color: #fff;
+  background: var(--brand);
+}
+
 .eyebrow {
   display: inline-block;
   color: var(--brand);

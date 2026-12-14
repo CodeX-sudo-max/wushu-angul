@@ -1,16 +1,16 @@
 export const navigation = [
   { label: 'Home', route: 'home' },
-  { label: 'About', route: 'about' },
+  { label: 'About Us', route: 'about' },
   { label: 'News', route: 'news' },
   { label: 'Events', route: 'events' },
   { label: 'Gallery', route: 'gallery' },
-  { label: 'Find a dojo', route: 'dojos' },
+  { label: 'Explore Dojos', route: 'dojos' },
 ]
 
 export const moreNavigation = [
   { label: 'Achievements', route: 'achievements' },
-  { label: 'FAQs', route: 'faq' },
-  { label: 'Contact', route: 'contact' },
+  { label: 'FAQ', route: 'faq' },
+  { label: 'Contact Us', route: 'contact' },
 ]
 
 export const stories = [
@@ -21,7 +21,7 @@ export const stories = [
     description:
       'Check the official schedule, age-proof requirements and registration instructions before attending a trial.',
     image: '/images/championship.webp',
-    imageAlt: 'Wushu athletes gathered at an indoor championship',
+    imageAlt: 'Indoor Wushu training hall',
   },
   {
     category: 'Media coverage',
@@ -30,7 +30,7 @@ export const stories = [
     description:
       'A look at local training, emerging athletes and the people helping Wushu grow across Angul district.',
     image: '/images/community-training.webp',
-    imageAlt: 'A Wushu team gathered after training',
+    imageAlt: 'Wushu training hall with an athlete on the mat',
   },
   {
     category: 'Community',
@@ -38,8 +38,8 @@ export const stories = [
     title: 'Building a stronger Wushu community',
     description:
       'Training centres and coaches help young athletes discover discipline, confidence and competition.',
-    image: '/images/dojo-training.webp',
-    imageAlt: 'A young athlete practising a Wushu form',
+    image: '/images/community-training.webp',
+    imageAlt: 'Indoor Wushu training hall',
   },
 ]
 
@@ -51,8 +51,8 @@ export const events = [
     location: 'Biju Pattnaik Indoor Sports Hall, Angul',
     description:
       'A women’s Wushu league featured in the Angul Association project prototype.',
-    image: '/images/event-action.webp',
-    imageAlt: 'Wushu athletes performing a routine at a sporting event',
+    image: '/images/community-training.webp',
+    imageAlt: 'Wushu training hall with an athlete on the mat',
   },
   {
     category: 'Championship',
@@ -62,7 +62,7 @@ export const events = [
     description:
       'A national-level milestone highlighted in the association project materials.',
     image: '/images/championship.webp',
-    imageAlt: 'Athletes and officials at a Wushu championship',
+    imageAlt: 'Indoor Wushu training hall',
   },
   {
     category: 'Championship',
@@ -71,8 +71,8 @@ export const events = [
     location: 'Odisha',
     description:
       'Follow association notices for selection trial schedules and athlete registration details.',
-    image: '/images/hero-training.webp',
-    imageAlt: 'Wushu training in a sports hall',
+    image: '/images/community-training.webp',
+    imageAlt: 'Wushu training hall with an athlete on the mat',
   },
 ]
 
@@ -81,15 +81,15 @@ export const dojos = [
     name: 'Angul Indoor Stadium Wushu Centre',
     area: 'Angul',
     address: 'Gandhi Marg, near District Stadium, Angul, Odisha',
-    image: '/images/dojo-training.webp',
-    imageAlt: 'Wushu practice at a local training centre',
+    image: '/images/championship.webp',
+    imageAlt: 'Indoor Wushu training hall',
   },
   {
     name: 'Talcher Wushu training',
     area: 'Soubhagya Nagar Colony, Talcher',
     address: 'Talcher, Angul district, Odisha',
     image: '/images/community-training.webp',
-    imageAlt: 'Wushu athletes training together',
+    imageAlt: 'Wushu training hall with an athlete on the mat',
   },
 ]
 
@@ -97,32 +97,32 @@ export const galleryItems = [
   {
     title: 'Wushu in motion',
     category: 'Training',
-    image: '/images/hero-training.webp',
-    imageAlt: 'Athlete practising a Wushu movement',
+    image: '/images/community-training.webp',
+    imageAlt: 'Wushu training hall with an athlete on the mat',
   },
   {
     title: 'Championship day',
     category: 'Events',
     image: '/images/championship.webp',
-    imageAlt: 'Wushu championship gathering',
+    imageAlt: 'Indoor Wushu training hall',
   },
   {
     title: 'Together on the mat',
     category: 'Community',
     image: '/images/community-training.webp',
-    imageAlt: 'Wushu students and coaches together',
+    imageAlt: 'Wushu training hall with an athlete on the mat',
   },
   {
     title: 'Practice and progress',
     category: 'Training',
-    image: '/images/dojo-training.webp',
-    imageAlt: 'Young athlete practising a form',
+    image: '/images/community-training.webp',
+    imageAlt: 'Wushu training hall with an athlete on the mat',
   },
   {
     title: 'Women in Wushu',
     category: 'Events',
-    image: '/images/event-action.webp',
-    imageAlt: 'Athletes performing at a Wushu event',
+    image: '/images/championship.webp',
+    imageAlt: 'Indoor Wushu training hall',
   },
 ]
 
@@ -132,21 +132,21 @@ export const achievements = [
     title: 'Angul district representation',
     detail: 'Shubham Sahu — Gold · Shubhashish Behura — Bronze',
     image: '/images/championship.webp',
-    imageAlt: 'Wushu competitors at a championship',
+    imageAlt: 'Indoor Wushu training hall',
   },
   {
     level: 'National championship',
     title: '24th Junior National Wushu Championship',
     detail: 'A championship appearance noted in the association project materials.',
-    image: '/images/event-action.webp',
-    imageAlt: 'Wushu athlete competing in a national event',
+    image: '/images/championship.webp',
+    imageAlt: 'Indoor Wushu training hall',
   },
   {
     level: 'Women in sport',
     title: "ASMITA – Khelo India Women's League",
     detail: 'Angul-hosted event highlighted in the association prototype.',
-    image: '/images/hero-training.webp',
-    imageAlt: 'Wushu athletes training together',
+    image: '/images/community-training.webp',
+    imageAlt: 'Wushu training hall with an athlete on the mat',
   },
 ]
 

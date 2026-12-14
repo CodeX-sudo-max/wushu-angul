@@ -24,27 +24,24 @@ function AboutPage() {
     <>
       <PageIntro
         eyebrow="About the association"
-        title={<>More than a martial art.<br /><span>A legacy of discipline.</span></>}
-        description="A district community working to strengthen Wushu in Angul, Odisha — on the mat, at competitions and beyond."
-        image="/images/community-training.webp"
-        imageAlt="Wushu athletes and coaches gathered after training"
+        title={<>More than a martial art.<br />A legacy of discipline<br />and <span>excellence.</span></>}
+        description="The Wushu Association of Angul is dedicated to promoting, developing and strengthening the sporting culture of Wushu across Angul, Odisha."
       />
 
       <section className="section page-container about-story">
         <div className="about-story__lead">
-          <span className="eyebrow">Our purpose</span>
+          <span className="eyebrow">Our community</span>
           <h2>Building a stronger Wushu community.</h2>
         </div>
         <div className="about-story__body">
           <p>
-            The Wushu Association of Angul is dedicated to promoting,
-            developing and strengthening the sporting culture of Wushu across
-            Angul district.
+            We strive to create opportunities for aspiring athletes, encourage
+            participation in competitive sports and nurture the next generation
+            of Wushu champions.
           </p>
           <p>
-            We believe that training can shape more than technique. It can help
-            young people develop patience, self-belief, fitness and respect for
-            others.
+            Through grassroots training, competition and community participation,
+            the association works to grow the sport across Angul and Talcher.
           </p>
           <a className="text-link" href="#/dojos">Explore training centres <span aria-hidden="true">→</span></a>
         </div>
@@ -53,9 +50,9 @@ function AboutPage() {
       <section className="section section--soft">
         <div className="page-container">
           <SectionHeading
-            eyebrow="What guides us"
-            title="Our work, in three parts."
-            description="A clear purpose for athletes, families and the wider sporting community."
+            eyebrow="Our journey through the years"
+            title="A legacy of discipline and excellence."
+            description="From grassroots training to competition, Wushu continues to bring athletes and communities together across Angul."
           />
           <div className="principle-grid">
             {principles.map((principle) => (
@@ -71,7 +68,7 @@ function AboutPage() {
 
       <section className="section page-container about-disciplines">
         <div className="about-disciplines__image">
-          <img src="/images/hero-training.webp" alt="An athlete training in a Wushu form" loading="lazy" />
+          <img src="/images/community-training.webp" alt="Wushu training in an indoor hall" loading="lazy" />
         </div>
         <div className="about-disciplines__copy">
           <span className="eyebrow">The sport</span>

@@ -7,15 +7,13 @@ function DojosPage() {
     <>
       <PageIntro
         eyebrow="Explore dojos"
-        title={<>Find your place<br /><span>on the mat.</span></>}
-        description="Discover Wushu training locations referenced in the Angul Association project materials."
-        image="/images/dojo-training.webp"
-        imageAlt="Wushu athlete training at a local centre"
+        title={<>Discover Wushu in<br />your neighbourhood.</>}
+        description="Find a training centre, meet the coaches and discover Wushu in Angul and Talcher."
       />
       <section className="section page-container">
         <SectionHeading
-          eyebrow="Angul district"
-          title="Training centres."
+          eyebrow="Find a Wushu dojo near you"
+          title="Find your place on the mat."
           description="Start with a location near you. Contact the association to confirm current class timings, coach details and affiliation."
         />
         <div className="dojo-grid">

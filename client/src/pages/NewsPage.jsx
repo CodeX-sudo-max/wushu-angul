@@ -13,11 +13,9 @@ function NewsPage() {
   return (
     <>
       <PageIntro
-        eyebrow="News & notices"
-        title={<>Stories from<br /><span>our community.</span></>}
-        description="Official notices, event updates and the people helping Wushu grow across Angul."
-        image="/images/championship.webp"
-        imageAlt="Wushu athletes and officials at a championship"
+        eyebrow="Announcements and media coverage"
+        title="News"
+        description="Recent official notices, association updates and Wushu stories from Angul."
       />
       <section className="section page-container">
         <div className="filter-bar" aria-label="Filter news">

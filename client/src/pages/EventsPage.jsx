@@ -13,11 +13,9 @@ function EventsPage() {
   return (
     <>
       <PageIntro
-        eyebrow="Events & tournaments"
-        title={<>Focus. Effort.<br /><span>Competition.</span></>}
-        description="Follow championship highlights and look out for official event and selection notices from the association."
-        image="/images/event-action.webp"
-        imageAlt="Wushu athletes performing at a sporting event"
+        eyebrow="Competition calendar"
+        title="Events & Tournaments"
+        description="Explore Wushu championships, selection trials and events organized across Angul and Odisha."
       />
       <section className="section page-container">
         <div className="section-heading-row events-heading">

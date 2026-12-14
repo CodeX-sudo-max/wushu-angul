@@ -8,13 +8,11 @@ function AchievementsPage() {
       <PageIntro
         eyebrow="Achievements"
         title={<>Hard work.<br /><span>Discipline. Victory.</span></>}
-        description="Recognising the athletes, teams and milestones documented in the Angul Wushu Association project."
-        image="/images/championship.webp"
-        imageAlt="Wushu athletes and officials at a competition"
+        description="Celebrating the effort, discipline and competition results of Wushu athletes from Angul."
       />
       <section className="section page-container">
         <SectionHeading
-          eyebrow="A record in the making"
+          eyebrow="Medals by level"
           title="Results that tell our story."
           description="Every result reflects hours of practice, the support of a team and the courage to step onto the competition floor."
         />

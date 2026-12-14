@@ -1148,3 +1148,232 @@
     font-size: 26px;
   }
 }
+
+.hero {
+  position: relative;
+  display: flex;
+  min-height: min(660px, calc(100svh - 80px));
+  align-items: center;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.hero__image,
+.hero__shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero__image {
+  z-index: 0;
+  overflow: hidden;
+}
+
+.hero__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+}
+
+.hero__image-dark,
+.page-intro__image-dark {
+  display: none;
+}
+
+:root[data-theme='dark'] .hero__image-light,
+:root[data-theme='dark'] .page-intro__image-light {
+  display: none;
+}
+
+:root[data-theme='dark'] .hero__image-dark,
+:root[data-theme='dark'] .page-intro__image-dark {
+  display: block;
+}
+
+.hero__shade {
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(255 255 255 / 5%), transparent 74%);
+}
+
+:root[data-theme='dark'] .hero__shade {
+  background: linear-gradient(90deg, rgb(15 16 20 / 30%), transparent 80%);
+}
+
+.hero__content {
+  position: relative;
+  z-index: 2;
+  padding-block: 64px;
+}
+
+.hero__copy {
+  width: min(720px, 100%);
+}
+
+.hero h1 {
+  max-width: 700px;
+  margin: 0 0 22px;
+  color: var(--ink);
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.16;
+}
+
+.hero h1 span {
+  color: var(--brand);
+}
+
+.hero__message-card {
+  display: grid;
+  max-width: 610px;
+  gap: 8px;
+  padding: 22px 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.hero__message-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.hero__message-card .hero__kicker {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.hero__actions .button--outline {
+  border-color: var(--border);
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.page-intro {
+  position: relative;
+  display: flex;
+  min-height: 500px;
+  align-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.page-intro__image,
+.page-intro__shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.page-intro__image {
+  z-index: 0;
+  overflow: hidden;
+  background: var(--surface-raised);
+}
+
+.page-intro__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.page-intro__shade {
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(255 255 255 / 22%), transparent 80%);
+}
+
+:root[data-theme='dark'] .page-intro__shade {
+  background: linear-gradient(90deg, rgb(15 16 20 / 28%), transparent 80%);
+}
+
+.page-intro__content {
+  position: relative;
+  z-index: 2;
+  width: min(620px, calc(100% - 48px));
+  margin: 48px max(24px, calc((100% - 1200px) / 2));
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.page-intro__content h1 {
+  margin: 12px 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.page-intro__content h1 span {
+  color: var(--brand);
+}
+
+@media (max-width: 680px) {
+  .hero {
+    min-height: 640px;
+    align-items: flex-end;
+  }
+
+  .hero__content {
+    padding-block: 42px;
+  }
+
+  .hero__image img {
+    object-position: 64% center;
+  }
+
+  .hero h1 {
+    font-size: clamp(30px, 8vw, 42px);
+  }
+
+  .hero__message-card {
+    padding: 18px;
+  }
+
+  .hero__actions {
+    gap: 8px;
+  }
+
+  .page-intro {
+    min-height: 460px;
+    align-items: flex-end;
+  }
+
+  .page-intro__content {
+    width: calc(100% - 36px);
+    margin: 24px 18px;
+    padding: 22px;
+  }
+
+  .page-intro__content h1 {
+    font-size: clamp(28px, 8vw, 42px);
+  }
+}
