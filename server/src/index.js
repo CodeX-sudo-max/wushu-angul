@@ -1,13 +1,18 @@
-import 'dotenv/config'; 
-import express from 'express'; 
+import { connectDB } from './config/db.js';
+import { env } from './config/env.js';
+import { createApp } from './app.js';
 
-const app = express(); 
-const port = process.env.PORT || 4000; 
+async function start() {
+  await connectDB(env.mongoUri);
+  const { app, store } = createApp();
+  await store.init();
 
-app.get('/api/health', (req, res) => {  
-  res.json({ status: 'ok' }); 
-}); 
+  app.listen(env.port, () => {
+    console.log(`Server running on http://localhost:${env.port}`);
+  });
+}
 
-app.listen(port, () => {  
-  console.log(`Server running on http://localhost:${port}`); 
+start().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
 });

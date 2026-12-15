@@ -1,95 +1,180 @@
-import { useEffect, useState } from 'react'
-import SiteFooter from './components/SiteFooter.jsx'
-import SiteHeader from './components/SiteHeader.jsx'
-import AboutPage from './pages/AboutPage.jsx'
-import AchievementsPage from './pages/AchievementsPage.jsx'
-import ContactPage from './pages/ContactPage.jsx'
-import DojosPage from './pages/DojosPage.jsx'
-import EventsPage from './pages/EventsPage.jsx'
-import FaqPage from './pages/FaqPage.jsx'
-import GalleryPage from './pages/GalleryPage.jsx'
-import HomePage from './pages/HomePage.jsx'
-import NewsPage from './pages/NewsPage.jsx'
-import './App.css'
+import { useCallback, useEffect, useState } from 'react';
+import LoginModal from './components/LoginModal.jsx';
+import SiteFooter from './components/SiteFooter.jsx';
+import SiteHeader from './components/SiteHeader.jsx';
+import AdminPage from './modules/admin/AdminPage.jsx';
+import AboutPage from './pages/AboutPage.jsx';
+import AchievementsPage from './pages/AchievementsPage.jsx';
+import ContactPage from './pages/ContactPage.jsx';
+import DojosPage from './pages/DojosPage.jsx';
+import EventsPage from './pages/EventsPage.jsx';
+import FaqPage from './pages/FaqPage.jsx';
+import GalleryPage from './pages/GalleryPage.jsx';
+import HomePage from './pages/HomePage.jsx';
+import NewsPage from './pages/NewsPage.jsx';
+import { api } from './services/api.js';
 
-const pages = {
+const PAGES = {
   home: HomePage,
   about: AboutPage,
   news: NewsPage,
   events: EventsPage,
   gallery: GalleryPage,
+  'gallery/albums': GalleryPage,
+  'gallery/photos': GalleryPage,
+  'gallery/videos': GalleryPage,
+  'gallery/all': GalleryPage,
   dojos: DojosPage,
   achievements: AchievementsPage,
   faq: FaqPage,
   contact: ContactPage,
-}
+  admin: AdminPage,
+};
 
 function getRoute() {
-  const route = window.location.hash.replace(/^#\/?/, '').split('/')[0]
-  return pages[route] ? route : 'home'
+  const cleaned = window.location.hash.replace(/^#\/?/, '').replace(/\/+$/, '');
+  return PAGES[cleaned] ? cleaned : 'home';
 }
 
 function App() {
-  const [route, setRoute] = useState(getRoute)
+  const [route, setRoute] = useState(getRoute);
   const [theme, setTheme] = useState(() => {
-    const savedTheme = window.localStorage.getItem('wushu-theme')
-    return savedTheme === 'dark' || savedTheme === 'light'
-      ? savedTheme
-      : window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light'
-  })
-  const [apiStatus, setApiStatus] = useState('checking')
-  const Page = pages[route]
+    const saved = window.localStorage.getItem('wushu-theme');
+    return saved === 'light' || saved === 'dark' ? saved : 'dark';
+  });
+  const [publicData, setPublicData] = useState(null);
+  const [apiStatus, setApiStatus] = useState('checking');
+  const [user, setUser] = useState(null);
+  const [loginOpen, setLoginOpen] = useState(false);
 
-  useEffect(() => {
-    const handleRouteChange = () => {
-      setRoute(getRoute())
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+  const refreshPublic = useCallback(async () => {
+    try {
+      const boot = await api.getBootstrap();
+      setPublicData(boot);
+      setApiStatus('online');
+      if (boot?.settings && !window.localStorage.getItem('wushu-theme')) {
+        setTheme(boot.settings.defaultTheme === 'light' ? 'light' : 'dark');
+      }
+    } catch {
+      setApiStatus('offline');
     }
+  }, []);
 
-    window.addEventListener('hashchange', handleRouteChange)
-    return () => window.removeEventListener('hashchange', handleRouteChange)
-  }, [])
+  const refreshUser = useCallback(async () => {
+    try {
+      const res = await api.me();
+      setUser(res.user || null);
+    } catch {
+      setUser(null);
+    }
+  }, []);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    window.localStorage.setItem('wushu-theme', theme)
-  }, [theme])
-
-  useEffect(() => {
-    let active = true
-
-    fetch('/api/health')
-      .then((response) => {
-        if (!response.ok) throw new Error(`API returned ${response.status}`)
-        return response.json()
-      })
-      .then((health) => {
-        if (active) setApiStatus(health.status === 'ok' ? 'online' : 'offline')
-      })
-      .catch(() => {
-        if (active) setApiStatus('offline')
-      })
-
+    let active = true;
+    Promise.all([api.getBootstrap().catch(() => null), api.me().catch(() => null)]).then(
+      ([boot, meRes]) => {
+        if (!active) return;
+        if (boot) {
+          setPublicData(boot);
+          setApiStatus('online');
+          if (boot.settings && !window.localStorage.getItem('wushu-theme')) {
+            setTheme(boot.settings.defaultTheme === 'light' ? 'light' : 'dark');
+          }
+        } else {
+          setApiStatus('offline');
+        }
+        setUser(meRes?.user || null);
+      },
+    );
     return () => {
-      active = false
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const onHash = () => {
+      setRoute(getRoute());
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
     }
-  }, [])
+    window.localStorage.setItem('wushu-theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    const s = publicData?.settings;
+    if (!s) return;
+    const root = document.documentElement;
+    if (s.brandOrange) root.style.setProperty('--brand-orange', s.brandOrange);
+    if (s.lightPrimary) root.style.setProperty('--light-primary', s.lightPrimary);
+    if (s.darkPrimary) root.style.setProperty('--dark-primary', s.darkPrimary);
+  }, [publicData]);
+
+  async function handleLogout() {
+    try {
+      await api.logout();
+    } finally {
+      setUser(null);
+      if (route === 'admin') window.location.hash = '#/';
+    }
+  }
+
+  const Page = PAGES[route];
+  const galleryView = route.startsWith('gallery/') ? route.slice('gallery/'.length) : 'overview';
 
   return (
     <div className="site-shell">
       <SiteHeader
         activeRoute={route}
         theme={theme}
-        onToggleTheme={() => setTheme((current) => current === 'light' ? 'dark' : 'light')}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        settings={publicData?.settings}
+        user={user}
+        onOpenLogin={() => setLoginOpen(true)}
+        onLogout={handleLogout}
       />
-      <main id="main-content">
-        <Page />
+
+      <main id="main-content" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        {route === 'admin' ? (
+          <AdminPage
+            user={user}
+            onRefreshPublic={refreshPublic}
+            onRefreshUser={refreshUser}
+            onOpenLogin={() => setLoginOpen(true)}
+          />
+        ) : !publicData && apiStatus === 'checking' ? (
+          <div className="page-container section-py">Loading Angul Wushu Association...</div>
+        ) : (
+          <Page key={route} theme={theme} view={galleryView} data={publicData} />
+        )}
       </main>
-      <SiteFooter apiStatus={apiStatus} />
+
+      <SiteFooter
+        settings={publicData?.settings}
+        footerData={publicData?.singletons?.footer}
+        apiStatus={apiStatus}
+      />
+
+      <LoginModal
+        open={loginOpen}
+        onClose={() => setLoginOpen(false)}
+        onSuccess={(loggedInUser) => {
+          setUser(loggedInUser);
+          setLoginOpen(false);
+          window.location.hash = '#/admin';
+        }}
+      />
     </div>
-  )
+  );
 }
 
-export default App
+export default App;

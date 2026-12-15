@@ -1,57 +1,132 @@
-import { useState } from 'react'
-import Brand from './Brand.jsx'
+import { useState } from 'react';
+import { api } from '../services/api.js';
 
-const currentYear = new Date().getFullYear()
+function SiteFooter({ settings, footerData, apiStatus }) {
+  const [email, setEmail] = useState('');
+  const [statusMessage, setStatusMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-function SiteFooter({ apiStatus }) {
-  const [newsletterMessage, setNewsletterMessage] = useState('')
-  const statusLabel = {
-    checking: 'Checking local API…',
-    online: 'Local API connected',
-    offline: 'Local API offline',
-  }[apiStatus]
+  const showNewsletter = settings?.sectionVisibility?.footerNewsletter !== false;
 
-  function handleNewsletterSubmit(event) {
-    event.preventDefault()
-    setNewsletterMessage('Newsletter sign-up is not connected in this preview.')
+  async function handleSubscribe(e) {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSubmitting(true);
+    setStatusMessage('');
+    try {
+      const res = await api.subscribeNewsletter(email.trim());
+      setStatusMessage(res.message || 'Subscribed!');
+      if (!res.alreadySubscribed) setEmail('');
+    } catch (err) {
+      setStatusMessage(err.message || 'Could not subscribe right now.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
     <footer className="site-footer">
-      <div className="footer-main">
-        <div className="footer-about">
-          <Brand />
-          <p>
-            Affiliated with Odisha Wushu Association &amp; Wushu Association of India.
+      <div className="page-container footer-inner">
+        <div className="footer-grid">
+          <div className="footer-col">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <img
+                src={settings?.crestUrl || '/images/association-crest.png'}
+                alt="Angul Wushu Association Logo"
+                className="brand-crest"
+                style={{ width: 40, height: 40 }}
+              />
+              <span className="t-title-md" style={{ textTransform: 'uppercase' }}>
+                {settings?.siteName || 'ANGUL WUSHU ASSOCIATION'}
+              </span>
+            </div>
+            <p className="t-body-md text-muted" style={{ maxWidth: 320, margin: 0 }}>
+              {footerData?.affiliationSubtitle ||
+                'Affiliated with Odisha Wushu Association & Wushu Association of India'}
+            </p>
+          </div>
+
+          <div className="footer-col">
+            <h2 className="t-title-md" style={{ marginBottom: 4 }}>
+              Quick Links
+            </h2>
+            <div className="footer-links">
+              <a href="#/dojos" className="footer-link">
+                Dojo Directory
+              </a>
+              <a href="#/achievements" className="footer-link">
+                Achievements
+              </a>
+              <a href="#/events" className="footer-link">
+                Events &amp; News
+              </a>
+              <a href="#/faq" className="footer-link">
+                Rules &amp; Regulations
+              </a>
+            </div>
+          </div>
+
+          <div className="footer-col">
+            <h2 className="t-title-md">Newsletter</h2>
+            {showNewsletter && (
+              <form className="footer-newsletter-form" onSubmit={handleSubscribe}>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Your email address"
+                  aria-label="Your email address"
+                  className="field-input"
+                  style={{ flex: 1, minWidth: 0, height: 40 }}
+                />
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="btn btn--primary btn--sm"
+                  style={{ flexShrink: 0 }}
+                >
+                  {submitting ? 'Saving...' : 'Subscribe'}
+                </button>
+              </form>
+            )}
+            {statusMessage && (
+              <p className="t-label-md text-orange" role="status" aria-live="polite" style={{ margin: 0 }}>
+                {statusMessage}
+              </p>
+            )}
+            <div className="footer-socials">
+              <a href={footerData?.facebookUrl || '#facebook'} target="_blank" rel="noreferrer">
+                Facebook
+              </a>
+              <a href={footerData?.xUrl || '#x'} target="_blank" rel="noreferrer">
+                X
+              </a>
+              <a href={footerData?.instagramUrl || '#instagram'} target="_blank" rel="noreferrer">
+                Instagram
+              </a>
+              <a href={footerData?.youtubeUrl || '#youtube'} target="_blank" rel="noreferrer">
+                YouTube
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <p style={{ margin: 0 }}>
+            {footerData?.copyrightLine || '© 2026 Angul Wushu Association. All rights reserved.'}
           </p>
-          <span className={`api-status api-status--${apiStatus}`}>
-            <span className="api-status__dot" />
-            {statusLabel}
-          </span>
+          <p style={{ margin: 0 }}>
+            {footerData?.recognitionLine ||
+              'Affiliated with Odisha Wushu Association & Recognized by District Sports Office, Angul, Government of Odisha'}
+          </p>
+          <p style={{ margin: '4px 0 0', opacity: 0.75 }}>
+            API Status: {apiStatus === 'online' ? 'Connected' : apiStatus === 'checking' ? 'Checking...' : 'Offline'}
+          </p>
         </div>
-        <div className="footer-links">
-          <h2>Quick Links</h2>
-          <a href="#/dojos">Dojo Directory</a>
-          <a href="#/achievements">Achievements</a>
-          <a href="#/events">Events &amp; News</a>
-          <a href="#/faq">Rules &amp; Regulations</a>
-        </div>
-        <div className="footer-newsletter">
-          <h2>Newsletter</h2>
-          <form className="newsletter-form" onSubmit={handleNewsletterSubmit}>
-            <label className="sr-only" htmlFor="newsletter-email">Your email address</label>
-            <input id="newsletter-email" name="email" type="email" placeholder="Your email address" required />
-            <button className="button button--small" type="submit">Subscribe</button>
-          </form>
-          <p className="newsletter-message" role="status" aria-live="polite">{newsletterMessage}</p>
-        </div>
-      </div>
-      <div className="footer-bottom">
-        <span>© {currentYear} Angul Wushu Association. All rights reserved.</span>
-        <span>Affiliated with Odisha Wushu Association &amp; recognized by District Sports Office, Angul, Government of Odisha.</span>
       </div>
     </footer>
-  )
+  );
 }
 
-export default SiteFooter
+export default SiteFooter;

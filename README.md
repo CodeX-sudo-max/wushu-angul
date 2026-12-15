@@ -1,48 +1,53 @@
-# Angul Wushu Association website
+# Angul Wushu Association — Full-Stack Web Platform
 
-The public website is a responsive React/Vite frontend built from the design
-prototype and association project documents in this repository.
+Responsive public website and permission-controlled association CMS built from the Stitch dark/light design prototypes, project discovery docs, Task 2 data fields specification, and Software Development SOP.
 
 ## Run locally
 
-Start the backend in one terminal:
+Start the backend API server (port `4000`):
 
 ```powershell
 cd C:\c\wushu-angul\server
 npm run dev
 ```
 
-Start the website in a second terminal:
+Start the frontend Vite dev server (port `5173`, proxying `/api` and `/uploads` to port `4000`):
 
 ```powershell
 cd C:\c\wushu-angul\client
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally `http://localhost:5173`). The Vite
-development server proxies `/api` requests to the backend on port `4000`. The
-footer shows whether the local health endpoint can be reached.
+Run the single CI verification command (lint + backend RBAC/API tests + production build) from `C:\c\wushu-angul`:
 
-## Website structure
+```powershell
+npm run ci
+```
 
-- `client/src/pages/` contains one component per public page.
-- `client/src/components/` contains shared navigation, footer and content
-  components.
-- `client/src/data/siteContent.js` contains the sample content used by pages.
-- `client/src/styles/` contains the layout, shared components and page styles.
-- `client/public/images/` contains optimized local images derived from the
-  existing design-prototype assets.
+## Folder structure
 
-To adjust page text or sample listings, start with `siteContent.js`. To change
-the visual system, edit the CSS files under `client/src/styles/`. Source files
-are kept below 4,000 lines each.
+- `AGENTS.md` — Project governance rules read every session (permissions-only checks, settings-driven config, audit logging, vendor adapters).
+- `docs/` — Discovery pack, Task 2 data fields, Permissions spec, `REQUIREMENTS_V1.md`, `ARCHITECTURE.md`, `MILESTONES.md`, and `FIELD_NOTES.md`.
+- `prototype/` — Reference Stitch HTML prototypes (`dark theme/` and `light theme/`).
+- `client/src/styles/` — Stitch design tokens and responsive dark/light CSS system.
+- `client/src/components/` — Shared header, footer, SVG icon helper, and login modal.
+- `client/src/pages/` — Public pages (`HomePage`, `AboutPage`, `NewsPage`, `EventsPage`, `GalleryPage`, `AchievementsPage`, `DojosPage`, `FaqPage`, `ContactPage`).
+- `client/src/modules/admin/` — Permission-gated admin console (`ContentPanel`, `MessagesPanel`, `UsersRolesPanel`, `SettingsAuditPanel`).
+- `client/src/services/` — Frontend HTTP API client (`credentials: 'include'`).
+- `server/src/config/` — Environment config, MongoDB connection with local repository fallback, and canonical permission catalog.
+- `server/src/data/` — Unified repository layer (`store.js`) and Stitch/Task-2 seed data (`seedData.js`).
+- `server/src/models/` — Mongoose schemas for MongoDB Atlas.
+- `server/src/services/` — Vendor-independent adapters (`auditService.js`, `storageService.js`, `emailService.js`).
+- `server/src/middleware/` — `HttpOnly` cookie session auth, permission guard, rate limiter, validation, and error handler.
+- `server/src/modules/` — Feature routers (`auth`, `public`, `content`, `admin`).
+- `server/tests/` — Automated backend RBAC, auth, validation, rate-limit, and audit-log tests.
 
-## Current backend boundary
+## Demo accounts (local development)
 
-The existing server exposes `/api/health` only. Contact enquiries and
-newsletter subscriptions are not stored or sent yet; the contact form reports
-this clearly rather than pretending to submit. Confirm sample names, results,
-training-centre details and images with the association before publishing the
-site publicly.
+All seeded accounts share the local development password `Wushu@2026`:
 
-Build the frontend with `npm run build` from `client/`.
+- **Platform Admin:** `platform@angulwushu.org` (all permissions including look/theme, navbar, system settings, and roles matrix)
+- **Association Admin:** `admin@angulwushu.org` (all district content, staff accounts, visitor messages, and audit logs; no look/navbar/role settings)
+- **Coach:** `coach@angulwushu.org`
+- **Media Volunteer:** `media@angulwushu.org`
+- **Office Helper:** `office@angulwushu.org`
