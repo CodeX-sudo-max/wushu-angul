@@ -1,107 +1,236 @@
-import { useState } from 'react'
-import { moreNavigation, navigation } from '../data/siteContent.js'
-import Brand from './Brand.jsx'
+import { useEffect, useRef, useState } from 'react';
+import Icon from './Icon.jsx';
 
-function RouteLink({ item, activeRoute, onClick }) {
-  return (
-    <a
-      className={`nav-link${activeRoute === item.route ? ' is-active' : ''}`}
-      href={`#/${item.route === 'home' ? '' : item.route}`}
-      aria-current={activeRoute === item.route ? 'page' : undefined}
-      onClick={onClick}
-    >
-      {item.label}
-    </a>
-  )
-}
+function SiteHeader({
+  activeRoute,
+  theme,
+  onToggleTheme,
+  settings,
+  user,
+  onOpenLogin,
+  onLogout,
+}) {
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [shareToast, setShareToast] = useState('');
+  const moreRef = useRef(null);
 
-function SiteHeader({ activeRoute, theme, onToggleTheme }) {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [shareMessage, setShareMessage] = useState('')
+  const navbarItems = settings?.navbarItems || [];
+  const primaryNav = navbarItems.filter((item) => item.location === 'primary');
+  const moreNav = navbarItems.filter((item) => item.location === 'more');
 
-  async function sharePage() {
-    const shareData = {
-      title: 'Angul Wushu Association',
-      text: 'Discover Wushu in Angul, Odisha.',
-      url: window.location.href,
-    }
+  const isRouteActive = (route) =>
+    activeRoute === route || (route === 'gallery' && activeRoute.startsWith('gallery/'));
 
-    if (navigator.share) {
-      try {
-        await navigator.share(shareData)
-        setShareMessage('Page shared.')
-      } catch (error) {
-        if (error.name !== 'AbortError') setShareMessage('Sharing is not available right now.')
+  const isMoreActive = moreNav.some((item) => isRouteActive(item.route));
+
+  useEffect(() => {
+    function handleOutside(e) {
+      if (moreRef.current && !moreRef.current.contains(e.target)) {
+        setMoreOpen(false);
       }
-      return
     }
+    function handleEscape(e) {
+      if (e.key === 'Escape') {
+        setMoreOpen(false);
+        setMobileOpen(false);
+      }
+    }
+    document.addEventListener('click', handleOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('click', handleOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
 
-    if (!navigator.clipboard) {
-      setShareMessage('Copy this page link from your browser address bar.')
-      return
-    }
+  async function handleShare() {
+    const shareData = {
+      title: settings?.siteName || 'Angul Wushu Association',
+      text: 'Empowering Champions, Honoring Tradition — Angul Wushu Association',
+      url: window.location.href,
+    };
 
     try {
-      await navigator.clipboard.writeText(shareData.url)
-      setShareMessage('Page link copied.')
+      if (navigator.share) {
+        await navigator.share(shareData);
+        setShareToast('Page shared.');
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(shareData.url);
+        setShareToast('Page link copied to clipboard.');
+      } else {
+        setShareToast('Copy the page link from your browser address bar.');
+      }
     } catch {
-      setShareMessage('Copy this page link from your browser address bar.')
+      setShareToast('Share cancelled.');
     }
-  }
-
-  function closeMenu() {
-    setMenuOpen(false)
+    setTimeout(() => setShareToast(''), 2800);
   }
 
   return (
     <header className="site-header">
-      <div className="header-inner">
-        <Brand />
-        <button
-          className="menu-toggle"
-          type="button"
-          aria-expanded={menuOpen}
-          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
-        <nav className={`main-nav${menuOpen ? ' main-nav--open' : ''}`} aria-label="Main navigation">
-          {navigation.map((item) => (
-            <RouteLink key={item.route} item={item} activeRoute={activeRoute} onClick={closeMenu} />
-          ))}
-          <details className="more-menu">
-            <summary>More <span aria-hidden="true">⌄</span></summary>
-            <div className="more-menu__items">
-              {moreNavigation.map((item) => (
-                <RouteLink key={item.route} item={item} activeRoute={activeRoute} onClick={closeMenu} />
-              ))}
-            </div>
-          </details>
-          <div className="nav-actions">
-            <button
-              className="icon-button"
-              type="button"
-              onClick={onToggleTheme}
-              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-              title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+      <div className="page-container header-inner">
+        <a href="#/" className="brand-link" onClick={() => setMobileOpen(false)}>
+          <img
+            src={settings?.crestUrl || '/images/association-crest.png'}
+            alt="Angul Wushu Association Crest"
+            className="brand-crest"
+          />
+          <div className="brand-text">
+            <span className="brand-title">{settings?.siteName || 'ANGUL WUSHU ASSOCIATION'}</span>
+            <span className="brand-subtitle">{settings?.siteLocation || 'Angul, Odisha, India'}</span>
+          </div>
+        </a>
+
+        <nav aria-label="Main navigation" className="primary-nav">
+          {primaryNav.map((item) => (
+            <a
+              key={item.route}
+              href={`#/${item.route === 'home' ? '' : item.route}`}
+              className={`nav-link${isRouteActive(item.route) ? ' is-active' : ''}`}
+              aria-current={isRouteActive(item.route) ? 'page' : undefined}
             >
-              <span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span>
-            </button>
-            <button className="share-button" type="button" onClick={sharePage}>
-              Share
-            </button>
-            <a className="button button--small" href="#/contact" onClick={closeMenu}>
-              Get in touch <span aria-hidden="true">↗</span>
+              {item.label}
             </a>
+          ))}
+
+          <div className="more-dropdown" ref={moreRef}>
+            <button
+              type="button"
+              className={`more-trigger${isMoreActive ? ' is-active' : ''}`}
+              aria-haspopup="true"
+              aria-expanded={moreOpen}
+              onClick={(e) => {
+                e.stopPropagation();
+                setMoreOpen((open) => !open);
+              }}
+            >
+              <span>More</span>
+              <Icon name="arrow_drop_down" size={18} />
+            </button>
+
+            {moreOpen && (
+              <ul role="menu" className="more-menu-list">
+                {moreNav.map((item) => (
+                  <li role="menuitem" key={item.route}>
+                    <a
+                      href={`#/${item.route}`}
+                      className={`more-menu-link${isRouteActive(item.route) ? ' is-active' : ''}`}
+                      onClick={() => setMoreOpen(false)}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </nav>
+
+        <div className="header-controls">
+          <button
+            type="button"
+            className="btn btn--icon"
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            onClick={onToggleTheme}
+          >
+            <Icon name={theme === 'dark' ? 'dark_mode' : 'light_mode'} size={18} />
+          </button>
+
+          <button
+            type="button"
+            className="btn btn--icon hide-xs"
+            aria-label="Share page"
+            title="Share page"
+            onClick={handleShare}
+          >
+            <Icon name="share" size={18} />
+          </button>
+
+          {user ? (
+            <>
+              <a
+                href="#/admin"
+                className="btn btn--primary btn--sm"
+                title={`Signed in as ${user.name}`}
+              >
+                <Icon name="dashboard" size={16} />
+                <span>Admin</span>
+              </a>
+              <button
+                type="button"
+                className="btn btn--icon"
+                aria-label="Sign out"
+                title="Sign out"
+                onClick={onLogout}
+              >
+                <Icon name="logout" size={16} />
+              </button>
+            </>
+          ) : (
+            <button type="button" className="btn btn--primary btn--sm" onClick={onOpenLogin}>
+              <span>Login</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="btn btn--icon mobile-menu-btn"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((open) => !open)}
+          >
+            <Icon name={mobileOpen ? 'close' : 'menu'} size={20} />
+          </button>
+        </div>
       </div>
-      <p className="sr-only" aria-live="polite">{shareMessage}</p>
+
+      {mobileOpen && (
+        <nav aria-label="Mobile navigation" className="mobile-drawer">
+          <div className="mobile-drawer-links">
+            {primaryNav.map((item) => (
+              <a
+                key={item.route}
+                href={`#/${item.route === 'home' ? '' : item.route}`}
+                className={`mobile-drawer-link${isRouteActive(item.route) ? ' is-active' : ''}`}
+                onClick={() => setMobileOpen(false)}
+              >
+                {item.label}
+              </a>
+            ))}
+            <div className="mobile-drawer-divider">
+              {moreNav.map((item) => (
+                <a
+                  key={item.route}
+                  href={`#/${item.route}`}
+                  className={`mobile-drawer-link${isRouteActive(item.route) ? ' is-active' : ''}`}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {item.label}
+                </a>
+              ))}
+              {user && (
+                <a
+                  href="#/admin"
+                  className={`mobile-drawer-link${isRouteActive('admin') ? ' is-active' : ''}`}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Admin Panel
+                </a>
+              )}
+            </div>
+          </div>
+        </nav>
+      )}
+
+      {shareToast && (
+        <div role="status" aria-live="polite" className="toast-banner">
+          {shareToast}
+        </div>
+      )}
     </header>
-  )
+  );
 }
 
-export default SiteHeader
+export default SiteHeader;

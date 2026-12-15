@@ -1,87 +1,343 @@
-import { useState } from 'react'
-import PageIntro from '../components/PageIntro.jsx'
-import { mapUrl, officeAddress } from '../data/siteContent.js'
+import { useState } from 'react';
+import Icon from '../components/Icon.jsx';
+import { api } from '../services/api.js';
 
-const enquiryTypes = [
-  'Training and dojo information',
-  'Trial or competition',
-  'Affiliation',
-  'Media or sponsorship',
-  'Other',
-]
+function ContactPage({ data }) {
+  const details = data?.singletons?.contactDetails || {};
+  const enquiryOptions = data?.collections?.enquiryOptions || [];
 
-function ContactPage() {
-  const [message, setMessage] = useState('')
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [queryType, setQueryType] = useState(enquiryOptions[0]?.value || 'athlete-registration');
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [statusMessage, setStatusMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(event) {
-    event.preventDefault()
-    setMessage(
-      'This local preview is not connected to an enquiry API yet. Your message has not been sent.',
-    )
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setSubmitting(true);
+    setStatusMessage('');
+    try {
+      const res = await api.submitEnquiry({
+        sourceType: 'contact',
+        fullName: fullName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        queryType,
+        subject: subject.trim(),
+        message: message.trim(),
+      });
+      setStatusMessage(res.message);
+      setFullName('');
+      setEmail('');
+      setPhone('');
+      setSubject('');
+      setMessage('');
+    } catch (err) {
+      setStatusMessage(err.message || 'Could not submit enquiry.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
-    <>
-      <PageIntro
-        eyebrow="Angul Wushu Association"
-        title="Contact Us"
-        description="Questions about training, events or Wushu in Angul? Get in touch with the association."
-      />
-      <section className="section page-container contact-layout">
-        <div className="contact-details">
-          <span className="eyebrow">Association office</span>
-          <h2>We’re based in Angul.</h2>
-          <p>For current contact channels and training information, please confirm details with the association.</p>
-          <div className="contact-address">
-            <span className="contact-address__icon" aria-hidden="true">⌖</span>
-            <div><strong>Office address</strong><p>{officeAddress}</p></div>
+    <section
+      className="page-container page-container--narrow-5xl section-py"
+      style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 40 }}
+    >
+      <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+        <span className="pill-badge">01 / CONTACT</span>
+        <h1 className="t-display" style={{ textTransform: 'uppercase' }}>
+          CONTACT US
+        </h1>
+        <p className="t-body-md text-muted" style={{ margin: 0, maxWidth: 560 }}>
+          Get in touch with Wushu Association of Angul for athlete registration, competitions, and training.
+        </p>
+      </div>
+
+      <div className="grid-2" style={{ gap: 32, alignItems: 'stretch' }}>
+        {/* Left Card: Contact Details */}
+        <article
+          className="surface-card surface-card--accent"
+          style={{
+            padding: 32,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            gap: 20,
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <h2 className="t-headline-md" style={{ textTransform: 'uppercase' }}>
+              CONTACT DETAILS
+            </h2>
+
+            <div>
+              <div style={{ padding: '14px 0', borderBottom: '1px solid var(--outline-variant)', display: 'flex', gap: 14 }}>
+                <span
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 8,
+                    background: 'var(--primary-container)',
+                    border: '1px solid rgba(249, 104, 34, 0.45)',
+                    color: 'var(--highlight-text)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Icon name="location_on" size={18} />
+                </span>
+                <div>
+                  <span className="t-label-md" style={{ display: 'block' }}>
+                    Official Association Address
+                  </span>
+                  <p className="t-body-md text-muted" style={{ margin: '2px 0 0' }}>
+                    {details.officeAddress}
+                  </p>
+                </div>
+              </div>
+
+              <div style={{ padding: '14px 0', borderBottom: '1px solid var(--outline-variant)', display: 'flex', gap: 14 }}>
+                <span
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 8,
+                    background: 'var(--primary-container)',
+                    border: '1px solid rgba(249, 104, 34, 0.45)',
+                    color: 'var(--highlight-text)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Icon name="mail" size={18} />
+                </span>
+                <div>
+                  <span className="t-label-md" style={{ display: 'block' }}>
+                    Email
+                  </span>
+                  <a href={`mailto:${details.email}`} className="t-body-md text-muted">
+                    {details.email}
+                  </a>
+                </div>
+              </div>
+
+              <div style={{ padding: '14px 0', borderBottom: '1px solid var(--outline-variant)', display: 'flex', gap: 14 }}>
+                <span
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 8,
+                    background: 'var(--primary-container)',
+                    border: '1px solid rgba(249, 104, 34, 0.45)',
+                    color: 'var(--highlight-text)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Icon name="call" size={18} />
+                </span>
+                <div>
+                  <span className="t-label-md" style={{ display: 'block' }}>
+                    Phone
+                  </span>
+                  <a href={`tel:${details.phone}`} className="t-body-md text-muted tabular-nums">
+                    {details.phone}
+                  </a>
+                </div>
+              </div>
+
+              <div style={{ padding: '14px 0', display: 'flex', gap: 14 }}>
+                <span
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 8,
+                    background: 'var(--primary-container)',
+                    border: '1px solid rgba(249, 104, 34, 0.45)',
+                    color: 'var(--highlight-text)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Icon name="explore" size={18} />
+                </span>
+                <div>
+                  <span className="t-label-md" style={{ display: 'block' }}>
+                    District &amp; Office Hours
+                  </span>
+                  <p className="t-body-md text-muted" style={{ margin: '2px 0 0' }}>
+                    {details.district} {details.officeHours ? `• ${details.officeHours}` : ''}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div
+              style={{
+                borderRadius: 8,
+                overflow: 'hidden',
+                border: '1px solid var(--outline)',
+                height: 192,
+                background: 'var(--surface-low)',
+              }}
+            >
+              <iframe
+                title="Map showing Angul Sports Complex"
+                src={
+                  details.mapEmbedUrl ||
+                  'https://maps.google.com/maps?q=District%20Sports%20Complex%20Angul&t=&z=14&ie=UTF8&iwloc=&output=embed'
+                }
+                style={{ width: '100%', height: '100%', border: 0 }}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
           </div>
-          <a className="button button--outline" href={mapUrl} target="_blank" rel="noreferrer">
-            View on map <span aria-hidden="true">↗</span>
+
+          <a
+            href={details.mapsLink || 'https://maps.google.com/?q=Angul+Sports+Complex+Odisha'}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn--primary"
+            style={{ width: '100%', textTransform: 'uppercase' }}
+          >
+            <span>VIEW DIRECTIONS</span>
+            <Icon name="arrow_forward" size={18} />
           </a>
-          <div className="contact-map">
-            <iframe
-              title="Map showing the District Sports Complex in Angul"
-              src="https://maps.google.com/maps?q=District%20Sports%20Complex%20Angul&t=&z=14&ie=UTF8&iwloc=&output=embed"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
-        </div>
-        <div className="contact-form-card">
-          <span className="eyebrow">Send an enquiry</span>
-          <h2>How can we help?</h2>
-          <p className="contact-form-card__intro">
-            The form is a frontend preview. The current backend does not yet
-            accept or store enquiries.
-          </p>
-          <form onSubmit={handleSubmit}>
-            <label>
-              Your name
-              <input name="name" autoComplete="name" required placeholder="Enter your name" />
-            </label>
-            <label>
-              Email address
-              <input name="email" type="email" autoComplete="email" required placeholder="you@example.com" />
-            </label>
-            <label>
-              What is this about?
-              <select name="enquiryType" defaultValue="" required>
-                <option value="" disabled>Select an enquiry type</option>
-                {enquiryTypes.map((type) => <option key={type}>{type}</option>)}
+        </article>
+
+        {/* Right Card: Send an Enquiry */}
+        <article className="surface-card surface-card--accent" style={{ padding: 32 }}>
+          <h2 className="t-headline-md" style={{ textTransform: 'uppercase', marginBottom: 16 }}>
+            SEND AN ENQUIRY
+          </h2>
+
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div>
+              <label htmlFor="contact-full-name" className="field-label">
+                Full Name
+              </label>
+              <input
+                id="contact-full-name"
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Enter your full name"
+                className="field-input"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="contact-email" className="field-label">
+                Email Address
+              </label>
+              <input
+                id="contact-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email address"
+                className="field-input"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="contact-phone" className="field-label">
+                Phone Number
+              </label>
+              <input
+                id="contact-phone"
+                type="tel"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="Enter your phone number"
+                className="field-input"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="contact-query-type" className="field-label">
+                Type of Query
+              </label>
+              <select
+                id="contact-query-type"
+                value={queryType}
+                onChange={(e) => setQueryType(e.target.value)}
+                className="field-select"
+              >
+                {enquiryOptions.map((opt) => (
+                  <option key={opt.id || opt.value} value={opt.value || opt.label}>
+                    {opt.label}
+                  </option>
+                ))}
               </select>
-            </label>
-            <label>
-              Your message
-              <textarea name="message" rows="4" required placeholder="Write your message" />
-            </label>
-            <button className="button" type="submit">Preview enquiry <span aria-hidden="true">→</span></button>
-            <p className="form-message" role="status" aria-live="polite">{message}</p>
+            </div>
+
+            <div>
+              <label htmlFor="contact-subject" className="field-label">
+                Subject
+              </label>
+              <input
+                id="contact-subject"
+                type="text"
+                required
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                placeholder="What is your enquiry about?"
+                className="field-input"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="contact-message" className="field-label">
+                Message
+              </label>
+              <textarea
+                id="contact-message"
+                rows={4}
+                required
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Write your message..."
+                className="field-textarea"
+              />
+            </div>
+
+            {statusMessage && (
+              <p className="t-body-md text-orange" role="status" aria-live="polite" style={{ margin: 0 }}>
+                {statusMessage}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="btn btn--primary"
+              style={{ width: '100%', textTransform: 'uppercase', marginTop: 4 }}
+            >
+              <span>{submitting ? 'SENDING...' : 'SEND MESSAGE'}</span>
+              <Icon name="arrow_forward" size={18} />
+            </button>
           </form>
-        </div>
-      </section>
-    </>
-  )
+        </article>
+      </div>
+    </section>
+  );
 }
 
-export default ContactPage
+export default ContactPage;

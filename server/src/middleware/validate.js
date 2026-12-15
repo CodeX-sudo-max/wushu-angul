@@ -1,0 +1,54 @@
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
+const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+export function cleanString(value, { maxLength = 2000 } = {}) {
+  if (value === null || value === undefined) return '';
+  return String(value).trim().slice(0, maxLength);
+}
+
+export function isValidEmail(email) {
+  return EMAIL_REGEX.test(cleanString(email, { maxLength: 160 }));
+}
+
+export function isValidHexColor(color) {
+  return HEX_COLOR_REGEX.test(cleanString(color, { maxLength: 12 }));
+}
+
+export function isValidIsoDate(value) {
+  return ISO_DATE_REGEX.test(cleanString(value, { maxLength: 20 }));
+}
+
+export function isValidHttpOrLocalUrl(url) {
+  const trimmed = cleanString(url, { maxLength: 500 });
+  if (!trimmed) return true;
+  if (trimmed.startsWith('/') || trimmed.startsWith('#')) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+export function validateRequiredFields(body, fields) {
+  const errors = {};
+  for (const field of fields) {
+    const val = body?.[field];
+    if (val === undefined || val === null || String(val).trim() === '') {
+      errors[field] = `${field} is required.`;
+    }
+  }
+  return errors;
+}
+
+export function pickAllowedFields(body, allowedFields) {
+  const picked = {};
+  if (!body || typeof body !== 'object') return picked;
+  for (const key of allowedFields) {
+    if (Object.prototype.hasOwnProperty.call(body, key) && body[key] !== undefined) {
+      picked[key] = body[key];
+    }
+  }
+  return picked;
+}
