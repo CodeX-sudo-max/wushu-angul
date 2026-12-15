@@ -15,7 +15,6 @@ function HomePage({ theme, data }) {
         alt="Wushu athlete performing an aerial kick with broadsword inside training courtyard"
         className="hero-bg-img"
       />
-      <div className="hero-bg-scrim-dark" aria-hidden="true" />
 
       <div className="page-container section-py" style={{ position: 'relative', zIndex: 10 }}>
         <div className="home-hero-content">
