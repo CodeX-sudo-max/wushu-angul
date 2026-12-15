@@ -40,9 +40,9 @@ function AchievementsPage({ data }) {
     Number(spotlight.bronzeCount || 0);
 
   return (
-    <div>
+    <div className="curtain-page">
       {/* Hero */}
-      <section className="section-border-bottom" style={{ position: 'relative', overflow: 'hidden' }}>
+      <section className="curtain-hero section-border-bottom">
         <img
           src="/images/chievements_page_background_image.png"
           alt="Wushu athletes competing in an indoor arena"
@@ -90,7 +90,9 @@ function AchievementsPage({ data }) {
         </div>
       </section>
 
-      {/* Championship Spotlight */}
+      {/* Following Content Sections Slide Up Like a Curtain */}
+      <div className="curtain-sections">
+        {/* Championship Spotlight */}
       {vis.achievementsSpotlight !== false && (
         <section id="spotlight" className="page-container section-py">
           <div style={{ textAlign: 'center', marginBottom: 32 }}>
@@ -429,6 +431,7 @@ function AchievementsPage({ data }) {
           </div>
         )}
       </section>
+      </div>
     </div>
   );
 }

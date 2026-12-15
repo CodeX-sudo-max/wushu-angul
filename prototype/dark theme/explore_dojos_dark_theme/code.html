@@ -190,13 +190,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </nav>
   </header>
 
-  <main class="flex-1 flex flex-col">
+  <main class="flex-1 flex flex-col overflow-x-clip">
+    <!-- Pinned Sticky Hero Background (position: sticky; top: 0) -->
+    <div aria-hidden="true" class="sticky top-0 h-screen -mb-[100vh] z-0 pointer-events-none select-none overflow-hidden">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBbDYSwvnq5_0tTJeg5-2WSiUYeiDSpTU4xy_vPy11OdpCcqJBx1Uofr8sRoVkbKnq_1fGQm_GrePos_c_Iu4WSMwQUQlhdmdqvSNMSSZztkf3MtYPaO23XvB4rbzs1Ueevoto-vm9aOpmFh5w6uAdeQrRrDQmCwUmV3zYzXcb6IawId55IOFHPfPU8l97WWcji7VQE_7zhyTVlLDAiVImfAx8XeY7TRTE1c8UteQifgfLBHCbLWIkS" alt class="w-full h-full object-cover object-center">
+      <div class="absolute inset-0 bg-gradient-to-b from-dark-surface/75 via-dark-surface/65 to-dark-surface/95"></div>
+    </div>
+
     <!-- Section 1 & 2: Atmospheric Hero & Training Centres Intro -->
-    <div class="relative overflow-hidden border-b border-dark-outline">
-      <div aria-hidden="true" class="absolute inset-0 z-0 pointer-events-none select-none">
-        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBbDYSwvnq5_0tTJeg5-2WSiUYeiDSpTU4xy_vPy11OdpCcqJBx1Uofr8sRoVkbKnq_1fGQm_GrePos_c_Iu4WSMwQUQlhdmdqvSNMSSZztkf3MtYPaO23XvB4rbzs1Ueevoto-vm9aOpmFh5w6uAdeQrRrDQmCwUmV3zYzXcb6IawId55IOFHPfPU8l97WWcji7VQE_7zhyTVlLDAiVImfAx8XeY7TRTE1c8UteQifgfLBHCbLWIkS" alt class="w-full h-full object-cover object-center">
-        <div class="absolute inset-0 bg-gradient-to-b from-dark-surface/75 via-dark-surface/65 to-dark-surface/95"></div>
-      </div>
+    <div class="relative z-10 border-b border-dark-outline">
 
       <!-- Section 1: Discover Wushu in Your Neighbourhood -->
       <section class="relative z-10 max-w-7xl mx-auto px-page-margin pt-section pb-12">
@@ -269,6 +271,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
     </div>
 
+    <!-- Following Content Sections Slide Up Like a Curtain -->
+    <div class="relative z-20 bg-dark-surface">
     <!-- Section 3: Training Centre Finder -->
     <section class="max-w-7xl mx-auto w-full px-page-margin py-section border-b border-dark-outline">
       <div class="flex flex-col items-center text-center gap-gutter-xs mb-8">
@@ -575,6 +579,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </article>
     </section>
+    </div>
   </main>
 
   <!-- Shared Footer -->

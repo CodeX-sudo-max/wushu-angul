@@ -51,16 +51,19 @@ function DojosPage({ data }) {
   }
 
   return (
-    <div>
-      {/* Hero & Find Your Place on the Mat */}
-      <div className="section-border-bottom" style={{ position: 'relative', overflow: 'hidden' }}>
+    <div className="curtain-page">
+      {/* Pinned Hero Background */}
+      <div className="curtain-bg-sticky" aria-hidden="true">
         <img
           src="/images/about_us_background_image_first_page.webp"
           alt=""
           className="hero-bg-img"
         />
-        <div className="about-hero-overlay" aria-hidden="true" />
+        <div className="about-hero-overlay" />
+      </div>
 
+      {/* Hero & Find Your Place on the Mat */}
+      <div className="section-border-bottom" style={{ position: 'relative', zIndex: 1 }}>
         <section className="page-container section-py" style={{ position: 'relative', zIndex: 10 }}>
           <div className="grid-12" style={{ alignItems: 'center' }}>
             <div
@@ -169,7 +172,9 @@ function DojosPage({ data }) {
         </section>
       </div>
 
-      {/* Training Centre Finder */}
+      {/* Following Content Sections Slide Up Like a Curtain */}
+      <div className="curtain-sections">
+        {/* Training Centre Finder */}
       <section className="page-container section-py section-border-bottom">
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
           <span className="t-label-sm text-highlight" style={{ textTransform: 'uppercase' }}>
@@ -644,6 +649,7 @@ function DojosPage({ data }) {
           </article>
         )}
       </section>
+      </div>
     </div>
   );
 }

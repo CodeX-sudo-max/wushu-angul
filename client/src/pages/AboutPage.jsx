@@ -49,16 +49,19 @@ function AboutPage({ data }) {
       : [];
 
   return (
-    <div>
-      {/* Section 1: About Hero */}
-      <div className="about-hero-wrap">
+    <div className="curtain-page">
+      {/* Pinned Hero Background */}
+      <div className="curtain-bg-sticky" aria-hidden="true">
         <img
           src={hero.heroBgImage || '/images/about_us_background_image_first_page.webp'}
           alt=""
           className="hero-bg-img"
         />
-        <div className="about-hero-overlay" aria-hidden="true" />
+        <div className="about-hero-overlay" />
+      </div>
 
+      {/* Section 1: About Hero */}
+      <div className="about-hero-wrap curtain-hero-foreground section-border-bottom">
         <section className="page-container section-py" style={{ position: 'relative', zIndex: 10 }}>
           <div className="grid-12" style={{ alignItems: 'center' }}>
             <div className="col-span-7" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -142,7 +145,9 @@ function AboutPage({ data }) {
         </section>
       </div>
 
-      {/* Section 2: Building a Stronger Wushu Community */}
+      {/* Following Content Sections Slide Up Like a Curtain */}
+      <div className="curtain-sections">
+        {/* Section 2: Building a Stronger Wushu Community */}
       {vis.aboutCommunity !== false && (
         <section className="page-container section-py section-border-top">
           <div className="grid-12" style={{ alignItems: 'stretch' }}>
@@ -580,6 +585,7 @@ function AboutPage({ data }) {
           </div>
         </section>
       )}
+      </div>
     </div>
   );
 }

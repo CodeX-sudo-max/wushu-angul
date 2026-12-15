@@ -190,12 +190,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </nav>
   </header>
 
-  <main class="flex-1 flex flex-col">
-    <!-- Hero Section -->
-    <section aria-labelledby="achievements-hero-heading" class="relative w-full overflow-hidden border-b border-light-outline">
+  <main class="flex-1 flex flex-col overflow-x-clip">
+    <!-- Hero Section (Sticky Curtain Reveal) -->
+    <section aria-labelledby="achievements-hero-heading" class="sticky top-0 z-10 w-full overflow-hidden border-b border-light-outline">
       <img src="https://lh3.googleusercontent.com/aida/ALJJyrBxgEacf_dYKfJXMx1ZhCcOI0HsnQpNkqFXUcs9q8U4Su8228Jz_AN0TeekNPN1-N8hhB-9s3PsEA5CQcEm5mhVOmqOfo8qDoHrdw2lTElM0sfU7s879YnZbfNxbH_6DBceLsk3XdQcnbe_QVkOnwWwizwzEpFo-gI0EmjWRTsjGwraRPrD_1Z45rTMtF0wrDrQ_Rgw9Jq9aoUTllFwRnTw2D-NoGEt9yVYk5ooMBny4rLSjthzFq_W_NMWNnMCVw" alt="Wushu athletes competing in an indoor arena under warm spotlights" class="absolute inset-0 w-full h-full object-cover object-center">
 
-      <div class="relative z-10 max-w-7xl mx-auto px-page-margin py-16 md:py-20 flex flex-col items-center text-center">
+      <div class="relative z-10 max-w-7xl mx-auto px-page-margin pt-24 pb-16 md:pb-20 flex flex-col items-center text-center">
         <div class="max-w-3xl rounded-lg bg-light-surface/90 border border-light-outline/70 px-gutter-xl py-gutter-xl flex flex-col items-center gap-gutter-md shadow-xl">
           <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-primary-container border border-light-primary/30 text-light-on-primary-container font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">
             01 / WUSHU IN ANGUL • HONORING CHAMPIONS
@@ -227,6 +227,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </section>
 
+    <!-- Following Content Sections Slide Up Like a Curtain -->
+    <div class="relative z-20 bg-light-surface">
     <!-- Section 1: Championship Spotlight -->
     <section id="spotlight" aria-labelledby="spotlight-heading" class="max-w-7xl mx-auto w-full px-page-margin py-section flex flex-col gap-gutter-xl">
       <div class="flex flex-col items-center text-center gap-gutter-xs">
@@ -637,6 +639,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </div>
     </section>
+    </div>
   </main>
 
   <!-- Shared Footer -->

@@ -514,6 +514,8 @@ html.dark .mobile-drawer {
 
 /* Shared Footer */
 .site-footer {
+  position: relative;
+  z-index: 2;
   width: 100%;
   background: var(--surface-low);
   border-top: 1px solid var(--outline);
@@ -711,13 +713,80 @@ html.dark .surface-card {
   border-bottom: 1px solid var(--outline);
 }
 
+/* Sticky Hero Curtain Effect (About Us, Explore Dojos, Achievements) */
+.curtain-page {
+  position: relative;
+  overflow-x: clip;
+}
+
+.curtain-bg-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  margin-bottom: -100vh;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.curtain-hero {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.curtain-hero .section-py {
+  padding-top: 96px;
+}
+
+.curtain-hero-foreground {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.curtain-hero-foreground .section-py {
+  padding-top: 88px;
+  padding-bottom: 48px;
+}
+
+@media (max-width: 1024px), (max-height: 680px) {
+  .curtain-hero-foreground {
+    position: relative;
+    top: auto;
+  }
+  .curtain-hero-foreground .section-py {
+    padding-top: var(--section-pad);
+    padding-bottom: var(--section-pad);
+  }
+}
+
+.curtain-sections {
+  position: relative;
+  z-index: 2;
+  background-color: var(--surface);
+}
+
 /* About Us Page */
 .about-hero-wrap {
   position: relative;
-  min-height: 720px;
+  min-height: 680px;
   display: flex;
   align-items: center;
-  overflow: hidden;
+}
+
+.about-hero-wrap.curtain-hero-foreground {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+@media (max-width: 1024px), (max-height: 680px) {
+  .about-hero-wrap.curtain-hero-foreground {
+    position: relative;
+    top: auto;
+  }
 }
 
 .about-hero-overlay {
