@@ -178,7 +178,7 @@ function EventsPage({ data }) {
       {/* Section 1: Hero */}
       <section className="section-border-bottom" style={{ position: 'relative', overflow: 'hidden' }}>
         <img
-          src="/images/chievements_page_background_image.webp"
+          src="/images/achievements_page_background.webp"
           alt=""
           className="hero-bg-img"
           width={1920}

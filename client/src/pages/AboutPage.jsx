@@ -50,21 +50,20 @@ function AboutPage({ data }) {
 
   return (
     <div className="curtain-page">
-      {/* Pinned Hero Background */}
-      <div className="curtain-bg-sticky" aria-hidden="true">
-        <img
-          src={hero.heroBgImage || '/images/about_us_background_image_first_page.webp'}
-          alt=""
-          className="hero-bg-img"
-          width={1500}
-          height={844}
-        />
-        <div className="about-hero-overlay" />
-      </div>
+      {/* Section 1: About Hero with Fixed Background Parallax */}
+      <section className="parallax-hero about-hero-wrap section-border-bottom">
+        <div className="parallax-hero-bg" aria-hidden="true">
+          <img
+            src={hero.heroBgImage || '/images/about_us_background_image_first_page.webp'}
+            alt=""
+            className="hero-bg-img"
+            width={1500}
+            height={844}
+          />
+          <div className="about-hero-overlay" />
+        </div>
 
-      {/* Section 1: About Hero */}
-      <div className="about-hero-wrap curtain-hero-foreground section-border-bottom">
-        <section className="page-container section-py" style={{ position: 'relative', zIndex: 10 }}>
+        <div className="page-container section-py parallax-hero-content">
           <div className="grid-12" style={{ alignItems: 'center' }}>
             <div className="col-span-7" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
               <div className="light-frost-card light-frost-card--light-only" style={{ gap: 16 }}>
@@ -187,8 +186,8 @@ function AboutPage({ data }) {
               )}
             </div>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
       {/* Following Content Sections Slide Up Like a Curtain */}
       <div className="curtain-sections">
@@ -396,7 +395,7 @@ function AboutPage({ data }) {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div style={{ borderRadius: 12, overflow: 'hidden', border: '1px solid var(--outline)' }}>
                       <img
-                        src="/images/chievements_page_background_image.webp"
+                        src="/images/achievements_page_background.webp"
                         alt="Wushu competition highlights"
                         style={{ width: '100%', height: 256, objectFit: 'cover' }}
                         width={1920}

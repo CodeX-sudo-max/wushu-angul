@@ -52,21 +52,20 @@ function DojosPage({ data }) {
 
   return (
     <div className="curtain-page">
-      {/* Pinned Hero Background */}
-      <div className="curtain-bg-sticky" aria-hidden="true">
-        <img
-          src="/images/about_us_background_image_first_page.webp"
-          alt=""
-          className="hero-bg-img"
-          width={1500}
-          height={844}
-        />
-        <div className="about-hero-overlay" />
-      </div>
+      {/* Section 1: Hero & Find Your Place on the Mat with Fixed Background Parallax */}
+      <div className="parallax-hero section-border-bottom">
+        <div className="parallax-hero-bg" aria-hidden="true">
+          <img
+            src="/images/explore_dojos_bg.webp"
+            alt=""
+            className="hero-bg-img"
+            width={1920}
+            height={1080}
+          />
+          <div className="about-hero-overlay" />
+        </div>
 
-      {/* Hero & Find Your Place on the Mat */}
-      <div className="section-border-bottom" style={{ position: 'relative', zIndex: 1 }}>
-        <section className="page-container section-py" style={{ position: 'relative', zIndex: 10 }}>
+        <section className="page-container section-py parallax-hero-content">
           <div className="grid-12" style={{ alignItems: 'center' }}>
             <div
               className="col-span-6 light-frost-card light-frost-card--light-only"

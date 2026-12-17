@@ -48,22 +48,22 @@ function AchievementsPage({ data }) {
 
   return (
     <div className="curtain-page">
-      {/* Hero */}
-      <section className="curtain-hero section-border-bottom">
-        <img
-          src="/images/chievements_page_background_image.webp"
-          alt="Wushu athletes competing in an indoor arena"
-          className="hero-bg-img"
-          width={1920}
-          height={1080}
-        />
-        <div className="about-hero-overlay" aria-hidden="true" />
+      {/* Section 1: Hero with Fixed Background Parallax */}
+      <section className="parallax-hero achievements-hero section-border-bottom">
+        <div className="parallax-hero-bg" aria-hidden="true">
+          <img
+            src="/images/achievements_page_background.webp"
+            alt="Wushu athletes competing in an indoor arena"
+            className="hero-bg-img"
+            width={1920}
+            height={1080}
+          />
+          <div className="about-hero-overlay" />
+        </div>
 
         <div
-          className="page-container section-py"
+          className="page-container section-py parallax-hero-content"
           style={{
-            position: 'relative',
-            zIndex: 10,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -127,7 +127,7 @@ function AchievementsPage({ data }) {
               <div className="col-span-5" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ borderRadius: 8, overflow: 'hidden', border: '1px solid var(--outline)' }}>
                   <img
-                    src={spotlight.photo || '/images/chievements_page_background_image.webp'}
+                    src={spotlight.photo || '/images/achievements_page_background.webp'}
                     alt={spotlight.photoCaption || spotlight.eventTitle}
                     width={1920}
                     height={1080}
