@@ -174,23 +174,23 @@ function EventsPage({ data }) {
   }
 
   return (
-    <div>
-      {/* Section 1: Hero */}
-      <section className="section-border-bottom" style={{ position: 'relative', overflow: 'hidden' }}>
-        <img
-          src="/images/achievements_page_background.webp"
-          alt=""
-          className="hero-bg-img"
-          width={1920}
-          height={1080}
-        />
-        <div className="about-hero-overlay" aria-hidden="true" />
+    <div className="curtain-page">
+      {/* Section 1: Hero with Fixed Background Parallax */}
+      <section className="parallax-hero parallax-hero--tall section-border-bottom">
+        <div className="parallax-hero-bg" aria-hidden="true">
+          <img
+            src="/images/events_page_background.webp"
+            alt=""
+            className="hero-bg-img"
+            width={1920}
+            height={1080}
+          />
+          <div className="about-hero-overlay" />
+        </div>
 
         <div
-          className="page-container section-py"
+          className="page-container section-py parallax-hero-content"
           style={{
-            position: 'relative',
-            zIndex: 10,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -225,7 +225,9 @@ function EventsPage({ data }) {
         </div>
       </section>
 
-      {/* Section 2: Interactive Calendar & Selected Day Event */}
+      {/* Following Content Sections Slide Up Like a Curtain */}
+      <div className="curtain-sections">
+        {/* Section 2: Interactive Calendar & Selected Day Event */}
       <section className="page-container section-py section-border-bottom">
         <div
           style={{
@@ -741,6 +743,7 @@ function EventsPage({ data }) {
           </article>
         </section>
       )}
+      </div>
     </div>
   );
 }

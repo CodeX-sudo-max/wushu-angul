@@ -67,7 +67,7 @@ function GalleryPage({ view = 'overview', theme, data }) {
         </div>
 
         <img
-          src="/images/home_screen_background_image_dark_theme.webp"
+          src="/images/gallery_first_page_background.webp"
           alt=""
           className="hero-bg-img"
           width={1920}

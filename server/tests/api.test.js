@@ -97,15 +97,15 @@ describe('Angul Wushu Association API & RBAC', () => {
   it('keeps production seed free of phone numbers, personal names, claims, and links, and gates demoSeed', async () => {
     const prodSeed = buildSeedData({ nodeEnv: 'production', seedDemoContent: true });
 
-    // Settings, navbar, roles, and enquiry options remain intact even in production
+    // Settings, navbar, home navigation buttons, roles, and enquiry options remain intact even in production
     assert.equal(prodSeed.settings.siteName, 'ANGUL WUSHU ASSOCIATION');
     assert.equal(prodSeed.settings.navbarItems.length, 9);
+    assert.equal(prodSeed.collections.homeButtons.length, 3);
     assert.ok(prodSeed.roles.length >= 5);
     assert.equal(prodSeed.collections.enquiryOptions.length, 10);
 
     // All public content collections start empty
     const contentCollections = [
-      'homeButtons',
       'historyMilestones',
       'leadershipMembers',
       'testimonials',
@@ -415,7 +415,7 @@ describe('Angul Wushu Association API & RBAC', () => {
     });
     assert.equal(invalidContact.status, 400);
 
-    const validContact = await request(ctx.baseUrl, '/api/public/enquiries', {
+    const badPhoneContact = await request(ctx.baseUrl, '/api/public/enquiries', {
       method: 'POST',
       body: {
         sourceType: 'contact',
@@ -427,7 +427,77 @@ describe('Angul Wushu Association API & RBAC', () => {
         message: 'Looking for evening batch for age 9.',
       },
     });
+    assert.equal(badPhoneContact.status, 400);
+    assert.ok(badPhoneContact.json.errors?.phone);
+
+    const validContact = await request(ctx.baseUrl, '/api/public/enquiries', {
+      method: 'POST',
+      body: {
+        sourceType: 'contact',
+        fullName: '  Parent Test  ',
+        email: '  parent@example.com  ',
+        phone: '9861000000',
+        queryType: 'join-dojo',
+        dojoName: 'Stale Dojo That Must Be Omitted',
+        dojoLocation: 'Stale Address',
+        subject: '  Beginner batch timings  ',
+        message: '  Looking for evening batch for age 9.  ',
+      },
+    });
     assert.equal(validContact.status, 201);
+
+    const missingFeatureDojo = await request(ctx.baseUrl, '/api/public/enquiries', {
+      method: 'POST',
+      body: {
+        sourceType: 'contact',
+        fullName: 'Coach Tester',
+        email: 'coach@example.com',
+        phone: '9861000001',
+        queryType: 'feature-dojo',
+        subject: 'Feature my dojo',
+        message: 'Please list our training hall.',
+      },
+    });
+    assert.equal(missingFeatureDojo.status, 400);
+    assert.ok(missingFeatureDojo.json.errors?.dojoName);
+    assert.ok(missingFeatureDojo.json.errors?.dojoLocation);
+
+    const badStudentsFeatureDojo = await request(ctx.baseUrl, '/api/public/enquiries', {
+      method: 'POST',
+      body: {
+        sourceType: 'contact',
+        fullName: 'Coach Tester',
+        email: 'coach@example.com',
+        phone: '9861000001',
+        queryType: 'feature-dojo',
+        dojoName: 'Angul Dragon Wushu',
+        dojoLocation: 'Nalco Nagar, Angul',
+        approxStudents: '-5',
+        subject: 'Feature my dojo',
+        message: 'Please list our training hall.',
+      },
+    });
+    assert.equal(badStudentsFeatureDojo.status, 400);
+    assert.ok(badStudentsFeatureDojo.json.errors?.approxStudents);
+
+    const validFeatureDojo = await request(ctx.baseUrl, '/api/public/enquiries', {
+      method: 'POST',
+      body: {
+        sourceType: 'contact',
+        fullName: 'Coach Tester',
+        email: 'coach@example.com',
+        phone: '9861000001',
+        queryType: 'feature-dojo',
+        dojoName: 'Angul Dragon Wushu',
+        dojoLocation: 'Nalco Nagar, Angul',
+        headCoach: 'Instructor Sample',
+        approxStudents: '45',
+        socialLink: 'https://example.com/dojo',
+        subject: 'Feature my dojo',
+        message: 'Please list our training hall.',
+      },
+    });
+    assert.equal(validFeatureDojo.status, 201);
 
     const validNewsletter = await request(ctx.baseUrl, '/api/public/newsletter', {
       method: 'POST',
@@ -438,7 +508,17 @@ describe('Angul Wushu Association API & RBAC', () => {
     const helper = await loginAs(ctx.baseUrl, 'office@angulwushu.org');
     const messagesRes = await request(ctx.baseUrl, '/api/admin/messages', { cookie: helper.cookie });
     assert.equal(messagesRes.status, 200);
-    assert.ok(messagesRes.json.items.some((m) => m.id === validContact.json.id));
+    const savedContact = messagesRes.json.items.find((m) => m.id === validContact.json.id);
+    assert.ok(savedContact);
+    assert.equal(savedContact.dojoName, '');
+    assert.equal(savedContact.dojoLocation, '');
+    const savedFeature = messagesRes.json.items.find((m) => m.id === validFeatureDojo.json.id);
+    assert.ok(savedFeature);
+    assert.equal(savedFeature.dojoName, 'Angul Dragon Wushu');
+    assert.equal(savedFeature.dojoLocation, 'Nalco Nagar, Angul');
+    assert.equal(savedFeature.headCoach, 'Instructor Sample');
+    assert.equal(savedFeature.approxStudents, '45');
+    assert.equal(savedFeature.socialLink, 'https://example.com/dojo');
 
     // Office Helper cannot delete messages
     const delDenied = await request(ctx.baseUrl, `/api/admin/messages/${validContact.json.id}`, {

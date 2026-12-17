@@ -92,6 +92,19 @@ function MessagesPanel({ user }) {
                     <td>
                       {m.subject && <div><strong>{m.subject}</strong></div>}
                       <div className="text-muted">{m.message || m.dojoName}</div>
+                      {(m.dojoName || m.dojoLocation || m.headCoach || m.approxStudents || m.socialLink) && (
+                        <div className="t-label-sm text-muted" style={{ marginTop: 4 }}>
+                          {[
+                            m.dojoName && `Dojo: ${m.dojoName}`,
+                            m.dojoLocation && `Location: ${m.dojoLocation}`,
+                            m.headCoach && `Coach: ${m.headCoach}`,
+                            m.approxStudents && `Students: ${m.approxStudents}`,
+                            m.socialLink && `Link: ${m.socialLink}`,
+                          ]
+                            .filter(Boolean)
+                            .join(' • ')}
+                        </div>
+                      )}
                     </td>
                     <td>
                       <select

@@ -49,7 +49,7 @@ function AchievementsPage({ data }) {
   return (
     <div className="curtain-page">
       {/* Section 1: Hero with Fixed Background Parallax */}
-      <section className="parallax-hero achievements-hero section-border-bottom">
+      <section className="parallax-hero parallax-hero--tall section-border-bottom">
         <div className="parallax-hero-bg" aria-hidden="true">
           <img
             src="/images/achievements_page_background.webp"

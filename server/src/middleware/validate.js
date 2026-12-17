@@ -1,4 +1,6 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_10_REGEX = /^\d{10}$/;
+const DIGITS_ONLY_REGEX = /^\d+$/;
 const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -9,6 +11,15 @@ export function cleanString(value, { maxLength = 2000 } = {}) {
 
 export function isValidEmail(email) {
   return EMAIL_REGEX.test(cleanString(email, { maxLength: 160 }));
+}
+
+export function isValidPhone10(phone) {
+  return PHONE_10_REGEX.test(cleanString(phone, { maxLength: 20 }));
+}
+
+export function isDigitsOnly(value) {
+  const cleaned = cleanString(value, { maxLength: 40 });
+  return cleaned === '' || DIGITS_ONLY_REGEX.test(cleaned);
 }
 
 export function isValidHexColor(color) {

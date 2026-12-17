@@ -169,7 +169,11 @@ export function buildSeedData(options = {}) {
       },
     },
     collections: {
-      homeButtons: [],
+      homeButtons: [
+        { id: 'btn-1', label: 'Explore News', route: 'news', variant: 'secondary', isVisible: true, order: 1 },
+        { id: 'btn-2', label: 'Explore Events', route: 'events', variant: 'primary', isVisible: true, order: 2 },
+        { id: 'btn-3', label: 'Explore Dojos', route: 'dojos', variant: 'secondary', isVisible: true, order: 3 },
+      ],
       historyMilestones: [],
       leadershipMembers: [],
       testimonials: [],
