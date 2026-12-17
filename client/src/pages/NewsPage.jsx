@@ -60,31 +60,22 @@ function NewsPage({ data }) {
         </div>
       </section>
 
-      {/* Main Content over Dojo Hall Background */}
+      {/* Main Content */}
       <div style={{ position: 'relative', flex: 1, overflowX: 'clip' }}>
-        <img
-          src="/images/about_us_background_image_first_page.webp"
-          alt=""
-          className="hero-bg-img"
-          width={1500}
-          height={844}
-        />
-        <div className="about-hero-overlay" aria-hidden="true" />
-
         {/* Section 1: Announcements */}
-        <section className="page-container section-py" style={{ position: 'relative', zIndex: 10 }}>
+        <section className="page-container section-py">
           <div style={{ marginBottom: 24 }}>
             <h2 className="t-headline-lg" style={{ textTransform: 'uppercase', fontWeight: 800 }}>
               ANNOUNCEMENTS
             </h2>
-            <p className="t-body-md" style={{ margin: '4px 0 0' }}>
+            <p className="t-body-md text-muted" style={{ margin: '4px 0 0' }}>
               Recent official notices, circulars, and attached documents.
             </p>
           </div>
 
           <div
             className="surface-card surface-card--accent"
-            style={{ background: 'var(--surface-85)', backdropFilter: 'blur(8px)', padding: 28 }}
+            style={{ padding: 28 }}
           >
             {filteredAnnouncements.length === 0 ? (
               <p className="t-body-md text-muted" style={{ margin: 0 }}>
@@ -145,7 +136,7 @@ function NewsPage({ data }) {
         {showMedia && (
           <section
             className="page-container"
-            style={{ position: 'relative', zIndex: 10, paddingBottom: 64 }}
+            style={{ paddingBottom: 64 }}
           >
             <div
               style={{
@@ -199,7 +190,7 @@ function NewsPage({ data }) {
             {rotatedMedia.length === 0 ? (
               <div
                 className="surface-card"
-                style={{ background: 'var(--surface-85)', backdropFilter: 'blur(8px)', textAlign: 'center' }}
+                style={{ textAlign: 'center' }}
               >
                 <p className="t-body-md text-muted" style={{ margin: 0 }}>
                   {q ? `No media coverage matches “${query}”.` : 'No media coverage has been published yet.'}
@@ -212,8 +203,6 @@ function NewsPage({ data }) {
                     key={card.id}
                     className="surface-card"
                     style={{
-                      background: 'var(--surface-85)',
-                      backdropFilter: 'blur(8px)',
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'space-between',

@@ -611,9 +611,9 @@ html.dark .mobile-drawer {
   pointer-events: none;
   background: linear-gradient(
     90deg,
-    rgba(0, 0, 0, 0.48) 0%,
-    rgba(0, 0, 0, 0.38) 55%,
-    rgba(0, 0, 0, 0.32) 100%
+    rgba(0, 0, 0, 0.56) 0%,
+    rgba(0, 0, 0, 0.34) 55%,
+    rgba(0, 0, 0, 0.14) 100%
   );
 }
 
@@ -663,7 +663,6 @@ html.dark .home-hero::before {
 .light-frost-card {
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(6px);
   border: 1px solid var(--outline);
   padding: 24px;
   display: flex;
@@ -672,12 +671,35 @@ html.dark .home-hero::before {
   box-shadow: var(--shadow-card);
 }
 
+.light-frost-card--light-only,
 html.dark .light-frost-card--light-only {
   background: transparent;
   backdrop-filter: none;
   border: 0;
   padding: 0;
   box-shadow: none;
+}
+
+.bg-photo-copy :is(h1, h2, h3, .t-display, .t-headline-lg, .t-headline-md, .t-title-lg, .t-title-md),
+.light-frost-card--light-only :is(h1, h2, h3, .t-display, .t-headline-lg, .t-headline-md, .t-title-lg, .t-title-md) {
+  color: #ffffff;
+  font-weight: 800;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.78);
+}
+
+.bg-photo-copy :is(p, .t-body-lg, .t-body-md, .t-label-sm, .t-label-md, .text-muted),
+.light-frost-card--light-only :is(p, .t-body-lg, .t-body-md, .t-label-sm, .t-label-md, .text-muted),
+.bg-photo-copy.t-label-sm {
+  color: #f8fafc;
+  font-weight: 600;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+.bg-photo-copy .text-highlight,
+.light-frost-card--light-only .text-highlight {
+  color: #ff8547;
+  font-weight: 700;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
 }
 
 .hero-actions {
@@ -792,7 +814,7 @@ html.dark .surface-card {
 .about-hero-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(255, 255, 255, 0.35);
+  background: linear-gradient(180deg, rgba(10, 12, 16, 0.36) 0%, rgba(10, 12, 16, 0.52) 100%);
 }
 
 html.dark .about-hero-overlay {

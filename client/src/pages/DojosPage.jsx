@@ -103,7 +103,7 @@ function DojosPage({ data }) {
                   style={{ width: '100%', height: 320, objectFit: 'cover' }}
                 />
               </div>
-              <span className="t-label-sm text-muted" style={{ textTransform: 'uppercase' }}>
+              <span className="t-label-sm text-muted bg-photo-copy" style={{ textTransform: 'uppercase' }}>
                 WUSHU COMMUNITY / ANGUL
               </span>
             </div>
@@ -114,7 +114,7 @@ function DojosPage({ data }) {
           className="page-container"
           style={{ position: 'relative', zIndex: 10, paddingBottom: 64 }}
         >
-          <div style={{ textAlign: 'center', marginBottom: 32 }}>
+          <div className="bg-photo-copy" style={{ textAlign: 'center', marginBottom: 32 }}>
             <span className="t-label-sm text-highlight" style={{ textTransform: 'uppercase' }}>
               TRAINING CENTRES
             </span>
@@ -127,8 +127,6 @@ function DojosPage({ data }) {
             <div
               className="col-span-6 surface-card"
               style={{
-                background: 'var(--surface-85)',
-                backdropFilter: 'blur(8px)',
                 padding: 28,
                 display: 'flex',
                 flexDirection: 'column',
@@ -171,7 +169,7 @@ function DojosPage({ data }) {
                   style={{ width: '100%', height: 320, objectFit: 'cover' }}
                 />
               </div>
-              <span className="t-label-sm text-muted" style={{ textTransform: 'uppercase' }}>
+              <span className="t-label-sm text-muted bg-photo-copy" style={{ textTransform: 'uppercase' }}>
                 WUSHU TAOLU / TRAINING &amp; COMPETITION
               </span>
             </div>

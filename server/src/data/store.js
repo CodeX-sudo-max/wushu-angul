@@ -10,6 +10,13 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+function migrateLegacyImageSettings(settings) {
+  if (!settings || settings.crestUrl !== '/images/association-crest.png') {
+    return settings;
+  }
+  return { ...settings, crestUrl: '/images/association-crest.webp' };
+}
+
 export function createStore(options = {}) {
   const memoryOnly = Boolean(options.memoryOnly);
   const dataFile = options.dataFile || env.dataFile;
@@ -71,7 +78,7 @@ export function createStore(options = {}) {
         }
 
         state = {
-          settings: snapshot ? snapshot.payload.settings : seed.settings,
+          settings: migrateLegacyImageSettings(snapshot ? snapshot.payload.settings : seed.settings),
           singletons: snapshot ? snapshot.payload.singletons : seed.singletons,
           collections: snapshot ? snapshot.payload.collections : seed.collections,
           roles: dbRoles.length > 0 ? dbRoles.map(({ _id, __v, ...r }) => r) : seed.roles,
@@ -89,7 +96,7 @@ export function createStore(options = {}) {
           state = {
             ...seed,
             ...parsed,
-            settings: { ...seed.settings, ...(parsed.settings || {}) },
+            settings: migrateLegacyImageSettings({ ...seed.settings, ...(parsed.settings || {}) }),
             singletons: { ...seed.singletons, ...(parsed.singletons || {}) },
             collections: { ...seed.collections, ...(parsed.collections || {}) },
             roles: Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : seed.roles,

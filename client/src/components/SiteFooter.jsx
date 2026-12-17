@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../services/api.js';
+import { handleCrestError, resolveCrestUrl } from '../utils/imageUtils.js';
 
 function SiteFooter({ settings, footerData, apiStatus }) {
   const [email, setEmail] = useState('');
@@ -31,12 +32,13 @@ function SiteFooter({ settings, footerData, apiStatus }) {
           <div className="footer-col">
             <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
               <img
-                src={settings?.crestUrl || '/images/association-crest.webp'}
+                src={resolveCrestUrl(settings?.crestUrl)}
                 alt="Angul Wushu Association Logo"
                 className="brand-crest"
                 width={40}
                 height={40}
                 loading="lazy"
+                onError={handleCrestError}
                 style={{ width: 40, height: 40 }}
               />
               <span className="t-title-md" style={{ textTransform: 'uppercase' }}>

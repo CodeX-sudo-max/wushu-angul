@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { handleCrestError, resolveCrestUrl } from '../utils/imageUtils.js';
 import Icon from './Icon.jsx';
 
 function SiteHeader({
@@ -72,11 +73,12 @@ function SiteHeader({
       <div className="page-container header-inner">
         <a href="#/" className="brand-link" onClick={() => setMobileOpen(false)}>
           <img
-            src={settings?.crestUrl || '/images/association-crest.webp'}
+            src={resolveCrestUrl(settings?.crestUrl)}
             alt="Angul Wushu Association Crest"
             className="brand-crest"
             width={44}
             height={44}
+            onError={handleCrestError}
           />
           <div className="brand-text">
             <span className="brand-title">{settings?.siteName || 'ANGUL WUSHU ASSOCIATION'}</span>

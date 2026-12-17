@@ -164,7 +164,7 @@ function AboutPage({ data }) {
                         justifyContent: 'space-between',
                         padding: '6px 12px',
                         borderRadius: 8,
-                        background: 'var(--surface-85)',
+                        background: 'var(--surface-low)',
                         border: '1px solid var(--outline)',
                       }}
                     >
@@ -301,9 +301,11 @@ function AboutPage({ data }) {
       {vis.aboutHistory !== false && (
         <section className="section-border-top" style={{ position: 'relative', overflow: 'hidden' }}>
           <img
-            src="/images/about_us_background_image_first_page.webp"
+            src="/images/about_us_our_journey_through_the_years_section_background_image.webp"
             alt=""
             className="hero-bg-img"
+            width={1920}
+            height={1080}
             loading="lazy"
           />
           <div className="about-hero-overlay" aria-hidden="true" />
@@ -311,7 +313,7 @@ function AboutPage({ data }) {
           <div className="page-container section-py" style={{ position: 'relative', zIndex: 10 }}>
             {milestones.length === 0 ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 680 }}>
-                <div>
+                <div className="bg-photo-copy">
                   <span className="t-label-sm text-highlight" style={{ textTransform: 'uppercase' }}>
                     04 / OUR HISTORY
                   </span>
@@ -328,7 +330,7 @@ function AboutPage({ data }) {
             ) : (
               <div className="grid-12" style={{ alignItems: 'start' }}>
                 <div className="col-span-6" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                  <div>
+                  <div className="bg-photo-copy">
                     <span className="t-label-sm text-highlight" style={{ textTransform: 'uppercase' }}>
                       04 / OUR HISTORY
                     </span>
@@ -437,7 +439,7 @@ function AboutPage({ data }) {
           <div className="about-hero-overlay" aria-hidden="true" />
 
           <div className="page-container section-py" style={{ position: 'relative', zIndex: 10 }}>
-            <div style={{ marginBottom: 40 }}>
+            <div className="bg-photo-copy" style={{ marginBottom: 40 }}>
               <span className="t-label-sm text-highlight" style={{ textTransform: 'uppercase' }}>
                 05 / LEADERSHIP
               </span>
