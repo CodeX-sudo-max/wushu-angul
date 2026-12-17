@@ -83,9 +83,9 @@ export function getDemoSeedContent() {
     },
     collections: {
       homeButtons: [
-        { id: 'btn-1', label: 'DEMO News', route: 'news', variant: 'secondary', isVisible: true, order: 1 },
+        { id: 'btn-1', label: 'DEMO News', route: 'news', variant: 'primary', isVisible: true, order: 1 },
         { id: 'btn-2', label: 'DEMO Events', route: 'events', variant: 'primary', isVisible: true, order: 2 },
-        { id: 'btn-3', label: 'DEMO Dojos', route: 'dojos', variant: 'secondary', isVisible: true, order: 3 },
+        { id: 'btn-3', label: 'DEMO Dojos', route: 'dojos', variant: 'primary', isVisible: true, order: 3 },
       ],
       historyMilestones: [
         {

@@ -765,6 +765,16 @@ html.dark .light-frost-card--light-only {
   padding-top: 8px;
 }
 
+.hero-actions .btn--primary:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.hero-actions .btn--primary:active:not(:disabled) {
+  background: var(--primary);
+  transform: translateY(1px);
+}
+
 /* Generic Card & Surface Helpers */
 .surface-card {
   border-radius: var(--radius-lg);

@@ -68,7 +68,7 @@ function HomePage({ theme, data }) {
                 <a
                   key={btn.id || btn.label}
                   href={`#/${String(btn.route || '').replace(/^\/+/, '')}`}
-                  className={`btn ${btn.variant === 'primary' ? 'btn--primary' : 'btn--secondary'}`}
+                  className="btn btn--primary"
                 >
                   <span>{btn.label}</span>
                 </a>
