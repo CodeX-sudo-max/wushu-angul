@@ -35,7 +35,7 @@ npm run ci
 - `client/src/modules/admin/` — Permission-gated admin console (`ContentPanel`, `MessagesPanel`, `UsersRolesPanel`, `SettingsAuditPanel`).
 - `client/src/services/` — Frontend HTTP API client (`credentials: 'include'`).
 - `server/src/config/` — Environment config, MongoDB connection with local repository fallback, and canonical permission catalog.
-- `server/src/data/` — Unified repository layer (`store.js`) and Stitch/Task-2 seed data (`seedData.js`).
+- `server/src/data/` — Unified repository layer (`store.js`), clean production seed (`seedData.js`), and opt-in placeholder preview data (`demoSeed.js`).
 - `server/src/models/` — Mongoose schemas for MongoDB Atlas.
 - `server/src/services/` — Vendor-independent adapters (`auditService.js`, `storageService.js`, `emailService.js`).
 - `server/src/middleware/` — `HttpOnly` cookie session auth, permission guard, rate limiter, validation, and error handler.
@@ -51,3 +51,12 @@ All seeded accounts share the local development password `Wushu@2026`:
 - **Coach:** `coach@angulwushu.org`
 - **Media Volunteer:** `media@angulwushu.org`
 - **Office Helper:** `office@angulwushu.org`
+
+## Seed Data & `SEED_DEMO_CONTENT`
+
+By default (`SEED_DEMO_CONTENT=false`), the server starts from the clean production seed (`server/src/data/seedData.js`), which keeps only application settings, navigation links, RBAC roles, staff login accounts, and contact enquiry options. All public content collections and text singletons start empty so unconfirmed stats, office-bearers, testimonials, medalists, affiliation claims, phone numbers, and social links are never displayed as real facts.
+
+For local UI previewing with placeholder records (`DEMO` titles, `Sample Coach` / `Sample Parent`, `+91 00000 00000`, and empty links), set `SEED_DEMO_CONTENT=true` in `server/.env`:
+
+- `SEED_DEMO_CONTENT=false` (recommended default) — Empty public content until verified details are added in the Admin Console.
+- `SEED_DEMO_CONTENT=true` — Loads clearly labeled `DEMO` placeholder content from `server/src/data/demoSeed.js` on initial store bootstrap when `NODE_ENV` is **not** `production`. In production (`NODE_ENV=production`), `SEED_DEMO_CONTENT` is always ignored.

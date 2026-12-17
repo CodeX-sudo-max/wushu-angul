@@ -56,6 +56,8 @@ function AboutPage({ data }) {
           src={hero.heroBgImage || '/images/about_us_background_image_first_page.webp'}
           alt=""
           className="hero-bg-img"
+          width={1500}
+          height={844}
         />
         <div className="about-hero-overlay" />
       </div>
@@ -66,80 +68,123 @@ function AboutPage({ data }) {
           <div className="grid-12" style={{ alignItems: 'center' }}>
             <div className="col-span-7" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
               <div className="light-frost-card light-frost-card--light-only" style={{ gap: 16 }}>
-                <div>
-                  <span className="pill-badge">{hero.badge || 'ANGUL WUSHU ASSOCIATION'}</span>
-                </div>
-                <h1 className="t-display" style={{ textTransform: 'uppercase' }}>
-                  {hero.headingLine1 || 'MORE THAN A MARTIAL ART.'}
-                  <br />
-                  {hero.headingLine2 || 'A LEGACY OF DISCIPLINE'}
-                  <br />
-                  {hero.headingHighlightPrefix || 'AND'}{' '}
-                  <span className="text-highlight">{hero.headingHighlight || 'EXCELLENCE.'}</span>
-                </h1>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: '62ch' }}>
-                  <p className="t-body-lg" style={{ margin: 0 }}>
-                    {hero.paragraph1}
-                  </p>
-                  <p className="t-body-lg" style={{ margin: 0 }}>
-                    {hero.paragraph2}
-                  </p>
-                </div>
+                {hero.badge && (
+                  <div>
+                    <span className="pill-badge">{hero.badge}</span>
+                  </div>
+                )}
+                {hero.headingLine1 || hero.headingLine2 || hero.headingHighlight ? (
+                  <>
+                    <h1 className="t-display" style={{ textTransform: 'uppercase' }}>
+                      {hero.headingLine1}
+                      {hero.headingLine1 && <br />}
+                      {hero.headingLine2}
+                      {hero.headingLine2 && <br />}
+                      {hero.headingHighlightPrefix}{' '}
+                      {hero.headingHighlight && (
+                        <span className="text-highlight">{hero.headingHighlight}</span>
+                      )}
+                    </h1>
+                    {(hero.paragraph1 || hero.paragraph2) && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: '62ch' }}>
+                        {hero.paragraph1 && (
+                          <p className="t-body-lg" style={{ margin: 0 }}>
+                            {hero.paragraph1}
+                          </p>
+                        )}
+                        {hero.paragraph2 && (
+                          <p className="t-body-lg" style={{ margin: 0 }}>
+                            {hero.paragraph2}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <h1 className="t-display" style={{ textTransform: 'uppercase' }}>
+                      ABOUT US
+                    </h1>
+                    <p className="t-body-lg text-muted" style={{ margin: 0, maxWidth: '62ch' }}>
+                      Association background, mission details, and verified figures will be published here soon.
+                    </p>
+                  </>
+                )}
               </div>
 
               {vis.aboutStats !== false && (
-                <div className="stats-grid-3">
-                  {(hero.stats || []).map((stat) => (
-                    <div className="stat-card" key={stat.label}>
-                      <span
-                        className="t-headline-lg text-highlight tabular-nums"
-                        style={{ fontWeight: 800 }}
-                      >
-                        {stat.value}
-                      </span>
-                      <span className="t-label-sm text-muted" style={{ textTransform: 'uppercase' }}>
-                        {stat.label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                (hero.stats || []).length > 0 ? (
+                  <div className="stats-grid-3">
+                    {hero.stats.map((stat) => (
+                      <div className="stat-card" key={stat.label}>
+                        <span
+                          className="t-headline-lg text-highlight tabular-nums"
+                          style={{ fontWeight: 800 }}
+                        >
+                          {stat.value}
+                        </span>
+                        <span className="t-label-sm text-muted" style={{ textTransform: 'uppercase' }}>
+                          {stat.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="stat-card">
+                    <span className="t-body-md text-muted">
+                      Verified association statistics will be displayed here once confirmed.
+                    </span>
+                  </div>
+                )
               )}
             </div>
 
             <div className="col-span-5" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div
-                style={{
-                  borderRadius: 16,
-                  overflow: 'hidden',
-                  border: '1px solid var(--outline)',
-                  background: 'var(--surface-container)',
-                }}
-              >
-                <img
-                  src={hero.featurePhoto || '/images/home_screen_background_image_light_theme.png'}
-                  alt="Wushu athlete practicing broadsword form"
-                  style={{ width: '100%', height: 384, objectFit: 'cover' }}
-                />
-              </div>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '6px 12px',
-                  borderRadius: 8,
-                  background: 'var(--surface-85)',
-                  border: '1px solid var(--outline)',
-                }}
-              >
-                <span className="t-label-sm text-muted" style={{ textTransform: 'uppercase' }}>
-                  {hero.featureCaption || '01 / WUSHU FORM PRACTICE'}
-                </span>
-                <span
-                  aria-hidden="true"
-                  style={{ width: 10, height: 10, borderRadius: 9999, background: 'var(--brand-orange)' }}
-                />
-              </div>
+              {hero.featurePhoto ? (
+                <>
+                  <div
+                    style={{
+                      borderRadius: 16,
+                      overflow: 'hidden',
+                      border: '1px solid var(--outline)',
+                      background: 'var(--surface-container)',
+                    }}
+                  >
+                    <img
+                      src={hero.featurePhoto}
+                      alt={hero.featureCaption || 'Wushu association practice'}
+                      style={{ width: '100%', height: 384, objectFit: 'cover' }}
+                    />
+                  </div>
+                  {hero.featureCaption && (
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '6px 12px',
+                        borderRadius: 8,
+                        background: 'var(--surface-85)',
+                        border: '1px solid var(--outline)',
+                      }}
+                    >
+                      <span className="t-label-sm text-muted" style={{ textTransform: 'uppercase' }}>
+                        {hero.featureCaption}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        style={{ width: 10, height: 10, borderRadius: 9999, background: 'var(--brand-orange)' }}
+                      />
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="surface-card" style={{ textAlign: 'center', padding: 32 }}>
+                  <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                    Featured association photographs will appear here once uploaded.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -150,73 +195,105 @@ function AboutPage({ data }) {
         {/* Section 2: Building a Stronger Wushu Community */}
       {vis.aboutCommunity !== false && (
         <section className="page-container section-py section-border-top">
-          <div className="grid-12" style={{ alignItems: 'stretch' }}>
-            <div className="col-span-7" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <span className="t-label-sm text-muted" style={{ textTransform: 'uppercase' }}>
-                {community.caption || '02 / WUSHU COMMUNITY IN ODISHA'}
-              </span>
-              <div
-                style={{
-                  borderRadius: 12,
-                  overflow: 'hidden',
-                  border: '1px solid var(--outline)',
-                  flex: 1,
-                }}
-              >
-                <img
-                  src={community.image || '/images/about_us_light_theme_leadership_section_background_image.webp'}
-                  alt="Angul Wushu Association athletes and coaches"
-                  style={{ width: '100%', height: '100%', minHeight: 320, objectFit: 'cover' }}
-                  loading="lazy"
-                />
-              </div>
+          {!community.caption &&
+          !community.heading &&
+          !community.paragraph1 &&
+          !community.paragraph2 &&
+          !community.image &&
+          (community.pillars || []).length === 0 ? (
+            <div className="surface-card" style={{ textAlign: 'center', padding: 32 }}>
+              <h2 className="t-headline-md" style={{ textTransform: 'uppercase' }}>
+                WUSHU COMMUNITY
+              </h2>
+              <p className="t-body-md text-muted" style={{ margin: '8px 0 0' }}>
+                Community overview, photos, and core pillars will appear here once published.
+              </p>
             </div>
+          ) : (
+            <div className="grid-12" style={{ alignItems: 'stretch' }}>
+              <div className="col-span-7" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {community.caption && (
+                  <span className="t-label-sm text-muted" style={{ textTransform: 'uppercase' }}>
+                    {community.caption}
+                  </span>
+                )}
+                {community.image ? (
+                  <div
+                    style={{
+                      borderRadius: 12,
+                      overflow: 'hidden',
+                      border: '1px solid var(--outline)',
+                      flex: 1,
+                    }}
+                  >
+                    <img
+                      src={community.image}
+                      alt={community.heading || 'Angul Wushu community'}
+                      style={{ width: '100%', height: '100%', minHeight: 320, objectFit: 'cover' }}
+                      loading="lazy"
+                    />
+                  </div>
+                ) : (
+                  <div className="surface-card" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                      Community photograph pending confirmation.
+                    </p>
+                  </div>
+                )}
+              </div>
 
-            <div className="col-span-5">
-              <article
-                className="surface-card"
-                style={{
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  gap: 24,
-                  padding: 32,
-                }}
-              >
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  <h2 className="t-headline-md" style={{ textTransform: 'uppercase' }}>
-                    {community.heading || 'BUILDING A STRONGER WUSHU COMMUNITY'}
-                  </h2>
-                  <p className="t-body-md text-muted" style={{ margin: 0 }}>
-                    {community.paragraph1}
-                  </p>
-                  <p className="t-body-md text-muted" style={{ margin: 0 }}>
-                    {community.paragraph2}
-                  </p>
-                </div>
-
-                <ol
+              <div className="col-span-5">
+                <article
+                  className="surface-card"
                   style={{
-                    listStyle: 'none',
-                    margin: 0,
-                    padding: '16px 0 0',
-                    borderTop: '1px solid var(--outline)',
+                    height: '100%',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: 12,
+                    justifyContent: 'space-between',
+                    gap: 24,
+                    padding: 32,
                   }}
                 >
-                  {(community.pillars || []).map((pillar, idx) => (
-                    <li key={pillar} style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
-                      <span className="t-label-sm text-highlight">0{idx + 1}</span>
-                      <span className="t-body-md">{pillar}</span>
-                    </li>
-                  ))}
-                </ol>
-              </article>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                    <h2 className="t-headline-md" style={{ textTransform: 'uppercase' }}>
+                      {community.heading || 'WUSHU COMMUNITY'}
+                    </h2>
+                    {community.paragraph1 && (
+                      <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                        {community.paragraph1}
+                      </p>
+                    )}
+                    {community.paragraph2 && (
+                      <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                        {community.paragraph2}
+                      </p>
+                    )}
+                  </div>
+
+                  {(community.pillars || []).length > 0 && (
+                    <ol
+                      style={{
+                        listStyle: 'none',
+                        margin: 0,
+                        padding: '16px 0 0',
+                        borderTop: '1px solid var(--outline)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 12,
+                      }}
+                    >
+                      {community.pillars.map((pillar, idx) => (
+                        <li key={pillar} style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
+                          <span className="t-label-sm text-highlight">0{idx + 1}</span>
+                          <span className="t-body-md">{pillar}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </article>
+              </div>
             </div>
-          </div>
+          )}
         </section>
       )}
 
@@ -232,8 +309,8 @@ function AboutPage({ data }) {
           <div className="about-hero-overlay" aria-hidden="true" />
 
           <div className="page-container section-py" style={{ position: 'relative', zIndex: 10 }}>
-            <div className="grid-12" style={{ alignItems: 'start' }}>
-              <div className="col-span-6" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {milestones.length === 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 680 }}>
                 <div>
                   <span className="t-label-sm text-highlight" style={{ textTransform: 'uppercase' }}>
                     04 / OUR HISTORY
@@ -241,41 +318,36 @@ function AboutPage({ data }) {
                   <h2 className="t-headline-lg" style={{ textTransform: 'uppercase', marginTop: 6 }}>
                     OUR JOURNEY THROUGH THE YEARS
                   </h2>
-                  <p className="t-body-md" style={{ margin: '8px 0 0' }}>
-                    Every sporting organisation has a journey shaped by dedication, perseverance and a shared passion for excellence.
-                  </p>
                 </div>
-
                 <div className="timeline-card">
-                  <p className="t-body-md" style={{ margin: 0 }}>
-                    From humble grassroots training to hosting state tournaments and producing national athletes, the Wushu Association of Angul has built a legacy of discipline across Angul and Talcher.
+                  <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                    No verified history milestones have been published yet. Confirmed association milestones will be listed here soon.
                   </p>
                 </div>
-
-                <div ref={timelineRef} className="timeline-wrap">
-                  <div className="timeline-track" aria-hidden="true">
-                    <div className="timeline-fill" style={{ height: `${timelineProgress}%` }} />
+              </div>
+            ) : (
+              <div className="grid-12" style={{ alignItems: 'start' }}>
+                <div className="col-span-6" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                  <div>
+                    <span className="t-label-sm text-highlight" style={{ textTransform: 'uppercase' }}>
+                      04 / OUR HISTORY
+                    </span>
+                    <h2 className="t-headline-lg" style={{ textTransform: 'uppercase', marginTop: 6 }}>
+                      OUR JOURNEY THROUGH THE YEARS
+                    </h2>
+                    <p className="t-body-md" style={{ margin: '8px 0 0' }}>
+                      Verified milestones and documented moments from the association&apos;s journey.
+                    </p>
                   </div>
 
-                  {initialMilestones.map((item, idx) => (
-                    <article key={item.id} className="timeline-card">
-                      <span className={`timeline-dot${idx === 0 ? ' is-active' : ''}`} aria-hidden="true" />
-                      <h3 className="t-title-md">{item.title}</h3>
-                      {item.subLabel && (
-                        <span className="t-label-sm text-highlight" style={{ display: 'block', marginTop: 4 }}>
-                          {item.subLabel}
-                        </span>
-                      )}
-                      <p className="t-body-md text-muted" style={{ margin: '8px 0 0' }}>
-                        {item.details}
-                      </p>
-                    </article>
-                  ))}
+                  <div ref={timelineRef} className="timeline-wrap">
+                    <div className="timeline-track" aria-hidden="true">
+                      <div className="timeline-fill" style={{ height: `${timelineProgress}%` }} />
+                    </div>
 
-                  {timelineExpanded &&
-                    extraMilestones.map((item) => (
+                    {initialMilestones.map((item, idx) => (
                       <article key={item.id} className="timeline-card">
-                        <span className="timeline-dot is-active" aria-hidden="true" />
+                        <span className={`timeline-dot${idx === 0 ? ' is-active' : ''}`} aria-hidden="true" />
                         <h3 className="t-title-md">{item.title}</h3>
                         {item.subLabel && (
                           <span className="t-label-sm text-highlight" style={{ display: 'block', marginTop: 4 }}>
@@ -288,50 +360,65 @@ function AboutPage({ data }) {
                       </article>
                     ))}
 
-                  {extraMilestones.length > 0 && (
-                    <button
-                      type="button"
-                      className="btn btn--primary"
-                      style={{ width: '100%', textTransform: 'uppercase', letterSpacing: '0.04em' }}
-                      onClick={() => setTimelineExpanded((v) => !v)}
-                    >
-                      <span>{timelineExpanded ? 'HIDE TIMELINE' : 'VIEW FULL TIMELINE'}</span>
-                      <Icon name="arrow_forward" size={18} />
-                    </button>
-                  )}
-                </div>
-              </div>
+                    {timelineExpanded &&
+                      extraMilestones.map((item) => (
+                        <article key={item.id} className="timeline-card">
+                          <span className="timeline-dot is-active" aria-hidden="true" />
+                          <h3 className="t-title-md">{item.title}</h3>
+                          {item.subLabel && (
+                            <span className="t-label-sm text-highlight" style={{ display: 'block', marginTop: 4 }}>
+                              {item.subLabel}
+                            </span>
+                          )}
+                          <p className="t-body-md text-muted" style={{ margin: '8px 0 0' }}>
+                            {item.details}
+                          </p>
+                        </article>
+                      ))}
 
-              <div className="col-span-6" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <span className="t-label-sm" style={{ textTransform: 'uppercase' }}>
-                    03 / ASMITA KHELO INDIA — ANGUL
-                  </span>
-                  <div style={{ borderRadius: 12, overflow: 'hidden', border: '1px solid var(--outline)' }}>
-                    <img
-                      src="/images/chievements_page_background_image.png"
-                      alt="Female Sanda Wushu athletes competing at ASMITA Khelo India Angul"
-                      style={{ width: '100%', height: 256, objectFit: 'cover' }}
-                      loading="lazy"
-                    />
+                    {extraMilestones.length > 0 && (
+                      <button
+                        type="button"
+                        className="btn btn--primary"
+                        style={{ width: '100%', textTransform: 'uppercase', letterSpacing: '0.04em' }}
+                        onClick={() => setTimelineExpanded((v) => !v)}
+                      >
+                        <span>{timelineExpanded ? 'HIDE TIMELINE' : 'VIEW FULL TIMELINE'}</span>
+                        <Icon name="arrow_forward" size={18} />
+                      </button>
+                    )}
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <span className="t-label-sm" style={{ textTransform: 'uppercase' }}>
-                    04 / GRASSROOTS TRAINING — TALCHER &amp; ANGUL
-                  </span>
-                  <div style={{ borderRadius: 12, overflow: 'hidden', border: '1px solid var(--outline)' }}>
-                    <img
-                      src="/images/home_screen_background_image_dark_theme.png"
-                      alt="Young Wushu athletes practicing forms in Talcher and Angul"
-                      style={{ width: '100%', height: 256, objectFit: 'cover' }}
-                      loading="lazy"
-                    />
+                <div className="col-span-6" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ borderRadius: 12, overflow: 'hidden', border: '1px solid var(--outline)' }}>
+                      <img
+                        src="/images/chievements_page_background_image.webp"
+                        alt="Wushu competition highlights"
+                        style={{ width: '100%', height: 256, objectFit: 'cover' }}
+                        width={1920}
+                        height={1080}
+                        loading="lazy"
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ borderRadius: 12, overflow: 'hidden', border: '1px solid var(--outline)' }}>
+                      <img
+                        src="/images/home_screen_background_image_dark_theme.webp"
+                        alt="Wushu form training"
+                        style={{ width: '100%', height: 256, objectFit: 'cover' }}
+                        width={1920}
+                        height={1080}
+                        loading="lazy"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </section>
       )}
@@ -343,6 +430,8 @@ function AboutPage({ data }) {
             src="/images/about_us_light_theme_leadership_section_background_image.webp"
             alt=""
             className="hero-bg-img"
+            width={1500}
+            height={844}
             loading="lazy"
           />
           <div className="about-hero-overlay" aria-hidden="true" />
@@ -360,14 +449,21 @@ function AboutPage({ data }) {
               </p>
             </div>
 
-            <div className="org-chart">
+            {members.length === 0 ? (
+              <div className="org-card" style={{ justifyContent: 'center' }}>
+                <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                  Office-bearer and committee profiles will be published here once confirmed by the association.
+                </p>
+              </div>
+            ) : (
+              <div className="org-chart">
               {tier1.length > 0 && (
                 <div className="org-tier-1">
                   {tier1.map((member) => (
                     <article key={member.id} className="org-card">
                       <div className="avatar-circle">
                         {member.photo ? (
-                          <img src={member.photo} alt={member.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                          <img src={member.photo} alt={member.name} width={48} height={48} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         ) : (
                           <Icon name="person" size={24} />
                         )}
@@ -401,7 +497,7 @@ function AboutPage({ data }) {
                       <article key={member.id} className="org-card">
                         <div className="avatar-circle">
                           {member.photo ? (
-                            <img src={member.photo} alt={member.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            <img src={member.photo} alt={member.name} width={48} height={48} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           ) : (
                             <Icon name="person" size={24} />
                           )}
@@ -437,7 +533,7 @@ function AboutPage({ data }) {
                       <article key={member.id} className="org-card">
                         <div className="avatar-circle">
                           {member.photo ? (
-                            <img src={member.photo} alt={member.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            <img src={member.photo} alt={member.name} width={48} height={48} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           ) : (
                             <Icon name="person" size={24} />
                           )}
@@ -456,7 +552,8 @@ function AboutPage({ data }) {
                   </div>
                 </>
               )}
-            </div>
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -486,61 +583,71 @@ function AboutPage({ data }) {
               </p>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <button
-                type="button"
-                className="btn btn--circle"
-                aria-label="Previous testimonial"
-                onClick={() =>
-                  setTestimonialOffset((prev) =>
-                    testimonials.length ? (prev - 1 + testimonials.length) % testimonials.length : 0,
-                  )
-                }
-              >
-                <Icon name="chevron_left" size={18} />
-              </button>
-              <button
-                type="button"
-                className="btn btn--circle"
-                aria-label="Next testimonial"
-                onClick={() =>
-                  setTestimonialOffset((prev) =>
-                    testimonials.length ? (prev + 1) % testimonials.length : 0,
-                  )
-                }
-              >
-                <Icon name="chevron_right" size={18} />
-              </button>
-            </div>
+            {testimonials.length > 1 && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn--circle"
+                  aria-label="Previous testimonial"
+                  onClick={() =>
+                    setTestimonialOffset((prev) =>
+                      testimonials.length ? (prev - 1 + testimonials.length) % testimonials.length : 0,
+                    )
+                  }
+                >
+                  <Icon name="chevron_left" size={18} />
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--circle"
+                  aria-label="Next testimonial"
+                  onClick={() =>
+                    setTestimonialOffset((prev) =>
+                      testimonials.length ? (prev + 1) % testimonials.length : 0,
+                    )
+                  }
+                >
+                  <Icon name="chevron_right" size={18} />
+                </button>
+              </div>
+            )}
           </div>
 
-          <div className="grid-3">
-            {rotatedTestimonials.map((item) => (
-              <article
-                key={item.id}
-                className="surface-card"
-                style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}
-              >
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  <div
-                    className="text-highlight"
-                    style={{ display: 'flex', gap: 4 }}
-                    aria-label={`${item.rating || 5} out of 5 stars`}
-                  >
-                    {Array.from({ length: item.rating || 5 }).map((_, i) => (
-                      <Icon key={i} name="star" size={16} />
-                    ))}
+          {rotatedTestimonials.length === 0 ? (
+            <div className="surface-card" style={{ textAlign: 'center' }}>
+              <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                No athlete or parent testimonials have been published yet.
+              </p>
+            </div>
+          ) : (
+            <div className="grid-3">
+              {rotatedTestimonials.map((item) => (
+                <article
+                  key={item.id}
+                  className="surface-card"
+                  style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}
+                >
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                    <div
+                      className="text-highlight"
+                      style={{ display: 'flex', gap: 4 }}
+                      aria-label={`${item.rating || 5} out of 5 stars`}
+                    >
+                      {Array.from({ length: item.rating || 5 }).map((_, i) => (
+                        <Icon key={i} name="star" size={16} />
+                      ))}
+                    </div>
+                    <p className="t-body-md" style={{ margin: 0 }}>
+                      “{item.quote}”
+                    </p>
                   </div>
-                  <p className="t-body-md" style={{ margin: 0 }}>
-                    “{item.quote}”
+                  <p className="t-label-md text-muted" style={{ margin: 0 }}>
+                    {item.author} — {item.role}
                   </p>
-                </div>
-                <p className="t-label-md text-muted" style={{ margin: 0 }}>
-                  {item.author} — {item.role}
-                </p>
-              </article>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
       )}
 
@@ -559,30 +666,43 @@ function AboutPage({ data }) {
             </p>
           </div>
 
-          <div className="grid-4">
-            {affiliations.map((aff) => (
-              <a
-                key={aff.id}
-                href={aff.website || '#affiliations'}
-                target={aff.website?.startsWith('http') ? '_blank' : undefined}
-                rel={aff.website?.startsWith('http') ? 'noreferrer' : undefined}
-                className="surface-card"
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  textAlign: 'center',
-                  gap: 16,
-                }}
-              >
-                <div className="affiliation-logo-box">
-                  <img src={aff.logo} alt={`${aff.name} Logo`} loading="lazy" />
-                </div>
-                <span className="t-title-md">{aff.name}</span>
-              </a>
-            ))}
-          </div>
+          {affiliations.length === 0 ? (
+            <div className="surface-card" style={{ textAlign: 'center' }}>
+              <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                Official affiliations and institutional recognition details will appear here once verified.
+              </p>
+            </div>
+          ) : (
+            <div className="grid-4">
+              {affiliations.map((aff) => {
+                const Tag = aff.website?.startsWith('http') ? 'a' : 'div';
+                return (
+                  <Tag
+                    key={aff.id}
+                    href={Tag === 'a' ? aff.website : undefined}
+                    target={Tag === 'a' ? '_blank' : undefined}
+                    rel={Tag === 'a' ? 'noreferrer' : undefined}
+                    className="surface-card"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      textAlign: 'center',
+                      gap: 16,
+                    }}
+                  >
+                    {aff.logo && (
+                      <div className="affiliation-logo-box">
+                        <img src={aff.logo} alt={`${aff.name} Logo`} width={64} height={64} loading="lazy" />
+                      </div>
+                    )}
+                    <span className="t-title-md">{aff.name}</span>
+                  </Tag>
+                );
+              })}
+            </div>
+          )}
         </section>
       )}
       </div>

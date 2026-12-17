@@ -54,41 +54,49 @@ function FaqPage({ data }) {
         </p>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        {visibleFaqs.map((faq, idx) => {
-          const isOpen = Boolean(openMap[faq.id]);
-          const num = faq.number || String(idx + 1).padStart(2, '0');
-          return (
-            <article key={faq.id} className="faq-card">
-              <button
-                type="button"
-                className="faq-trigger"
-                aria-expanded={isOpen}
-                onClick={() => setOpenMap((prev) => ({ ...prev, [faq.id]: !isOpen }))}
-              >
-                <span style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0 }}>
-                  <span className="t-label-sm text-highlight tabular-nums">{num}</span>
-                  <span className="t-title-lg">{faq.question}</span>
-                </span>
-                <Icon name={isOpen ? 'remove' : 'add'} size={20} className="text-highlight" />
-              </button>
-
-              {isOpen && (
-                <div
-                  style={{
-                    padding: '10px 24px 18px 56px',
-                    borderTop: '1px solid var(--outline-variant)',
-                  }}
+      {faqs.length === 0 ? (
+        <div className="surface-card" style={{ textAlign: 'center' }}>
+          <p className="t-body-md text-muted" style={{ margin: 0 }}>
+            No frequently asked questions have been published yet. Use &ldquo;Ask a Question&rdquo; below to send a query to the association.
+          </p>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {visibleFaqs.map((faq, idx) => {
+            const isOpen = Boolean(openMap[faq.id]);
+            const num = faq.number || String(idx + 1).padStart(2, '0');
+            return (
+              <article key={faq.id} className="faq-card">
+                <button
+                  type="button"
+                  className="faq-trigger"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenMap((prev) => ({ ...prev, [faq.id]: !isOpen }))}
                 >
-                  <p className="t-body-md text-muted" style={{ margin: 0 }}>
-                    {faq.answer}
-                  </p>
-                </div>
-              )}
-            </article>
-          );
-        })}
-      </div>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0 }}>
+                    <span className="t-label-sm text-highlight tabular-nums">{num}</span>
+                    <span className="t-title-lg">{faq.question}</span>
+                  </span>
+                  <Icon name={isOpen ? 'remove' : 'add'} size={20} className="text-highlight" />
+                </button>
+
+                {isOpen && (
+                  <div
+                    style={{
+                      padding: '10px 24px 18px 56px',
+                      borderTop: '1px solid var(--outline-variant)',
+                    }}
+                  >
+                    <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                      {faq.answer}
+                    </p>
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
 
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 14 }}>
         {faqs.length > previewCount && (

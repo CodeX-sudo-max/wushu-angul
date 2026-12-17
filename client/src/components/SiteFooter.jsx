@@ -31,19 +31,27 @@ function SiteFooter({ settings, footerData, apiStatus }) {
           <div className="footer-col">
             <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
               <img
-                src={settings?.crestUrl || '/images/association-crest.png'}
+                src={settings?.crestUrl || '/images/association-crest.webp'}
                 alt="Angul Wushu Association Logo"
                 className="brand-crest"
+                width={40}
+                height={40}
+                loading="lazy"
                 style={{ width: 40, height: 40 }}
               />
               <span className="t-title-md" style={{ textTransform: 'uppercase' }}>
                 {settings?.siteName || 'ANGUL WUSHU ASSOCIATION'}
               </span>
             </div>
-            <p className="t-body-md text-muted" style={{ maxWidth: 320, margin: 0 }}>
-              {footerData?.affiliationSubtitle ||
-                'Affiliated with Odisha Wushu Association & Wushu Association of India'}
-            </p>
+            {footerData?.affiliationSubtitle ? (
+              <p className="t-body-md text-muted" style={{ maxWidth: 320, margin: 0 }}>
+                {footerData.affiliationSubtitle}
+              </p>
+            ) : (
+              <p className="t-body-md text-muted" style={{ maxWidth: 320, margin: 0 }}>
+                {settings?.siteLocation || 'Angul, Odisha, India'}
+              </p>
+            )}
           </div>
 
           <div className="footer-col">
@@ -95,31 +103,47 @@ function SiteFooter({ settings, footerData, apiStatus }) {
                 {statusMessage}
               </p>
             )}
-            <div className="footer-socials">
-              <a href={footerData?.facebookUrl || '#facebook'} target="_blank" rel="noreferrer">
-                Facebook
-              </a>
-              <a href={footerData?.xUrl || '#x'} target="_blank" rel="noreferrer">
-                X
-              </a>
-              <a href={footerData?.instagramUrl || '#instagram'} target="_blank" rel="noreferrer">
-                Instagram
-              </a>
-              <a href={footerData?.youtubeUrl || '#youtube'} target="_blank" rel="noreferrer">
-                YouTube
-              </a>
-            </div>
+            {(footerData?.facebookUrl ||
+              footerData?.xUrl ||
+              footerData?.instagramUrl ||
+              footerData?.youtubeUrl) ? (
+              <div className="footer-socials">
+                {footerData.facebookUrl && (
+                  <a href={footerData.facebookUrl} target="_blank" rel="noreferrer">
+                    Facebook
+                  </a>
+                )}
+                {footerData.xUrl && (
+                  <a href={footerData.xUrl} target="_blank" rel="noreferrer">
+                    X
+                  </a>
+                )}
+                {footerData.instagramUrl && (
+                  <a href={footerData.instagramUrl} target="_blank" rel="noreferrer">
+                    Instagram
+                  </a>
+                )}
+                {footerData.youtubeUrl && (
+                  <a href={footerData.youtubeUrl} target="_blank" rel="noreferrer">
+                    YouTube
+                  </a>
+                )}
+              </div>
+            ) : (
+              <p className="t-label-sm text-muted" style={{ margin: 0 }}>
+                Official social channels will be linked here once verified.
+              </p>
+            )}
           </div>
         </div>
 
         <div className="footer-bottom">
           <p style={{ margin: 0 }}>
-            {footerData?.copyrightLine || '© 2026 Angul Wushu Association. All rights reserved.'}
+            {footerData?.copyrightLine || settings?.siteName || 'Angul Wushu Association'}
           </p>
-          <p style={{ margin: 0 }}>
-            {footerData?.recognitionLine ||
-              'Affiliated with Odisha Wushu Association & Recognized by District Sports Office, Angul, Government of Odisha'}
-          </p>
+          {footerData?.recognitionLine && (
+            <p style={{ margin: 0 }}>{footerData.recognitionLine}</p>
+          )}
           <p style={{ margin: '4px 0 0', opacity: 0.75 }}>
             API Status: {apiStatus === 'online' ? 'Connected' : apiStatus === 'checking' ? 'Checking...' : 'Offline'}
           </p>

@@ -1,7 +1,19 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { after, before, describe, it } from 'node:test';
+import {
+  EVENT_TYPES,
+  findLatestPastEvent,
+  findNextUpcomingEvent,
+  findSpotlightEvent,
+  getEventStatus,
+  getEventType,
+  getMonthBoundsIso,
+  getTodayLocalIso,
+  matchesEventFilter,
+} from '../../client/src/utils/eventUtils.js';
 import { createApp } from '../src/app.js';
+import { buildSeedData } from '../src/data/seedData.js';
 import { createStore } from '../src/data/store.js';
 
 async function startTestServer(options = {}) {
@@ -67,7 +79,7 @@ describe('Angul Wushu Association API & RBAC', () => {
     await new Promise((resolve) => ctx.server.close(resolve));
   });
 
-  it('serves health check and public bootstrap with Stitch prototype content', async () => {
+  it('serves health check and clean production bootstrap by default', async () => {
     const health = await request(ctx.baseUrl, '/api/health');
     assert.equal(health.status, 200);
     assert.equal(health.json.status, 'ok');
@@ -75,10 +87,200 @@ describe('Angul Wushu Association API & RBAC', () => {
     const boot = await request(ctx.baseUrl, '/api/public/bootstrap');
     assert.equal(boot.status, 200);
     assert.equal(boot.json.settings.siteName, 'ANGUL WUSHU ASSOCIATION');
-    assert.equal(boot.json.collections.dojos.length, 2);
-    assert.equal(boot.json.collections.faqs.length, 8);
-    assert.equal(boot.json.collections.medalsByLevel.length, 3);
-    assert.ok(boot.json.collections.galleryAllMedia.length >= 12);
+    assert.equal(boot.json.settings.navbarItems.length, 9);
+    assert.equal(boot.json.collections.enquiryOptions.length, 10);
+    assert.equal(boot.json.collections.dojos.length, 0);
+    assert.equal(boot.json.collections.faqs.length, 0);
+    assert.equal(boot.json.collections.galleryAllMedia.length, 0);
+  });
+
+  it('keeps production seed free of phone numbers, personal names, claims, and links, and gates demoSeed', async () => {
+    const prodSeed = buildSeedData({ nodeEnv: 'production', seedDemoContent: true });
+
+    // Settings, navbar, roles, and enquiry options remain intact even in production
+    assert.equal(prodSeed.settings.siteName, 'ANGUL WUSHU ASSOCIATION');
+    assert.equal(prodSeed.settings.navbarItems.length, 9);
+    assert.ok(prodSeed.roles.length >= 5);
+    assert.equal(prodSeed.collections.enquiryOptions.length, 10);
+
+    // All public content collections start empty
+    const contentCollections = [
+      'homeButtons',
+      'historyMilestones',
+      'leadershipMembers',
+      'testimonials',
+      'affiliations',
+      'announcements',
+      'mediaCoverage',
+      'events',
+      'galleryAlbums',
+      'galleryPhotos',
+      'galleryVideos',
+      'achievements',
+      'dojos',
+      'coaches',
+      'whyTrainPillars',
+      'faqs',
+    ];
+    for (const key of contentCollections) {
+      assert.deepEqual(prodSeed.collections[key], [], `Expected production collection ${key} to be empty`);
+    }
+
+    // All text singletons start empty
+    const collectStrings = (val) => {
+      if (typeof val === 'string') return [val];
+      if (Array.isArray(val)) return val.flatMap(collectStrings);
+      if (val && typeof val === 'object') return Object.values(val).flatMap(collectStrings);
+      return [];
+    };
+
+    const singletonStrings = collectStrings(prodSeed.singletons).filter(Boolean);
+    assert.deepEqual(singletonStrings, [], 'Expected all production text singletons to be empty');
+
+    // Verify no phone numbers, external/social/map links, or personal names in production seed
+    const publicStrings = [
+      ...collectStrings(prodSeed.singletons),
+      ...collectStrings(prodSeed.collections),
+      ...prodSeed.users.map((u) => u.name),
+    ];
+
+    const phonePattern = /(?:\+?\d[\d\s\-()]{6,}\d)/;
+    const linkPattern = /(?:https?:\/\/|www\.|mailto:|tel:|facebook|instagram|youtube|x\.com|maps\.google)/i;
+    const disallowedNamesOrClaims = [
+      'Aditya',
+      'Rajesh',
+      'Patel',
+      'Riya',
+      'Suman',
+      'Nayak',
+      'Anil',
+      'Kisan',
+      'Chintal',
+      'Pradhan',
+      'Amit',
+      'Sahu',
+      'Rakesh',
+      'Priyanka',
+      'Mishra',
+      'Deepak',
+      'Behera',
+      'Subham',
+      'Mohanta',
+      'Priya',
+      'Suresh',
+      'Sonakshi',
+      'Mohanty',
+      'Sadhana',
+      'Majhi',
+      'Shubham',
+      'Shubhashish',
+      'Behura',
+      'OTV',
+      'Samaja',
+      'Odisha Bytes',
+      'Affiliated',
+      'Khelo India',
+      'Sports Authority of India',
+      'Wushu Association of India',
+    ];
+
+    for (const text of publicStrings) {
+      assert.equal(phonePattern.test(text), false, `Unexpected phone number in production seed: ${text}`);
+      assert.equal(linkPattern.test(text), false, `Unexpected link in production seed: ${text}`);
+      for (const forbidden of disallowedNamesOrClaims) {
+        assert.equal(
+          text.toLowerCase().includes(forbidden.toLowerCase()),
+          false,
+          `Unexpected name or unverified claim "${forbidden}" in production seed: ${text}`,
+        );
+      }
+    }
+
+    // Opt-in demo seed loads ONLY outside production and keeps obviously fake values
+    const demoSeed = buildSeedData({ nodeEnv: 'development', seedDemoContent: true });
+    assert.equal(demoSeed.collections.dojos.length, 2);
+    assert.equal(demoSeed.collections.faqs.length, 8);
+    assert.equal(demoSeed.singletons.contactDetails.phone, '+91 00000 00000');
+    assert.equal(demoSeed.singletons.contactDetails.mapsLink, '');
+    assert.equal(demoSeed.singletons.footer.youtubeUrl, '');
+    assert.ok(demoSeed.collections.coaches.every((c) => c.name === 'Sample Coach'));
+    assert.ok(demoSeed.collections.announcements.every((a) => a.title.startsWith('DEMO')));
+    assert.ok(demoSeed.collections.events.every((e) => e.title.startsWith('DEMO')));
+    assert.ok(demoSeed.collections.events.every((e) => !e.category && EVENT_TYPES.includes(e.type)));
+    assert.ok(demoSeed.collections.galleryVideos.every((v) => v.videoUrl === ''));
+  });
+
+  it('computes event upcoming/past status from local date, keeps type separate, and picks nearest upcoming featured spotlight', async () => {
+    const todayIso = getTodayLocalIso(new Date(2026, 11, 15));
+    assert.equal(todayIso, '2026-12-15');
+    const bounds = getMonthBoundsIso(new Date(2026, 11, 15));
+    assert.equal(bounds.year, 2026);
+    assert.equal(bounds.monthIndex, 11);
+    assert.equal(bounds.firstIso, '2026-12-01');
+    assert.equal(bounds.lastIso, '2026-12-31');
+
+    const sampleEvents = [
+      { id: 'past-feat', iso: '2025-02-22', type: 'Tournament', featuredSpotlight: true },
+      { id: 'past-sem', iso: '2026-12-14', type: 'Seminars', featuredSpotlight: false },
+      { id: 'today-ev', iso: '2026-12-15', type: 'Selection Trials', featuredSpotlight: false },
+      { id: 'future-far', iso: '2027-03-20', type: 'Tournament', featuredSpotlight: true },
+      { id: 'future-near', iso: '2027-01-10', type: 'Seminars', featuredSpotlight: true },
+    ];
+
+    assert.equal(getEventStatus(sampleEvents[0], todayIso), 'past');
+    assert.equal(getEventStatus(sampleEvents[1], todayIso), 'past');
+    assert.equal(getEventStatus(sampleEvents[2], todayIso), 'upcoming');
+    assert.equal(getEventStatus(sampleEvents[3], todayIso), 'upcoming');
+
+    assert.equal(getEventType(sampleEvents[1]), 'Seminars');
+    assert.equal(getEventType({ category: 'Upcoming' }), '');
+    assert.equal(getEventType({ category: 'Seminars' }), 'Seminars');
+
+    assert.equal(findNextUpcomingEvent(sampleEvents, todayIso)?.id, 'today-ev');
+    assert.equal(findLatestPastEvent(sampleEvents, todayIso)?.id, 'past-sem');
+    assert.equal(findSpotlightEvent(sampleEvents, todayIso)?.id, 'future-near');
+    assert.equal(findSpotlightEvent([sampleEvents[0], sampleEvents[2]], todayIso), null);
+
+    assert.equal(
+      sampleEvents.filter((ev) => matchesEventFilter(ev, { category: 'Upcoming' }, todayIso)).length,
+      3,
+    );
+    assert.equal(
+      sampleEvents.filter((ev) => matchesEventFilter(ev, { category: 'Past Events' }, todayIso)).length,
+      2,
+    );
+    assert.equal(
+      sampleEvents.filter((ev) => matchesEventFilter(ev, { category: 'Seminars' }, todayIso)).length,
+      2,
+    );
+
+    const coach = await loginAs(ctx.baseUrl, 'coach@angulwushu.org');
+    const typedEvt = await request(ctx.baseUrl, '/api/content/events', {
+      method: 'POST',
+      cookie: coach.cookie,
+      body: {
+        title: 'Rules Seminar',
+        type: 'Seminars',
+        iso: '2027-04-05',
+        venue: 'Angul Indoor Hall',
+        featuredSpotlight: true,
+      },
+    });
+    assert.equal(typedEvt.status, 201);
+    assert.equal(typedEvt.json.item.type, 'Seminars');
+    assert.equal(typedEvt.json.item.featuredSpotlight, true);
+
+    const badTypeEvt = await request(ctx.baseUrl, '/api/content/events', {
+      method: 'POST',
+      cookie: coach.cookie,
+      body: {
+        title: 'Bad Type Event',
+        type: 'Upcoming',
+        iso: '2027-04-06',
+        venue: 'Angul Hall',
+      },
+    });
+    assert.equal(badTypeEvt.status, 400);
   });
 
   it('rejects bad credentials and logs failed + successful logins in audit log', async () => {
@@ -106,7 +308,7 @@ describe('Angul Wushu Association API & RBAC', () => {
     const addPhoto = await request(ctx.baseUrl, '/api/content/galleryPhotos', {
       method: 'POST',
       cookie: media.cookie,
-      body: { title: 'Camp Action', image: '/images/association-crest.png' },
+      body: { title: 'Camp Action', image: '/images/association-crest.webp' },
     });
     assert.equal(addPhoto.status, 201);
     const denyMemberEdit = await request(ctx.baseUrl, '/api/content/leadershipMembers/mem-1', {

@@ -66,6 +66,8 @@ function NewsPage({ data }) {
           src="/images/about_us_background_image_first_page.webp"
           alt=""
           className="hero-bg-img"
+          width={1500}
+          height={844}
         />
         <div className="about-hero-overlay" aria-hidden="true" />
 
@@ -86,7 +88,9 @@ function NewsPage({ data }) {
           >
             {filteredAnnouncements.length === 0 ? (
               <p className="t-body-md text-muted" style={{ margin: 0 }}>
-                No announcements match “{query}”.
+                {q
+                  ? `No announcements match “${query}”.`
+                  : 'No official announcements or circulars have been published yet.'}
               </p>
             ) : (
               <ul className="announcement-list">
@@ -147,51 +151,60 @@ function NewsPage({ data }) {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'space-between',
+                justifyContent: filteredMedia.length > 1 ? 'space-between' : 'center',
                 gap: 16,
                 marginBottom: 32,
               }}
             >
-              <button
-                type="button"
-                className="btn btn--circle"
-                aria-label="Previous media coverage"
-                onClick={() =>
-                  setCarouselStep((s) =>
-                    filteredMedia.length ? (s - 1 + filteredMedia.length) % filteredMedia.length : 0,
-                  )
-                }
-              >
-                <Icon name="arrow_back" size={18} />
-              </button>
+              {filteredMedia.length > 1 && (
+                <button
+                  type="button"
+                  className="btn btn--circle"
+                  aria-label="Previous media coverage"
+                  onClick={() =>
+                    setCarouselStep((s) =>
+                      filteredMedia.length ? (s - 1 + filteredMedia.length) % filteredMedia.length : 0,
+                    )
+                  }
+                >
+                  <Icon name="arrow_back" size={18} />
+                </button>
+              )}
 
               <div style={{ textAlign: 'center' }}>
                 <h2 className="t-headline-lg" style={{ textTransform: 'uppercase', fontWeight: 800 }}>
                   MEDIA COVERAGE
                 </h2>
                 <p className="t-body-md" style={{ margin: '4px 0 0' }}>
-                  Angul Wushu Association featured across newspapers, official news TV channels, YouTube, and online news.
+                  Verified news features, broadcasts, and association media updates.
                 </p>
               </div>
 
-              <button
-                type="button"
-                className="btn btn--circle"
-                aria-label="Next media coverage"
-                onClick={() =>
-                  setCarouselStep((s) =>
-                    filteredMedia.length ? (s + 1) % filteredMedia.length : 0,
-                  )
-                }
-              >
-                <Icon name="arrow_forward" size={18} />
-              </button>
+              {filteredMedia.length > 1 && (
+                <button
+                  type="button"
+                  className="btn btn--circle"
+                  aria-label="Next media coverage"
+                  onClick={() =>
+                    setCarouselStep((s) =>
+                      filteredMedia.length ? (s + 1) % filteredMedia.length : 0,
+                    )
+                  }
+                >
+                  <Icon name="arrow_forward" size={18} />
+                </button>
+              )}
             </div>
 
             {rotatedMedia.length === 0 ? (
-              <p className="t-body-md text-muted" style={{ textAlign: 'center' }}>
-                No media coverage matches “{query}”.
-              </p>
+              <div
+                className="surface-card"
+                style={{ background: 'var(--surface-85)', backdropFilter: 'blur(8px)', textAlign: 'center' }}
+              >
+                <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                  {q ? `No media coverage matches “${query}”.` : 'No media coverage has been published yet.'}
+                </p>
+              </div>
             ) : (
               <div className="grid-4">
                 {rotatedMedia.slice(0, 4).map((card) => (
@@ -219,8 +232,10 @@ function NewsPage({ data }) {
                         }}
                       >
                         <img
-                          src={card.thumbnail || '/images/home_screen_background_image_dark_theme.png'}
+                          src={card.thumbnail || '/images/home_screen_background_image_dark_theme.webp'}
                           alt={card.title}
+                          width={1920}
+                          height={1080}
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                           loading="lazy"
                         />
@@ -277,29 +292,31 @@ function NewsPage({ data }) {
               </div>
             )}
 
-            <div
-              style={{
-                marginTop: 32,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 8,
-              }}
-            >
-              <div className="t-label-md" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Icon name="arrow_back" size={16} />
-                <span>Scroll Horizontal to View All Coverage</span>
-                <Icon name="arrow_forward" size={16} />
+            {filteredMedia.length > 1 && (
+              <div
+                style={{
+                  marginTop: 32,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <div className="t-label-md" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Icon name="arrow_back" size={16} />
+                  <span>Scroll Horizontal to View All Coverage</span>
+                  <Icon name="arrow_forward" size={16} />
+                </div>
+                <div className="media-progress-track">
+                  <div
+                    className="media-progress-thumb"
+                    style={{
+                      transform: `translateX(${(carouselStep % 2) * 100}%)`,
+                    }}
+                  />
+                </div>
               </div>
-              <div className="media-progress-track">
-                <div
-                  className="media-progress-thumb"
-                  style={{
-                    transform: `translateX(${(carouselStep % 2) * 100}%)`,
-                  }}
-                />
-              </div>
-            </div>
+            )}
           </section>
         )}
       </div>

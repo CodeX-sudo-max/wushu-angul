@@ -67,9 +67,11 @@ function GalleryPage({ view = 'overview', theme, data }) {
         </div>
 
         <img
-          src="/images/home_screen_background_image_dark_theme.png"
+          src="/images/home_screen_background_image_dark_theme.webp"
           alt=""
           className="hero-bg-img"
+          width={1920}
+          height={1080}
         />
         <div className="about-hero-overlay" aria-hidden="true" />
 
@@ -195,16 +197,25 @@ function GalleryPage({ view = 'overview', theme, data }) {
           </p>
         </div>
 
-        {len > 0 && center && (
+        {len === 0 ? (
+          <div className="surface-card" style={{ textAlign: 'center', padding: 32 }}>
+            <p className="t-body-md text-muted" style={{ margin: 0 }}>
+              No gallery albums have been added yet.
+            </p>
+          </div>
+        ) : (
+          center && (
           <div className="coverflow-stage">
-            <button
-              type="button"
-              className="btn btn--circle"
-              aria-label="Previous album"
-              onClick={() => setActiveAlbumIdx(mod(safeAlbumIdx - 1, len))}
-            >
-              <Icon name="chevron_left" size={20} />
-            </button>
+            {len > 1 && (
+              <button
+                type="button"
+                className="btn btn--circle"
+                aria-label="Previous album"
+                onClick={() => setActiveAlbumIdx(mod(safeAlbumIdx - 1, len))}
+              >
+                <Icon name="chevron_left" size={20} />
+              </button>
+            )}
 
             <div className="coverflow-stage" style={{ flex: 1, minWidth: 0 }}>
               {farLeft && (
@@ -216,6 +227,7 @@ function GalleryPage({ view = 'overview', theme, data }) {
                   <img
                     src={farLeft.coverImage}
                     alt={farLeft.title}
+                    loading="lazy"
                     style={{ width: '100%', height: 144, objectFit: 'cover' }}
                   />
                   <div style={{ padding: 8 }}>
@@ -235,6 +247,7 @@ function GalleryPage({ view = 'overview', theme, data }) {
                   <img
                     src={nearLeft.coverImage}
                     alt={nearLeft.title}
+                    loading="lazy"
                     style={{ width: '100%', height: 192, objectFit: 'cover' }}
                   />
                   <div style={{ padding: 12 }}>
@@ -293,6 +306,7 @@ function GalleryPage({ view = 'overview', theme, data }) {
                   <img
                     src={nearRight.coverImage}
                     alt={nearRight.title}
+                    loading="lazy"
                     style={{ width: '100%', height: 192, objectFit: 'cover' }}
                   />
                   <div style={{ padding: 12 }}>
@@ -315,6 +329,7 @@ function GalleryPage({ view = 'overview', theme, data }) {
                   <img
                     src={farRight.coverImage}
                     alt={farRight.title}
+                    loading="lazy"
                     style={{ width: '100%', height: 144, objectFit: 'cover' }}
                   />
                   <div style={{ padding: 8 }}>
@@ -326,15 +341,18 @@ function GalleryPage({ view = 'overview', theme, data }) {
               )}
             </div>
 
-            <button
-              type="button"
-              className="btn btn--circle"
-              aria-label="Next album"
-              onClick={() => setActiveAlbumIdx(mod(safeAlbumIdx + 1, len))}
-            >
-              <Icon name="chevron_right" size={20} />
-            </button>
+            {len > 1 && (
+              <button
+                type="button"
+                className="btn btn--circle"
+                aria-label="Next album"
+                onClick={() => setActiveAlbumIdx(mod(safeAlbumIdx + 1, len))}
+              >
+                <Icon name="chevron_right" size={20} />
+              </button>
+            )}
           </div>
+          )
         )}
 
         {selectedAlbumFilter && (
@@ -416,6 +434,17 @@ function GalleryPage({ view = 'overview', theme, data }) {
         </a>
       </div>
 
+      {gridItems.length === 0 ? (
+        <div className="surface-card" style={{ textAlign: 'center', padding: 32 }}>
+          <p className="t-body-md text-muted" style={{ margin: 0 }}>
+            {view === 'photos'
+              ? 'No gallery photos have been added yet.'
+              : view === 'videos'
+                ? 'No gallery videos have been added yet.'
+                : 'No gallery media items have been added yet.'}
+          </p>
+        </div>
+      ) : (
       <div className="grid-3">
         {gridItems.map((item) => (
           <button
@@ -475,6 +504,7 @@ function GalleryPage({ view = 'overview', theme, data }) {
           </button>
         ))}
       </div>
+      )}
 
       {lightboxItem && (
         <div

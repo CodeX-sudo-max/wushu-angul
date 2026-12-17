@@ -72,9 +72,11 @@ function SiteHeader({
       <div className="page-container header-inner">
         <a href="#/" className="brand-link" onClick={() => setMobileOpen(false)}>
           <img
-            src={settings?.crestUrl || '/images/association-crest.png'}
+            src={settings?.crestUrl || '/images/association-crest.webp'}
             alt="Angul Wushu Association Crest"
             className="brand-crest"
+            width={44}
+            height={44}
           />
           <div className="brand-text">
             <span className="brand-title">{settings?.siteName || 'ANGUL WUSHU ASSOCIATION'}</span>

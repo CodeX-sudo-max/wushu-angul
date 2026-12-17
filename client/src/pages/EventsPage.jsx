@@ -1,5 +1,16 @@
 import { useMemo, useState } from 'react';
 import Icon from '../components/Icon.jsx';
+import {
+  findLatestPastEvent,
+  findNextUpcomingEvent,
+  findSpotlightEvent,
+  getEventStatus,
+  getEventType,
+  getMonthBoundsIso,
+  getTodayLocalIso,
+  matchesEventFilter,
+  pad2,
+} from '../utils/eventUtils.js';
 
 const MONTH_NAMES = [
   'January',
@@ -23,46 +34,38 @@ const CATEGORIES = [
   { id: 'Seminars', label: 'Seminars' },
 ];
 
-function pad2(n) {
-  return n < 10 ? `0${n}` : String(n);
-}
-
 function EventsPage({ data }) {
   const allEvents = useMemo(() => data?.collections?.events || [], [data]);
   const showSpotlight = data?.settings?.sectionVisibility?.eventsSpotlight !== false;
 
+  const [now] = useState(() => new Date());
+  const todayIso = getTodayLocalIso(now);
+  const currentMonthBounds = getMonthBoundsIso(now);
+  const nextUpcomingEvent = useMemo(
+    () => findNextUpcomingEvent(allEvents, todayIso),
+    [allEvents, todayIso],
+  );
+
   const [category, setCategory] = useState('all');
-  const [viewYear, setViewYear] = useState(2025);
-  const [viewMonth, setViewMonth] = useState(1); // Feb 2025 default from prototype
-  const [selectedIso, setSelectedIso] = useState('2025-02-22');
+  const [viewYear, setViewYear] = useState(currentMonthBounds.year);
+  const [viewMonth, setViewMonth] = useState(currentMonthBounds.monthIndex);
+  const [selectedIso, setSelectedIso] = useState(() => nextUpcomingEvent?.iso || todayIso);
   const [showSelectedDetails, setShowSelectedDetails] = useState(false);
   const [showSpotlightDetails, setShowSpotlightDetails] = useState(false);
 
   // Filter dropdown state
   const [filterOpen, setFilterOpen] = useState(false);
   const [draftMode, setDraftMode] = useState('on');
-  const [draftOnDate, setDraftOnDate] = useState('2025-02-22');
-  const [draftFromDate, setDraftFromDate] = useState('2025-02-01');
-  const [draftToDate, setDraftToDate] = useState('2025-03-31');
-  const [draftYear, setDraftYear] = useState('2025');
+  const [draftOnDate, setDraftOnDate] = useState(todayIso);
+  const [draftFromDate, setDraftFromDate] = useState(currentMonthBounds.firstIso);
+  const [draftToDate, setDraftToDate] = useState(currentMonthBounds.lastIso);
+  const [draftYear, setDraftYear] = useState(String(currentMonthBounds.year));
   const [activeFilter, setActiveFilter] = useState({ mode: 'none', badge: '' });
 
-  const filteredEvents = useMemo(() => {
-    return allEvents.filter((ev) => {
-      if (category !== 'all' && ev.category !== category) return false;
-      if (activeFilter.mode === 'on' && activeFilter.onDate) {
-        return ev.iso === activeFilter.onDate;
-      }
-      if (activeFilter.mode === 'range') {
-        if (activeFilter.fromDate && ev.iso < activeFilter.fromDate) return false;
-        if (activeFilter.toDate && ev.iso > activeFilter.toDate) return false;
-      }
-      if (activeFilter.mode === 'year' && activeFilter.year) {
-        return ev.iso.startsWith(`${activeFilter.year}-`);
-      }
-      return true;
-    });
-  }, [allEvents, category, activeFilter]);
+  const filteredEvents = useMemo(
+    () => allEvents.filter((ev) => matchesEventFilter(ev, { category, activeFilter }, todayIso)),
+    [allEvents, category, activeFilter, todayIso],
+  );
 
   const monthPrefix = `${viewYear}-${pad2(viewMonth + 1)}-`;
   const monthEventsMap = useMemo(() => {
@@ -75,14 +78,23 @@ function EventsPage({ data }) {
     return map;
   }, [filteredEvents, monthPrefix]);
 
-  const selectedEvent =
-    filteredEvents.find((ev) => ev.iso === selectedIso) || filteredEvents[0] || null;
+  const selectedEvent = filteredEvents.find((ev) => ev.iso === selectedIso) || null;
 
-  const spotlightEvent =
-    allEvents.find((ev) => ev.featuredSpotlight) || allEvents[0] || null;
+  const spotlightEvent = useMemo(
+    () => findSpotlightEvent(allEvents, todayIso),
+    [allEvents, todayIso],
+  );
 
   const startOffset = new Date(viewYear, viewMonth, 1).getDay();
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+  function jumpToIso(iso) {
+    if (!iso) return;
+    const [yy, mm] = iso.split('-');
+    setViewYear(parseInt(yy, 10));
+    setViewMonth(parseInt(mm, 10) - 1);
+    setSelectedIso(iso);
+  }
 
   function stepMonth(delta) {
     let m = viewMonth + delta;
@@ -97,18 +109,26 @@ function EventsPage({ data }) {
     setViewMonth(m);
     setViewYear(y);
     const prefix = `${y}-${pad2(m + 1)}-`;
-    const first = filteredEvents.find((ev) => ev.iso.startsWith(prefix));
+    const first = [...filteredEvents]
+      .filter((ev) => ev.iso.startsWith(prefix))
+      .sort((a, b) => a.iso.localeCompare(b.iso))[0];
     if (first) setSelectedIso(first.iso);
   }
 
   function selectCategory(catId) {
     setCategory(catId);
-    const list = allEvents.filter((ev) => catId === 'all' || ev.category === catId);
-    if (list.length > 0) {
-      const [yy, mm] = list[0].iso.split('-');
-      setViewYear(parseInt(yy, 10));
-      setViewMonth(parseInt(mm, 10) - 1);
-      setSelectedIso(list[0].iso);
+    const list = allEvents.filter((ev) => matchesEventFilter(ev, { category: catId }, todayIso));
+    const preferred =
+      catId === 'Past Events'
+        ? findLatestPastEvent(list, todayIso)
+        : findNextUpcomingEvent(list, todayIso) || findLatestPastEvent(list, todayIso);
+    if (preferred) {
+      jumpToIso(preferred.iso);
+    } else {
+      const resetNow = new Date();
+      setViewYear(resetNow.getFullYear());
+      setViewMonth(resetNow.getMonth());
+      setSelectedIso(getTodayLocalIso(resetNow));
     }
   }
 
@@ -128,32 +148,28 @@ function EventsPage({ data }) {
     }
     setActiveFilter(next);
 
-    const matched = allEvents.filter((ev) => {
-      if (category !== 'all' && ev.category !== category) return false;
-      if (next.mode === 'on') return ev.iso === next.onDate;
-      if (next.mode === 'range') {
-        if (next.fromDate && ev.iso < next.fromDate) return false;
-        if (next.toDate && ev.iso > next.toDate) return false;
-        return true;
-      }
-      if (next.mode === 'year') return ev.iso.startsWith(`${next.year}-`);
-      return true;
-    });
-
-    if (matched.length > 0) {
-      const [yy, mm] = matched[0].iso.split('-');
-      setViewYear(parseInt(yy, 10));
-      setViewMonth(parseInt(mm, 10) - 1);
-      setSelectedIso(matched[0].iso);
+    const matched = allEvents.filter((ev) =>
+      matchesEventFilter(ev, { category, activeFilter: next }, todayIso),
+    );
+    const preferred = findNextUpcomingEvent(matched, todayIso) || matched[0];
+    if (preferred) {
+      jumpToIso(preferred.iso);
     }
     setFilterOpen(false);
   }
 
   function resetFilter() {
+    const resetNow = new Date();
+    const resetTodayIso = getTodayLocalIso(resetNow);
+    const bounds = getMonthBoundsIso(resetNow);
     setActiveFilter({ mode: 'none', badge: '' });
-    setViewYear(2025);
-    setViewMonth(1);
-    setSelectedIso('2025-02-22');
+    setViewYear(bounds.year);
+    setViewMonth(bounds.monthIndex);
+    setSelectedIso(resetTodayIso);
+    setDraftOnDate(resetTodayIso);
+    setDraftFromDate(bounds.firstIso);
+    setDraftToDate(bounds.lastIso);
+    setDraftYear(String(bounds.year));
     setFilterOpen(false);
   }
 
@@ -162,9 +178,11 @@ function EventsPage({ data }) {
       {/* Section 1: Hero */}
       <section className="section-border-bottom" style={{ position: 'relative', overflow: 'hidden' }}>
         <img
-          src="/images/chievements_page_background_image.png"
+          src="/images/chievements_page_background_image.webp"
           alt=""
           className="hero-bg-img"
+          width={1920}
+          height={1080}
         />
         <div className="about-hero-overlay" aria-hidden="true" />
 
@@ -231,8 +249,9 @@ function EventsPage({ data }) {
             </p>
           </div>
 
-          <div style={{ position: 'relative' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          {allEvents.length > 0 && (
+            <div style={{ position: 'relative' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               {activeFilter.badge && (
                 <span className="pill-badge">
                   <span>{activeFilter.badge}</span>
@@ -388,9 +407,20 @@ function EventsPage({ data }) {
                 </div>
               </div>
             )}
-          </div>
+            </div>
+          )}
         </div>
 
+        {allEvents.length === 0 ? (
+          <div className="surface-card" style={{ textAlign: 'center', padding: 32 }}>
+            <h3 className="t-headline-md" style={{ textTransform: 'uppercase' }}>
+              NO EVENTS SCHEDULED YET
+            </h3>
+            <p className="t-body-md text-muted" style={{ margin: '8px 0 0' }}>
+              No tournaments, selection trials, or seminars have been published yet. Check back soon for upcoming schedules.
+            </p>
+          </div>
+        ) : (
         <div className="grid-12" style={{ alignItems: 'stretch' }}>
           {/* Monthly Calendar */}
           <div
@@ -514,13 +544,24 @@ function EventsPage({ data }) {
                   }}
                 >
                   <img
-                    src={selectedEvent.image || '/images/home_screen_background_image_light_theme.png'}
+                    src={selectedEvent.image || '/images/home_screen_background_image_light_theme.webp'}
                     alt={selectedEvent.title}
+                    width={1600}
+                    height={900}
+                    loading="lazy"
                     style={{ width: '100%', height: 220, objectFit: 'cover' }}
                   />
                 </div>
 
-                <span className="pill-badge">{selectedEvent.dateLabel || selectedEvent.iso}</span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  <span className="pill-badge">{selectedEvent.dateLabel || selectedEvent.iso}</span>
+                  <span className="pill-badge pill-badge--solid">
+                    {getEventStatus(selectedEvent, todayIso) === 'upcoming' ? 'Upcoming' : 'Past'}
+                  </span>
+                  {getEventType(selectedEvent) && (
+                    <span className="pill-badge">{getEventType(selectedEvent)}</span>
+                  )}
+                </div>
                 <h3 className="t-headline-md" style={{ textTransform: 'uppercase' }}>
                   {selectedEvent.title}
                 </h3>
@@ -572,20 +613,41 @@ function EventsPage({ data }) {
               </>
             ) : (
               <div>
-                <span className="pill-badge">NO MATCHING EVENTS</span>
+                <span className="pill-badge">
+                  {activeFilter.mode !== 'none' || category !== 'all' ? 'NO MATCHING EVENTS' : 'TODAY'}
+                </span>
                 <h3 className="t-headline-md" style={{ marginTop: 12 }}>
-                  NO EVENTS FOUND FOR SELECTED FILTER
+                  {filteredEvents.length === 0
+                    ? 'NO EVENTS FOUND FOR SELECTED FILTER'
+                    : 'NO EVENT SCHEDULED ON SELECTED DATE'}
                 </h3>
                 <p className="t-body-md text-muted">
-                  Adjust or reset the calendar filter to view scheduled events.
+                  {filteredEvents.length === 0
+                    ? 'Adjust or reset the calendar filter to view scheduled events.'
+                    : 'Select a highlighted day on the calendar to view event details.'}
                 </p>
+                {nextUpcomingEvent && (
+                  <button
+                    type="button"
+                    className="btn btn--surface btn--sm"
+                    onClick={() => {
+                      setCategory('all');
+                      setActiveFilter({ mode: 'none', badge: '' });
+                      jumpToIso(nextUpcomingEvent.iso);
+                    }}
+                  >
+                    <span>Jump to Next Upcoming Event</span>
+                    <Icon name="arrow_forward" size={16} />
+                  </button>
+                )}
               </div>
             )}
           </article>
         </div>
+        )}
       </section>
 
-      {/* Section 3: Spotlight Tournament */}
+      {/* Section 3: Spotlight Tournament (nearest upcoming featured event only) */}
       {showSpotlight && spotlightEvent && (
         <section className="page-container section-py">
           <div style={{ textAlign: 'center', marginBottom: 36 }}>
@@ -607,8 +669,10 @@ function EventsPage({ data }) {
                 }}
               >
                 <img
-                  src={spotlightEvent.image || '/images/home_screen_background_image_light_theme.png'}
+                  src={spotlightEvent.image || '/images/home_screen_background_image_light_theme.webp'}
                   alt={spotlightEvent.title}
+                  width={1600}
+                  height={900}
                   style={{ width: '100%', height: 320, objectFit: 'cover' }}
                   loading="lazy"
                 />

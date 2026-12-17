@@ -1,3 +1,5 @@
+import { EVENT_TYPES } from '../../utils/eventUtils.js';
+
 export function hasPermission(user, key) {
   return Array.isArray(user?.permissions) && user.permissions.includes(key);
 }
@@ -196,12 +198,14 @@ export const COLLECTION_SCHEMAS = [
     titleField: 'title',
     fields: [
       { name: 'title', label: 'Event Name', type: 'text', required: true },
-      { name: 'category', label: 'Category', type: 'select', options: ['Upcoming', 'Past Events', 'Seminars'] },
+      { name: 'type', label: 'Event Type', type: 'select', options: EVENT_TYPES },
       { name: 'iso', label: 'Date (YYYY-MM-DD)', type: 'text', required: true },
-      { name: 'dateLabel', label: 'Display Date (e.g. 22 FEB 2025)', type: 'text' },
+      { name: 'dateLabel', label: 'Display Date (e.g. 14 FEB 2027)', type: 'text' },
       { name: 'venue', label: 'Venue', type: 'text', required: true },
       { name: 'time', label: 'Time Window', type: 'text' },
       { name: 'description', label: 'Description', type: 'textarea' },
+      { name: 'featuredSpotlight', label: 'Feature in Spotlight', type: 'checkbox', checkboxLabel: 'Show as candidate for upcoming Spotlight' },
+      { name: 'spotlightHighlights', label: 'Spotlight Highlights', type: 'textarea' },
       { name: 'image', label: 'Cover Photo', type: 'upload' },
     ],
   },

@@ -58,6 +58,8 @@ function DojosPage({ data }) {
           src="/images/about_us_background_image_first_page.webp"
           alt=""
           className="hero-bg-img"
+          width={1500}
+          height={844}
         />
         <div className="about-hero-overlay" />
       </div>
@@ -96,6 +98,8 @@ function DojosPage({ data }) {
                 <img
                   src="/images/about_us_light_theme_leadership_section_background_image.webp"
                   alt="Wushu community athletes and coaches gathered in Angul"
+                  width={1500}
+                  height={844}
                   style={{ width: '100%', height: 320, objectFit: 'cover' }}
                 />
               </div>
@@ -159,8 +163,11 @@ function DojosPage({ data }) {
             <div className="col-span-6" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ borderRadius: 12, overflow: 'hidden', border: '1px solid var(--outline)' }}>
                 <img
-                  src="/images/home_screen_background_image_light_theme.png"
+                  src="/images/home_screen_background_image_light_theme.webp"
                   alt="Wushu athlete performing Taolu sword routine"
+                  width={1600}
+                  height={900}
+                  loading="lazy"
                   style={{ width: '100%', height: 320, objectFit: 'cover' }}
                 />
               </div>
@@ -219,7 +226,9 @@ function DojosPage({ data }) {
                 onChange={(e) => setDraftLocality(e.target.value)}
                 className="field-select"
               >
-                <option value="all">Any locality • {localities.join(', ')}</option>
+                <option value="all">
+                  {localities.length > 0 ? `Any locality • ${localities.join(', ')}` : 'Any locality'}
+                </option>
                 {localities.map((loc) => (
                   <option key={loc} value={loc}>
                     {loc}
@@ -297,10 +306,12 @@ function DojosPage({ data }) {
         {visibleDojos.length === 0 ? (
           <div className="surface-card" style={{ textAlign: 'center', padding: 32, marginBottom: 28 }}>
             <h3 className="t-title-lg" style={{ textTransform: 'uppercase' }}>
-              No matching training centres found
+              {dojos.length === 0 ? 'No training centres listed yet' : 'No matching training centres found'}
             </h3>
             <p className="t-body-md text-muted" style={{ margin: '6px 0 0' }}>
-              Try clearing your locality or dojo name filter to view all listed centres.
+              {dojos.length === 0
+                ? 'Verified training centres will appear here once added by the association.'
+                : 'Try clearing your locality or dojo name filter to view all listed centres.'}
             </p>
           </div>
         ) : (
@@ -430,67 +441,75 @@ function DojosPage({ data }) {
             </p>
           </div>
 
-          <div className="grid-2">
-            {coaches.map((coach) => (
-              <article
-                key={coach.id}
-                className="surface-card"
-                style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}
-              >
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16 }}>
-                  <div className="avatar-circle" style={{ width: 64, height: 64 }}>
-                    {coach.photo ? (
-                      <img src={coach.photo} alt={coach.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    ) : (
-                      <Icon name="person" size={28} />
-                    )}
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <span className="t-label-sm text-highlight" style={{ textTransform: 'uppercase' }}>
-                      {coach.roleBadge}
-                    </span>
-                    <h3 className="t-title-lg" style={{ textTransform: 'uppercase' }}>
-                      {coach.name}
-                    </h3>
-                    <p className="t-label-md text-muted" style={{ margin: 0 }}>
-                      {coach.centreName}
-                    </p>
-                    <p className="t-body-md" style={{ margin: '4px 0 0' }}>
-                      {coach.credentials}
-                    </p>
-                    <p className="t-body-md text-muted" style={{ margin: 0 }}>
-                      <strong>Experience:</strong> {coach.experience}
-                    </p>
-                    <p className="t-body-md text-muted" style={{ margin: 0 }}>
-                      <strong>Specialisation:</strong> {coach.specialisation}
-                    </p>
-                    <p className="t-body-md text-muted" style={{ margin: 0 }}>
-                      <strong>Achievements:</strong> {coach.achievements}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="btn btn--surface btn--sm"
-                  onClick={() => document.getElementById('centre-directory')?.scrollIntoView({ behavior: 'smooth' })}
-                >
-                  View Dojo
-                </button>
-              </article>
-            ))}
-
-            <article
-              className="surface-card"
-              style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8 }}
-            >
-              <h3 className="t-title-lg" style={{ textTransform: 'uppercase' }}>
-                COACH PROFILES ARE UPDATED AS CONFIRMED
-              </h3>
+          {coaches.length === 0 ? (
+            <div className="surface-card" style={{ textAlign: 'center', padding: 32 }}>
               <p className="t-body-md text-muted" style={{ margin: 0 }}>
-                A professional portrait and credentials will be added after the coach&apos;s identity and permission to use the photograph are confirmed. Verified credentials ensure the highest standard of instruction across Angul.
+                No coach profiles have been published yet. Verified profiles and credentials will appear here once confirmed.
               </p>
-            </article>
-          </div>
+            </div>
+          ) : (
+            <div className="grid-2">
+              {coaches.map((coach) => (
+                <article
+                  key={coach.id}
+                  className="surface-card"
+                  style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16 }}>
+                    <div className="avatar-circle" style={{ width: 64, height: 64 }}>
+                      {coach.photo ? (
+                        <img src={coach.photo} alt={coach.name} width={64} height={64} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      ) : (
+                        <Icon name="person" size={28} />
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span className="t-label-sm text-highlight" style={{ textTransform: 'uppercase' }}>
+                        {coach.roleBadge}
+                      </span>
+                      <h3 className="t-title-lg" style={{ textTransform: 'uppercase' }}>
+                        {coach.name}
+                      </h3>
+                      <p className="t-label-md text-muted" style={{ margin: 0 }}>
+                        {coach.centreName}
+                      </p>
+                      <p className="t-body-md" style={{ margin: '4px 0 0' }}>
+                        {coach.credentials}
+                      </p>
+                      <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                        <strong>Experience:</strong> {coach.experience}
+                      </p>
+                      <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                        <strong>Specialisation:</strong> {coach.specialisation}
+                      </p>
+                      <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                        <strong>Achievements:</strong> {coach.achievements}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn--surface btn--sm"
+                    onClick={() => document.getElementById('centre-directory')?.scrollIntoView({ behavior: 'smooth' })}
+                  >
+                    View Dojo
+                  </button>
+                </article>
+              ))}
+
+              <article
+                className="surface-card"
+                style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8 }}
+              >
+                <h3 className="t-title-lg" style={{ textTransform: 'uppercase' }}>
+                  COACH PROFILES ARE UPDATED AS CONFIRMED
+                </h3>
+                <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                  A professional portrait and credentials will be added after the coach&apos;s identity and permission to use the photograph are confirmed. Verified credentials ensure the highest standard of instruction across Angul.
+                </p>
+              </article>
+            </div>
+          )}
         </section>
       )}
 
@@ -507,37 +526,45 @@ function DojosPage({ data }) {
               </h2>
             </div>
 
-            <div className="grid-4">
-              {pillars.map((pillar) => (
-                <article
-                  key={pillar.id}
-                  className="surface-card"
-                  style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 10 }}
-                >
-                  <div
-                    style={{
-                      width: 44,
-                      height: 44,
-                      borderRadius: 8,
-                      background: 'var(--primary-container)',
-                      border: '1px solid rgba(249, 104, 34, 0.5)',
-                      color: 'var(--highlight-text)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
+            {pillars.length === 0 ? (
+              <div className="surface-card" style={{ textAlign: 'center', padding: 32 }}>
+                <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                  Training programme highlights and pillars will appear here once added.
+                </p>
+              </div>
+            ) : (
+              <div className="grid-4">
+                {pillars.map((pillar) => (
+                  <article
+                    key={pillar.id}
+                    className="surface-card"
+                    style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 10 }}
                   >
-                    <Icon name={pillar.icon || 'event_note'} size={20} />
-                  </div>
-                  <h3 className="t-title-md" style={{ textTransform: 'uppercase' }}>
-                    {pillar.title}
-                  </h3>
-                  <p className="t-body-md text-muted" style={{ margin: 0 }}>
-                    {pillar.description}
-                  </p>
-                </article>
-              ))}
-            </div>
+                    <div
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: 8,
+                        background: 'var(--primary-container)',
+                        border: '1px solid rgba(249, 104, 34, 0.5)',
+                        color: 'var(--highlight-text)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Icon name={pillar.icon || 'event_note'} size={20} />
+                    </div>
+                    <h3 className="t-title-md" style={{ textTransform: 'uppercase' }}>
+                      {pillar.title}
+                    </h3>
+                    <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                      {pillar.description}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -603,7 +630,7 @@ function DojosPage({ data }) {
                       required
                       value={dojoName}
                       onChange={(e) => setDojoName(e.target.value)}
-                      placeholder="e.g. Banarpal Wushu Centre"
+                      placeholder="Enter dojo or academy name"
                       className="field-input"
                     />
                   </div>

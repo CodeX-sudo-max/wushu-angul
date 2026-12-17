@@ -30,6 +30,7 @@ export const env = {
   inactivityTtlMs: Number(process.env.INACTIVITY_TTL_MS || 2 * 60 * 60 * 1000),
   storageProvider: process.env.STORAGE_PROVIDER || 'local',
   emailProvider: process.env.EMAIL_PROVIDER || 'local',
+  seedDemoContent: process.env.SEED_DEMO_CONTENT === 'true' && !isProduction,
   uploadDir: path.join(serverRoot, 'uploads'),
   dataFile: path.join(serverRoot, 'data', 'db.json'),
 };

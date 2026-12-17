@@ -39,14 +39,23 @@ function AchievementsPage({ data }) {
     Number(spotlight.silverCount || 0) +
     Number(spotlight.bronzeCount || 0);
 
+  const hasSpotlight = Boolean(
+    spotlight.headline ||
+      spotlight.eventTitle ||
+      totalSpotlightMedals > 0 ||
+      (spotlight.medalists || []).length > 0,
+  );
+
   return (
     <div className="curtain-page">
       {/* Hero */}
       <section className="curtain-hero section-border-bottom">
         <img
-          src="/images/chievements_page_background_image.png"
+          src="/images/chievements_page_background_image.webp"
           alt="Wushu athletes competing in an indoor arena"
           className="hero-bg-img"
+          width={1920}
+          height={1080}
         />
         <div className="about-hero-overlay" aria-hidden="true" />
 
@@ -99,18 +108,30 @@ function AchievementsPage({ data }) {
             <span className="t-label-sm text-highlight" style={{ textTransform: 'uppercase' }}>
               {spotlight.sectionTag || '02/ CHAMPIONSHIP SPOTLIGHT'}
             </span>
-            <h2 className="t-headline-lg" style={{ textTransform: 'uppercase', marginTop: 6 }}>
-              {spotlight.headline}
-            </h2>
+            {spotlight.headline && (
+              <h2 className="t-headline-lg" style={{ textTransform: 'uppercase', marginTop: 6 }}>
+                {spotlight.headline}
+              </h2>
+            )}
           </div>
 
+          {!hasSpotlight ? (
+            <div className="surface-card" style={{ textAlign: 'center', padding: 32 }}>
+              <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                No featured championship spotlight has been published yet.
+              </p>
+            </div>
+          ) : (
           <article className="surface-card surface-card--accent" style={{ padding: 28 }}>
             <div className="grid-12" style={{ alignItems: 'center' }}>
               <div className="col-span-5" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ borderRadius: 8, overflow: 'hidden', border: '1px solid var(--outline)' }}>
                   <img
-                    src={spotlight.photo || '/images/chievements_page_background_image.png'}
+                    src={spotlight.photo || '/images/chievements_page_background_image.webp'}
                     alt={spotlight.photoCaption || spotlight.eventTitle}
+                    width={1920}
+                    height={1080}
+                    loading="lazy"
                     style={{ width: '100%', height: 320, objectFit: 'cover' }}
                   />
                 </div>
@@ -238,15 +259,20 @@ function AchievementsPage({ data }) {
                     </div>
                   ))}
                   <div>
-                    <span className="t-label-md text-highlight" style={{ display: 'block' }}>
-                      Odisha Contingent:
-                    </span>
-                    <span className="t-label-md text-muted tabular-nums">{spotlight.contingent}</span>
+                    {spotlight.contingent && (
+                      <>
+                        <span className="t-label-md text-highlight" style={{ display: 'block' }}>
+                          Contingent:
+                        </span>
+                        <span className="t-label-md text-muted tabular-nums">{spotlight.contingent}</span>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
             </div>
           </article>
+          )}
         </section>
       )}
 
@@ -263,6 +289,13 @@ function AchievementsPage({ data }) {
               </h2>
             </div>
 
+            {archive.length === 0 ? (
+              <div className="surface-card" style={{ textAlign: 'center', padding: 32 }}>
+                <p className="t-body-md text-muted" style={{ margin: 0 }}>
+                  Championship medal counts by level will appear here once verified competition results are added.
+                </p>
+              </div>
+            ) : (
             <div className="grid-3" style={{ alignItems: 'start' }}>
               {medalsByLevel.map((lvl) => {
                 const isCollapsed = Boolean(collapsedLevels[lvl.level]);
@@ -331,6 +364,7 @@ function AchievementsPage({ data }) {
                 );
               })}
             </div>
+            )}
           </div>
         </section>
       )}
@@ -346,23 +380,29 @@ function AchievementsPage({ data }) {
           </h2>
         </div>
 
-        <div className="filter-pills" style={{ marginBottom: 28 }} role="tablist" aria-label="Filter championship results">
-          {ARCHIVE_FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setLevelFilter(f.id)}
-              className={`filter-pill${levelFilter === f.id ? ' is-active' : ''}`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        {archive.length > 0 && (
+          <div className="filter-pills" style={{ marginBottom: 28 }} role="tablist" aria-label="Filter championship results">
+            {ARCHIVE_FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setLevelFilter(f.id)}
+                className={`filter-pill${levelFilter === f.id ? ' is-active' : ''}`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {visibleArchive.length === 0 ? (
-          <p className="t-body-md text-muted" style={{ textAlign: 'center', padding: '32px 0' }}>
-            Championship entries for this category are being updated for the 2026 season.
-          </p>
+          <div className="surface-card" style={{ textAlign: 'center', padding: 32 }}>
+            <p className="t-body-md text-muted" style={{ margin: 0 }}>
+              {archive.length === 0
+                ? 'No championship archive entries have been published yet.'
+                : 'No championship entries found for the selected category.'}
+            </p>
+          </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {visibleArchive.map((row) => {

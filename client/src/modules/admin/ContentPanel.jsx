@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { api } from '../../services/api.js';
+import { getEventStatus, getEventType, getTodayLocalIso } from '../../utils/eventUtils.js';
 import { COLLECTION_SCHEMAS, SINGLETON_SCHEMAS, hasPermission } from './cmsConfig.js';
 
 function FieldControl({ field, value, onChange, canUpload }) {
@@ -53,6 +54,15 @@ function FieldControl({ field, value, onChange, canUpload }) {
             </option>
           ))}
         </select>
+      ) : field.type === 'checkbox' ? (
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', minHeight: 40 }}>
+          <input
+            type="checkbox"
+            checked={Boolean(value)}
+            onChange={(e) => onChange(e.target.checked)}
+          />
+          <span className="t-body-md">{field.checkboxLabel || 'Enabled'}</span>
+        </label>
       ) : field.type === 'upload' ? (
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <input
@@ -342,6 +352,7 @@ function ContentPanel({ user, onRefreshPublic }) {
                   const defaults = {};
                   activeCollection.fields.forEach((f) => {
                     if (f.type === 'select') defaults[f.name] = f.options?.[0] || '';
+                    if (f.type === 'checkbox') defaults[f.name] = false;
                   });
                   setDraftForm(defaults);
                   setEditingItem('new');
@@ -417,7 +428,12 @@ function ContentPanel({ user, onRefreshPublic }) {
                     <td>
                       <strong>{item[activeCollection.titleField] || item.id}</strong>
                       {item.date && <div className="t-label-sm text-muted">{item.date}</div>}
-                      {item.iso && <div className="t-label-sm text-muted">{item.iso} • {item.category}</div>}
+                      {item.iso && (
+                        <div className="t-label-sm text-muted">
+                          {item.iso} • {getEventStatus(item, getTodayLocalIso()) === 'upcoming' ? 'Upcoming' : 'Past'}
+                          {getEventType(item) ? ` • ${getEventType(item)}` : ''}
+                        </div>
+                      )}
                     </td>
                     <td>
                       <span className="pill-badge">

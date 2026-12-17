@@ -136,10 +136,10 @@ const COLLECTION_CONFIG = {
   events: {
     prefix: 'events',
     required: ['title', 'iso', 'venue'],
-    allowed: ['title', 'category', 'iso', 'dateLabel', 'venue', 'time', 'description', 'image', 'featuredSpotlight', 'spotlightHighlights', 'subEvents'],
+    allowed: ['title', 'type', 'iso', 'dateLabel', 'venue', 'time', 'description', 'image', 'featuredSpotlight', 'spotlightHighlights', 'subEvents'],
     urlFields: ['image'],
     dateFields: ['iso'],
-    enums: { category: ['Upcoming', 'Past Events', 'Seminars'] },
+    enums: { type: ['Tournament', 'Selection Trials', 'Seminars', 'Workshop', 'Other'] },
   },
   galleryAlbums: {
     prefix: 'gallery',
