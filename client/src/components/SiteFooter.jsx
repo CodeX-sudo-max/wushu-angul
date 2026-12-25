@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../services/api.js';
 import { handleCrestError, resolveCrestUrl } from '../utils/imageUtils.js';
 
-function SiteFooter({ settings, footerData, apiStatus }) {
+function SiteFooter({ settings, footerData }) {
   const [email, setEmail] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -146,9 +146,6 @@ function SiteFooter({ settings, footerData, apiStatus }) {
           {footerData?.recognitionLine && (
             <p style={{ margin: 0 }}>{footerData.recognitionLine}</p>
           )}
-          <p style={{ margin: '4px 0 0', opacity: 0.75 }}>
-            API Status: {apiStatus === 'online' ? 'Connected' : apiStatus === 'checking' ? 'Checking...' : 'Offline'}
-          </p>
         </div>
       </div>
     </footer>

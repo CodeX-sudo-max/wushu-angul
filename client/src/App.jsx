@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import LoginModal from './components/LoginModal.jsx';
+import PageLoadError from './components/PageLoadError.jsx';
 import SiteFooter from './components/SiteFooter.jsx';
 import SiteHeader from './components/SiteHeader.jsx';
 import AdminPage from './modules/admin/AdminPage.jsx';
-import AboutPage from './pages/AboutPage.jsx';
-import AchievementsPage from './pages/AchievementsPage.jsx';
-import ContactPage from './pages/ContactPage.jsx';
-import DojosPage from './pages/DojosPage.jsx';
-import EventsPage from './pages/EventsPage.jsx';
+import AboutPage from './pages/about/AboutPage.jsx';
+import AchievementsPage from './pages/achievements/AchievementsPage.jsx';
+import ContactPage from './pages/contact/ContactPage.jsx';
+import DojosPage from './pages/dojos/DojosPage.jsx';
+import EventsPage from './pages/events/EventsPage.jsx';
 import FaqPage from './pages/FaqPage.jsx';
-import GalleryPage from './pages/GalleryPage.jsx';
+import GalleryPage from './pages/gallery/GalleryPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import NewsPage from './pages/NewsPage.jsx';
 import { api } from './services/api.js';
@@ -44,10 +45,33 @@ function App() {
   });
   const [publicData, setPublicData] = useState(null);
   const [apiStatus, setApiStatus] = useState('checking');
+  const [retrying, setRetrying] = useState(false);
   const [user, setUser] = useState(null);
   const [loginOpen, setLoginOpen] = useState(false);
 
+  const loadBootstrapData = useCallback(async () => {
+    setApiStatus('checking');
+    const [boot, meRes] = await Promise.all([
+      api.getBootstrap().catch(() => null),
+      api.me().catch(() => null),
+    ]);
+    if (boot) {
+      setPublicData(boot);
+      setApiStatus('online');
+      if (boot.settings && !window.localStorage.getItem('wushu-theme')) {
+        setTheme(boot.settings.defaultTheme === 'light' ? 'light' : 'dark');
+      }
+    } else {
+      setApiStatus('offline');
+    }
+    if (meRes) {
+      setUser(meRes.user || null);
+    }
+    return Boolean(boot);
+  }, []);
+
   const refreshPublic = useCallback(async () => {
+    setApiStatus('checking');
     try {
       const boot = await api.getBootstrap();
       setPublicData(boot);
@@ -68,6 +92,15 @@ function App() {
       setUser(null);
     }
   }, []);
+
+  async function handleRetryLoad() {
+    setRetrying(true);
+    try {
+      await loadBootstrapData();
+    } finally {
+      setRetrying(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -147,12 +180,19 @@ function App() {
         {route === 'admin' ? (
           <AdminPage
             user={user}
+            apiStatus={apiStatus}
             onRefreshPublic={refreshPublic}
             onRefreshUser={refreshUser}
             onOpenLogin={() => setLoginOpen(true)}
           />
         ) : !publicData && apiStatus === 'checking' ? (
-          <div className="page-container section-py">Loading Angul Wushu Association...</div>
+          <div className="page-container section-py" role="status" aria-live="polite">
+            <div className="surface-card" style={{ textAlign: 'center', padding: 32 }}>
+              Loading Angul Wushu Association...
+            </div>
+          </div>
+        ) : !publicData && apiStatus === 'offline' ? (
+          <PageLoadError retrying={retrying} onRetry={handleRetryLoad} />
         ) : (
           <Page key={route} theme={theme} view={galleryView} data={publicData} />
         )}
@@ -161,7 +201,6 @@ function App() {
       <SiteFooter
         settings={publicData?.settings}
         footerData={publicData?.singletons?.footer}
-        apiStatus={apiStatus}
       />
 
       <LoginModal

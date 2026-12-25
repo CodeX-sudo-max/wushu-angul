@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { handleCrestError, resolveCrestUrl } from '../utils/imageUtils.js';
+import { resolveNavbarItems } from '../utils/navigation.js';
 import Icon from './Icon.jsx';
 
 function SiteHeader({
@@ -16,7 +17,7 @@ function SiteHeader({
   const [shareToast, setShareToast] = useState('');
   const moreRef = useRef(null);
 
-  const navbarItems = settings?.navbarItems || [];
+  const navbarItems = resolveNavbarItems(settings?.navbarItems);
   const primaryNav = navbarItems.filter((item) => item.location === 'primary');
   const moreNav = navbarItems.filter((item) => item.location === 'more');
 

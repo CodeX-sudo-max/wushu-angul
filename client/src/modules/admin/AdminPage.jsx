@@ -7,7 +7,7 @@ import { AuditPanel, SettingsPanel } from './SettingsAuditPanel.jsx';
 import { RolesPanel, UsersPanel } from './UsersRolesPanel.jsx';
 import { COLLECTION_SCHEMAS, SINGLETON_SCHEMAS, hasAnyPermission, hasPermission } from './cmsConfig.js';
 
-function AdminPage({ user, onRefreshPublic, onRefreshUser, onOpenLogin }) {
+function AdminPage({ user, apiStatus, onRefreshPublic, onRefreshUser, onOpenLogin }) {
   const [tab, setTab] = useState('overview');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -65,7 +65,17 @@ function AdminPage({ user, onRefreshPublic, onRefreshUser, onOpenLogin }) {
     <section className="page-container section-py" style={{ flex: 1 }}>
       <div style={{ marginBottom: 24, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12 }}>
         <div>
-          <span className="pill-badge">{user.roleName}</span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+            <span className="pill-badge">{user.roleName}</span>
+            <span className="pill-badge">
+              API Status:{' '}
+              {apiStatus === 'online'
+                ? 'Connected'
+                : apiStatus === 'checking'
+                  ? 'Checking...'
+                  : 'Offline'}
+            </span>
+          </div>
           <h1 className="t-headline-lg" style={{ textTransform: 'uppercase', marginTop: 8 }}>
             Association Management Console
           </h1>
