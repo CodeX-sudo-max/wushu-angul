@@ -4,7 +4,13 @@ import path from 'node:path';
 import { isDbConnected } from '../config/db.js';
 import { env } from '../config/env.js';
 import { ALL_PERMISSIONS } from '../config/permissions.js';
-import { AuditLogModel, RoleModel, StateSnapshotModel, UserModel } from '../models/index.js';
+import {
+  AuditLogModel,
+  ContentItemModel,
+  RoleModel,
+  SiteSectionModel,
+  UserModel,
+} from '../models/index.js';
 import { buildSeedData } from './seedData.js';
 
 function clone(value) {
@@ -13,11 +19,12 @@ function clone(value) {
 
 function normalizeUserRecord(user) {
   if (!user) return user;
-  const rawRoleIds = Array.isArray(user.roleIds) && user.roleIds.length > 0
-    ? user.roleIds
-    : user.roleId
-      ? [user.roleId]
-      : [];
+  const rawRoleIds =
+    Array.isArray(user.roleIds) && user.roleIds.length > 0
+      ? user.roleIds
+      : user.roleId
+        ? [user.roleId]
+        : [];
   const roleIds = [...new Set(rawRoleIds.filter(Boolean))];
   return {
     ...user,
@@ -71,32 +78,58 @@ function migrateLegacyImageSettings(settings, defaultSettings = {}) {
   return next;
 }
 
+function toContentItemDoc(section, item, createdAt) {
+  const { id, isVisible, ...rest } = item || {};
+  return {
+    section,
+    itemId: String(id),
+    data: clone(rest),
+    isVisible: isVisible !== false,
+    order: Number(rest.order ?? 0),
+    ...(createdAt ? { createdAt } : {}),
+  };
+}
+
+function fromContentItemDoc(doc) {
+  return {
+    ...(doc.data || {}),
+    id: doc.itemId,
+    isVisible: doc.isVisible !== false,
+  };
+}
+
 export function createStore(options = {}) {
   const memoryOnly = Boolean(options.memoryOnly);
   const dataFile = options.dataFile || env.dataFile;
+  const checkDb = options.isDbConnected || isDbConnected;
+  const models = {
+    RoleModel,
+    UserModel,
+    ContentItemModel,
+    SiteSectionModel,
+    AuditLogModel,
+    ...(options.models || {}),
+  };
+
   let state = null;
   let initPromise = null;
 
-  async function persistSnapshot() {
-    if (isDbConnected()) {
-      await StateSnapshotModel.findOneAndUpdate(
-        { key: 'district-angul' },
-        {
-          key: 'district-angul',
-          payload: {
-            settings: state.settings,
-            singletons: state.singletons,
-            collections: state.collections,
-          },
-        },
+  async function persistFile() {
+    if (checkDb() || memoryOnly) return;
+    await fs.mkdir(path.dirname(dataFile), { recursive: true });
+    await fs.writeFile(dataFile, JSON.stringify(state, null, 2), 'utf8');
+  }
+
+  async function persistSiteSection(key, data) {
+    if (checkDb()) {
+      await models.SiteSectionModel.findOneAndUpdate(
+        { key },
+        { key, data: clone(data) },
         { upsert: true, new: true },
       );
       return;
     }
-
-    if (memoryOnly) return;
-    await fs.mkdir(path.dirname(dataFile), { recursive: true });
-    await fs.writeFile(dataFile, JSON.stringify(state, null, 2), 'utf8');
+    await persistFile();
   }
 
   async function init() {
@@ -108,16 +141,17 @@ export function createStore(options = {}) {
       const isProd = nodeEnv === 'production';
       const seed = buildSeedData(options);
 
-      if (isDbConnected()) {
-        const [dbRoles, initialDbUsers, snapshot, dbAudits] = await Promise.all([
-          RoleModel.find({}).lean(),
-          UserModel.find({}).lean(),
-          StateSnapshotModel.findOne({ key: 'district-angul' }).lean(),
-          AuditLogModel.find({}).sort({ timestamp: -1 }).limit(500).lean(),
+      if (checkDb()) {
+        const [dbRoles, initialDbUsers, dbSections, dbItems, dbAudits] = await Promise.all([
+          models.RoleModel.find({}).lean(),
+          models.UserModel.find({}).lean(),
+          models.SiteSectionModel.find({}).lean(),
+          models.ContentItemModel.find({}).sort({ createdAt: -1 }).lean(),
+          models.AuditLogModel.find({}).sort({ timestamp: -1 }).limit(500).lean(),
         ]);
 
         if (dbRoles.length === 0) {
-          await RoleModel.insertMany(seed.roles);
+          await models.RoleModel.insertMany(seed.roles);
         }
 
         let dbUsers = initialDbUsers;
@@ -129,36 +163,73 @@ export function createStore(options = {}) {
               String(u.email || '').toLowerCase() === prodAdmin.email.toLowerCase(),
           );
           if (!hasProdAdmin) {
-            await UserModel.findOneAndUpdate(
+            await models.UserModel.findOneAndUpdate(
               { email: prodAdmin.email },
               { $setOnInsert: prodAdmin },
               { upsert: true },
             );
-            dbUsers = await UserModel.find({}).lean();
+            dbUsers = await models.UserModel.find({}).lean();
           }
         } else if (dbUsers.length === 0) {
-          await UserModel.insertMany(seed.users);
-          dbUsers = await UserModel.find({}).lean();
+          await models.UserModel.insertMany(seed.users);
+          dbUsers = await models.UserModel.find({}).lean();
         }
 
-        if (!snapshot) {
-          await StateSnapshotModel.create({
-            key: 'district-angul',
-            payload: {
-              settings: seed.settings,
-              singletons: seed.singletons,
-              collections: seed.collections,
-            },
-          });
+        const sectionMap = new Map(dbSections.map((s) => [s.key, s.data]));
+        if (!sectionMap.has('settings')) {
+          await models.SiteSectionModel.findOneAndUpdate(
+            { key: 'settings' },
+            { $setOnInsert: { key: 'settings', data: clone(seed.settings) } },
+            { upsert: true, new: true },
+          );
+        }
+
+        const singletons = {};
+        for (const [key, defaultData] of Object.entries(seed.singletons)) {
+          if (sectionMap.has(key)) {
+            singletons[key] = clone(sectionMap.get(key));
+          } else {
+            singletons[key] = clone(defaultData);
+            await models.SiteSectionModel.findOneAndUpdate(
+              { key },
+              { $setOnInsert: { key, data: clone(defaultData) } },
+              { upsert: true, new: true },
+            );
+          }
+        }
+
+        const collections = Object.fromEntries(
+          Object.keys(seed.collections).map((name) => [name, []]),
+        );
+
+        if (dbItems.length === 0) {
+          const baseTime = Date.now();
+          let offset = 0;
+          const seedDocs = [];
+          for (const [section, list] of Object.entries(seed.collections)) {
+            for (const item of list) {
+              seedDocs.push(toContentItemDoc(section, item, new Date(baseTime - offset * 10)));
+              offset += 1;
+              collections[section].push(clone(item));
+            }
+          }
+          if (seedDocs.length > 0) {
+            await models.ContentItemModel.insertMany(seedDocs);
+          }
+        } else {
+          for (const doc of dbItems) {
+            if (!collections[doc.section]) collections[doc.section] = [];
+            collections[doc.section].push(fromContentItemDoc(doc));
+          }
         }
 
         state = {
           settings: migrateLegacyImageSettings(
-            snapshot ? snapshot.payload.settings : seed.settings,
+            sectionMap.get('settings') ? clone(sectionMap.get('settings')) : seed.settings,
             seed.settings,
           ),
-          singletons: snapshot ? snapshot.payload.singletons : seed.singletons,
-          collections: snapshot ? snapshot.payload.collections : seed.collections,
+          singletons,
+          collections,
           roles: migrateLegacyRoles(
             dbRoles.length > 0 ? dbRoles.map(({ _id, __v, ...r }) => r) : seed.roles,
           ),
@@ -208,7 +279,7 @@ export function createStore(options = {}) {
             auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [],
           };
           if (shouldPersist) {
-            await persistSnapshot();
+            await persistFile();
           }
           return state;
         } catch {
@@ -217,7 +288,7 @@ export function createStore(options = {}) {
       }
 
       state = seed;
-      await persistSnapshot();
+      await persistFile();
       return state;
     })();
 
@@ -245,7 +316,9 @@ export function createStore(options = {}) {
       roleIds: assignedRoles.map((r) => r.id),
       roles: assignedRoles.map((r) => ({ id: r.id, name: r.name })),
       roleName: assignedRoles.length > 0 ? assignedRoles.map((r) => r.name).join(', ') : 'Unassigned',
-      isPlatformAdmin: normalized.id === 'user-platform-admin' || assignedRoles.some((r) => r.id === 'role-platform-admin'),
+      isPlatformAdmin:
+        normalized.id === 'user-platform-admin' ||
+        assignedRoles.some((r) => r.id === 'role-platform-admin'),
       permissions: combinedPermissions,
       isActive: Boolean(normalized.isActive),
       passwordChangedAt: normalized.passwordChangedAt || '',
@@ -310,9 +383,15 @@ export function createStore(options = {}) {
         settings: clone(state.settings),
         singletons: singletonsCopy,
         collections: {
-          homeButtons: visible(state.collections.homeButtons).sort((a, b) => (a.order || 0) - (b.order || 0)),
-          historyMilestones: visible(state.collections.historyMilestones).sort((a, b) => (a.order || 0) - (b.order || 0)),
-          leadershipMembers: visible(state.collections.leadershipMembers).sort((a, b) => (a.order || 0) - (b.order || 0)),
+          homeButtons: visible(state.collections.homeButtons).sort(
+            (a, b) => (a.order || 0) - (b.order || 0),
+          ),
+          historyMilestones: visible(state.collections.historyMilestones).sort(
+            (a, b) => (a.order || 0) - (b.order || 0),
+          ),
+          leadershipMembers: visible(state.collections.leadershipMembers).sort(
+            (a, b) => (a.order || 0) - (b.order || 0),
+          ),
           testimonials: visible(state.collections.testimonials),
           affiliations: visible(state.collections.affiliations),
           announcements: visible(state.collections.announcements),
@@ -349,7 +428,7 @@ export function createStore(options = {}) {
           ...(patch.sectionVisibility || {}),
         },
       };
-      await persistSnapshot();
+      await persistSiteSection('settings', state.settings);
       return { before, after: clone(state.settings) };
     },
 
@@ -363,7 +442,7 @@ export function createStore(options = {}) {
       if (!state.singletons[key]) return null;
       const before = clone(state.singletons[key]);
       state.singletons[key] = { ...state.singletons[key], ...patch };
-      await persistSnapshot();
+      await persistSiteSection(key, state.singletons[key]);
       return { before, after: clone(state.singletons[key]) };
     },
 
@@ -392,7 +471,11 @@ export function createStore(options = {}) {
         isVisible: true,
       };
       list.unshift(item);
-      await persistSnapshot();
+      if (checkDb()) {
+        await models.ContentItemModel.create(toContentItemDoc(name, item));
+      } else {
+        await persistFile();
+      }
       return clone(item);
     },
 
@@ -409,7 +492,16 @@ export function createStore(options = {}) {
         next.isVisible = patchVis;
       }
       list[idx] = next;
-      await persistSnapshot();
+      if (checkDb()) {
+        const doc = toContentItemDoc(name, next);
+        await models.ContentItemModel.findOneAndUpdate(
+          { section: name, itemId: id },
+          { data: doc.data, isVisible: doc.isVisible, order: doc.order },
+          { new: true },
+        );
+      } else {
+        await persistFile();
+      }
       return { before, after: clone(list[idx]) };
     },
 
@@ -420,7 +512,11 @@ export function createStore(options = {}) {
       const idx = list.findIndex((item) => item.id === id);
       if (idx === -1) return null;
       const [removed] = list.splice(idx, 1);
-      await persistSnapshot();
+      if (checkDb()) {
+        await models.ContentItemModel.deleteOne({ section: name, itemId: id });
+      } else {
+        await persistFile();
+      }
       return clone(removed);
     },
 
@@ -476,11 +572,12 @@ export function createStore(options = {}) {
         err.status = 409;
         throw err;
       }
-      const nextRoleIds = Array.isArray(roleIds) && roleIds.length > 0
-        ? [...new Set(roleIds.filter(Boolean))]
-        : roleId
-          ? [roleId]
-          : [];
+      const nextRoleIds =
+        Array.isArray(roleIds) && roleIds.length > 0
+          ? [...new Set(roleIds.filter(Boolean))]
+          : roleId
+            ? [roleId]
+            : [];
       const user = {
         id: `user-${crypto.randomBytes(4).toString('hex')}`,
         name: String(name).trim(),
@@ -496,10 +593,10 @@ export function createStore(options = {}) {
         resetTokenExpiresAt: '',
       };
       state.users.push(user);
-      if (isDbConnected()) {
-        await UserModel.create(user);
+      if (checkDb()) {
+        await models.UserModel.create(user);
       } else {
-        await persistSnapshot();
+        await persistFile();
       }
       return sanitizeUser(user);
     },
@@ -521,10 +618,10 @@ export function createStore(options = {}) {
         ...nextPatch,
         id,
       });
-      if (isDbConnected()) {
-        await UserModel.findOneAndUpdate({ id }, state.users[idx]);
+      if (checkDb()) {
+        await models.UserModel.findOneAndUpdate({ id }, state.users[idx]);
       } else {
-        await persistSnapshot();
+        await persistFile();
       }
       return { before, after: sanitizeUser(state.users[idx]) };
     },
@@ -535,10 +632,10 @@ export function createStore(options = {}) {
       if (idx === -1) return null;
       const removed = sanitizeUser(state.users[idx]);
       state.users.splice(idx, 1);
-      if (isDbConnected()) {
-        await UserModel.deleteOne({ id });
+      if (checkDb()) {
+        await models.UserModel.deleteOne({ id });
       } else {
-        await persistSnapshot();
+        await persistFile();
       }
       return removed;
     },
@@ -570,10 +667,10 @@ export function createStore(options = {}) {
         permissions: [...new Set(permissions || [])],
       };
       state.roles.push(role);
-      if (isDbConnected()) {
-        await RoleModel.create(role);
+      if (checkDb()) {
+        await models.RoleModel.create(role);
       } else {
-        await persistSnapshot();
+        await persistFile();
       }
       return clone(role);
     },
@@ -592,10 +689,10 @@ export function createStore(options = {}) {
           ? [...new Set(patch.permissions)]
           : state.roles[idx].permissions,
       };
-      if (isDbConnected()) {
-        await RoleModel.findOneAndUpdate({ id }, state.roles[idx]);
+      if (checkDb()) {
+        await models.RoleModel.findOneAndUpdate({ id }, state.roles[idx]);
       } else {
-        await persistSnapshot();
+        await persistFile();
       }
       return { before, after: clone(state.roles[idx]) };
     },
@@ -617,13 +714,13 @@ export function createStore(options = {}) {
         return { ...norm, roleIds: nextRoleIds, roleId: nextRoleIds[0] || '' };
       });
 
-      if (isDbConnected()) {
-        await RoleModel.deleteOne({ id });
+      if (checkDb()) {
+        await models.RoleModel.deleteOne({ id });
         for (const u of updatedUserIds) {
-          await UserModel.findOneAndUpdate({ id: u.id }, { roleIds: u.roleIds, roleId: u.roleId });
+          await models.UserModel.findOneAndUpdate({ id: u.id }, { roleIds: u.roleIds, roleId: u.roleId });
         }
       } else {
-        await persistSnapshot();
+        await persistFile();
       }
       return { role: clone(removed), affectedUsers };
     },
@@ -632,9 +729,7 @@ export function createStore(options = {}) {
       await init();
       if (!state.sessions) state.sessions = {};
       state.sessions[sid] = sessionData;
-      if (!memoryOnly && !isDbConnected()) {
-        await persistSnapshot();
-      }
+      await persistFile();
     },
 
     async getSession(sid) {
@@ -646,9 +741,7 @@ export function createStore(options = {}) {
       await init();
       if (state.sessions?.[sid]) {
         delete state.sessions[sid];
-        if (!memoryOnly && !isDbConnected()) {
-          await persistSnapshot();
-        }
+        await persistFile();
       }
     },
 
@@ -662,8 +755,8 @@ export function createStore(options = {}) {
           changed = true;
         }
       }
-      if (changed && !memoryOnly && !isDbConnected()) {
-        await persistSnapshot();
+      if (changed) {
+        await persistFile();
       }
     },
 
@@ -678,11 +771,11 @@ export function createStore(options = {}) {
         state.auditLogs.length = 5000;
       }
 
-      if (isDbConnected()) {
-        await AuditLogModel.create(entry);
-        await AuditLogModel.deleteMany({ timestamp: { $lt: cutoffIso } });
+      if (checkDb()) {
+        await models.AuditLogModel.create(entry);
+        await models.AuditLogModel.deleteMany({ timestamp: { $lt: cutoffIso } });
       } else {
-        await persistSnapshot();
+        await persistFile();
       }
       return clone(entry);
     },
@@ -691,7 +784,7 @@ export function createStore(options = {}) {
       await init();
       const cappedLimit = Math.min(Math.max(1, Number(limit) || 100), 500);
 
-      if (isDbConnected()) {
+      if (checkDb()) {
         const filter = {};
         if (actor) {
           const rx = new RegExp(String(actor).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
@@ -705,7 +798,7 @@ export function createStore(options = {}) {
           if (from) filter.timestamp.$gte = from;
           if (to) filter.timestamp.$lte = `${to}T23:59:59.999Z`;
         }
-        const rows = await AuditLogModel.find(filter)
+        const rows = await models.AuditLogModel.find(filter)
           .sort({ timestamp: -1 })
           .limit(cappedLimit)
           .lean();

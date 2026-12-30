@@ -29,10 +29,22 @@ const UserSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-const StateSnapshotSchema = new mongoose.Schema(
+const ContentItemSchema = new mongoose.Schema(
+  {
+    section: { type: String, required: true, index: true },
+    itemId: { type: String, required: true, unique: true },
+    data: { type: mongoose.Schema.Types.Mixed, required: true },
+    isVisible: { type: Boolean, default: true },
+    order: { type: Number, default: 0 },
+  },
+  { timestamps: true },
+);
+ContentItemSchema.index({ section: 1, order: 1, createdAt: -1 });
+
+const SiteSectionSchema = new mongoose.Schema(
   {
     key: { type: String, required: true, unique: true },
-    payload: { type: mongoose.Schema.Types.Mixed, required: true },
+    data: { type: mongoose.Schema.Types.Mixed, required: true },
   },
   { timestamps: true },
 );
@@ -59,6 +71,8 @@ const AuditLogSchema = new mongoose.Schema(
 
 export const RoleModel = mongoose.models.Role || mongoose.model('Role', RoleSchema);
 export const UserModel = mongoose.models.User || mongoose.model('User', UserSchema);
-export const StateSnapshotModel =
-  mongoose.models.StateSnapshot || mongoose.model('StateSnapshot', StateSnapshotSchema);
+export const ContentItemModel =
+  mongoose.models.ContentItem || mongoose.model('ContentItem', ContentItemSchema);
+export const SiteSectionModel =
+  mongoose.models.SiteSection || mongoose.model('SiteSection', SiteSectionSchema);
 export const AuditLogModel = mongoose.models.AuditLog || mongoose.model('AuditLog', AuditLogSchema);

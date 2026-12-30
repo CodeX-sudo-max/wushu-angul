@@ -21,6 +21,8 @@ import { EVENT_TYPES } from '../src/config/contentSchema.js';
 import { validateProductionEnv } from '../src/config/env.js';
 import { buildSeedData } from '../src/data/seedData.js';
 import { createStore } from '../src/data/store.js';
+import { ContentItemModel, SiteSectionModel } from '../src/models/index.js';
+import { migrateSnapshotToModels } from '../src/scripts/migrateSnapshotToModels.js';
 import { getRecentEmails } from '../src/services/emailService.js';
 
 async function startTestServer(options = {}) {
@@ -1064,5 +1066,217 @@ describe('Angul Wushu Association API & RBAC', () => {
     } finally {
       await new Promise((resolve) => qaCtx.server.close(resolve));
     }
+  });
+
+  it('persists single-document ContentItem and SiteSection writes and migrates legacy snapshots idempotently', async () => {
+    // Verify schema definitions cleanly match requirements
+    assert.equal(ContentItemModel.schema.path('section').options.index, true);
+    assert.equal(ContentItemModel.schema.path('itemId').options.unique, true);
+    assert.ok(ContentItemModel.schema.path('createdAt'));
+    assert.ok(ContentItemModel.schema.path('updatedAt'));
+    assert.equal(SiteSectionModel.schema.path('key').options.unique, true);
+
+    function createMockModel(collectionArr) {
+      const ops = [];
+      const matches = (doc, filter = {}) =>
+        Object.entries(filter).every(([k, v]) => {
+          if (v && typeof v === 'object' && '$lt' in v) return doc[k] < v.$lt;
+          return doc[k] === v;
+        });
+
+      const wrapQuery = (rows) => ({
+        sort: (spec = {}) => {
+          const sorted = [...rows];
+          if (spec.createdAt === -1) {
+            sorted.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+          }
+          if (spec.timestamp === -1) {
+            sorted.sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
+          }
+          return wrapQuery(sorted);
+        },
+        limit: (n) => wrapQuery(rows.slice(0, n)),
+        lean: async () => rows.map((r) => JSON.parse(JSON.stringify(r))),
+      });
+
+      return {
+        ops,
+        find: (filter = {}) => wrapQuery(collectionArr.filter((d) => matches(d, filter))),
+        findOne: (filter = {}) => ({
+          lean: async () => {
+            const found = collectionArr.find((d) => matches(d, filter));
+            return found ? JSON.parse(JSON.stringify(found)) : null;
+          },
+        }),
+        create: async (doc) => {
+          const copy = JSON.parse(JSON.stringify({ createdAt: new Date(), ...doc }));
+          collectionArr.push(copy);
+          ops.push({ op: 'create', doc: copy });
+          return copy;
+        },
+        insertMany: async (docs) => {
+          const copies = docs.map((d) => JSON.parse(JSON.stringify({ createdAt: new Date(), ...d })));
+          collectionArr.push(...copies);
+          ops.push({ op: 'insertMany', count: copies.length });
+          return copies;
+        },
+        findOneAndUpdate: async (filter, update) => {
+          const idx = collectionArr.findIndex((d) => matches(d, filter));
+          const insertData = update.$setOnInsert ? update.$setOnInsert : update;
+          if (idx === -1) {
+            const created = JSON.parse(JSON.stringify({ ...filter, ...insertData, createdAt: new Date() }));
+            collectionArr.push(created);
+            ops.push({ op: 'upsertInsert', filter, doc: created });
+            return created;
+          }
+          if (!update.$setOnInsert) {
+            collectionArr[idx] = JSON.parse(JSON.stringify({ ...collectionArr[idx], ...update }));
+            ops.push({ op: 'updateOne', filter });
+          }
+          return collectionArr[idx];
+        },
+        deleteOne: async (filter) => {
+          const idx = collectionArr.findIndex((d) => matches(d, filter));
+          if (idx !== -1) {
+            collectionArr.splice(idx, 1);
+            ops.push({ op: 'deleteOne', filter });
+          }
+          return { deletedCount: idx !== -1 ? 1 : 0 };
+        },
+        deleteMany: async (filter) => {
+          let count = 0;
+          for (let i = collectionArr.length - 1; i >= 0; i--) {
+            if (matches(collectionArr[i], filter)) {
+              collectionArr.splice(i, 1);
+              count += 1;
+            }
+          }
+          return { deletedCount: count };
+        },
+      };
+    }
+
+    const dbState = { roles: [], users: [], items: [], sections: [], audits: [] };
+    const mockModels = {
+      RoleModel: createMockModel(dbState.roles),
+      UserModel: createMockModel(dbState.users),
+      ContentItemModel: createMockModel(dbState.items),
+      SiteSectionModel: createMockModel(dbState.sections),
+      AuditLogModel: createMockModel(dbState.audits),
+    };
+
+    const dbStore = createStore({
+      isDbConnected: () => true,
+      models: mockModels,
+      defaultPassword: 'TestPassword@123',
+    });
+    await dbStore.init();
+
+    // Verify single-document writes for create, update, hide, delete, and singleton edits
+    mockModels.ContentItemModel.ops.length = 0;
+    mockModels.SiteSectionModel.ops.length = 0;
+
+    const createdNotice = await dbStore.createCollectionItem('announcements', {
+      title: 'Single Doc Notice',
+      date: '2027-08-01',
+    });
+    assert.equal(mockModels.ContentItemModel.ops.length, 1);
+    assert.equal(mockModels.ContentItemModel.ops[0].op, 'create');
+    assert.equal(mockModels.ContentItemModel.ops[0].doc.itemId, createdNotice.id);
+
+    await dbStore.updateCollectionItem('announcements', createdNotice.id, { title: 'Updated Notice' });
+    assert.equal(mockModels.ContentItemModel.ops.length, 2);
+    assert.equal(mockModels.ContentItemModel.ops[1].op, 'updateOne');
+    assert.deepEqual(mockModels.ContentItemModel.ops[1].filter, {
+      section: 'announcements',
+      itemId: createdNotice.id,
+    });
+
+    await dbStore.updateCollectionItem(
+      'announcements',
+      createdNotice.id,
+      { isVisible: false },
+      { allowVisibilityChange: true },
+    );
+    assert.equal(mockModels.ContentItemModel.ops.length, 3);
+    assert.equal(mockModels.ContentItemModel.ops[2].op, 'updateOne');
+    const persistedItem = dbState.items.find((d) => d.itemId === createdNotice.id);
+    assert.equal(persistedItem.isVisible, false);
+    assert.equal(persistedItem.data.title, 'Updated Notice');
+
+    await dbStore.updateSingleton('homeHero', { tagline: 'Single Section Write' });
+    assert.equal(mockModels.SiteSectionModel.ops.length, 1);
+    assert.equal(mockModels.SiteSectionModel.ops[0].op, 'updateOne');
+    assert.deepEqual(mockModels.SiteSectionModel.ops[0].filter, { key: 'homeHero' });
+
+    // Re-open store from persisted ContentItem + SiteSection collections
+    const reloadedStore = createStore({
+      isDbConnected: () => true,
+      models: mockModels,
+      defaultPassword: 'TestPassword@123',
+    });
+    const reloadedNotice = await reloadedStore.getCollectionItem('announcements', createdNotice.id);
+    assert.equal(reloadedNotice.title, 'Updated Notice');
+    assert.equal(reloadedNotice.isVisible, false);
+    const reloadedHero = await reloadedStore.getSingleton('homeHero');
+    assert.equal(reloadedHero.tagline, 'Single Section Write');
+
+    await reloadedStore.deleteCollectionItem('announcements', createdNotice.id);
+    assert.equal(dbState.items.some((d) => d.itemId === createdNotice.id), false);
+
+    // One-time migration from legacy StateSnapshot into ContentItem + SiteSection
+    const migState = { items: [], sections: [] };
+    const migContentModel = createMockModel(migState.items);
+    const migSectionModel = createMockModel(migState.sections);
+
+    const legacySnapshot = {
+      key: 'district-angul',
+      payload: {
+        settings: {
+          siteName: 'ANGUL WUSHU ASSOCIATION',
+          crestUrl: '/images/association-crest.png',
+        },
+        singletons: {
+          homeHero: { headingLine1: 'MIGRATED HERO' },
+          footer: { copyrightLine: '2026' },
+        },
+        collections: {
+          announcements: [
+            { id: 'ann-1', title: 'Legacy Notice', date: '2026-01-15', isVisible: false },
+          ],
+          homeButtons: [
+            { id: 'btn-1', label: 'News', route: 'news', order: 2, isVisible: true },
+          ],
+        },
+      },
+    };
+
+    const firstMig = await migrateSnapshotToModels({
+      snapshotDoc: legacySnapshot,
+      SiteSection: migSectionModel,
+      ContentItem: migContentModel,
+    });
+    assert.equal(firstMig.foundSnapshot, true);
+    assert.equal(firstMig.sectionsMigrated, 3);
+    assert.equal(firstMig.itemsMigrated, 2);
+
+    const settingsDoc = migState.sections.find((s) => s.key === 'settings');
+    assert.equal(settingsDoc.data.crestUrl, '/images/association-crest.webp');
+    const migratedAnn = migState.items.find((i) => i.itemId === 'ann-1');
+    assert.equal(migratedAnn.section, 'announcements');
+    assert.equal(migratedAnn.isVisible, false);
+    assert.equal(migratedAnn.data.title, 'Legacy Notice');
+    const migratedBtn = migState.items.find((i) => i.itemId === 'btn-1');
+    assert.equal(migratedBtn.order, 2);
+
+    // Running migration a second time skips already migrated records cleanly
+    const secondMig = await migrateSnapshotToModels({
+      snapshotDoc: legacySnapshot,
+      SiteSection: migSectionModel,
+      ContentItem: migContentModel,
+    });
+    assert.equal(secondMig.sectionsMigrated, 0);
+    assert.equal(secondMig.itemsMigrated, 0);
+    assert.equal(secondMig.skipped, 5);
   });
 });
