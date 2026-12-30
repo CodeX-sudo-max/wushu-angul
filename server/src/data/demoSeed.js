@@ -1,3 +1,59 @@
+export function getDemoUsers(passwordHash) {
+  const passwordChangedAt = new Date(0).toISOString();
+  return [
+    {
+      id: 'user-platform-admin',
+      name: 'Platform Admin',
+      email: 'platform@angulwushu.org',
+      roleId: 'role-platform-admin',
+      roleIds: ['role-platform-admin'],
+      passwordHash,
+      isActive: true,
+      passwordChangedAt,
+    },
+    {
+      id: 'user-assoc-admin',
+      name: 'Association Admin',
+      email: 'admin@angulwushu.org',
+      roleId: 'role-association-admin',
+      roleIds: ['role-association-admin'],
+      passwordHash,
+      isActive: true,
+      passwordChangedAt,
+    },
+    {
+      id: 'user-media-volunteer',
+      name: 'Media Volunteer',
+      email: 'media@angulwushu.org',
+      roleId: 'role-media-volunteer',
+      roleIds: ['role-media-volunteer'],
+      passwordHash,
+      isActive: true,
+      passwordChangedAt,
+    },
+    {
+      id: 'user-coach',
+      name: 'Coach Account',
+      email: 'coach@angulwushu.org',
+      roleId: 'role-coach',
+      roleIds: ['role-coach'],
+      passwordHash,
+      isActive: true,
+      passwordChangedAt,
+    },
+    {
+      id: 'user-office-helper',
+      name: 'Office Helper',
+      email: 'office@angulwushu.org',
+      roleId: 'role-office-helper',
+      roleIds: ['role-office-helper'],
+      passwordHash,
+      isActive: true,
+      passwordChangedAt,
+    },
+  ];
+}
+
 export function getDemoSeedContent() {
   return {
     singletons: {

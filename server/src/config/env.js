@@ -10,10 +10,26 @@ dotenv.config({ path: path.join(serverRoot, '.env') });
 
 const isProduction = process.env.NODE_ENV === 'production';
 const rawAuthSecret = process.env.AUTH_SECRET || process.env.JWT_SECRET;
+const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+const adminPassword = process.env.ADMIN_PASSWORD || '';
 
-if (isProduction && !rawAuthSecret) {
-  throw new Error('AUTH_SECRET is required in production');
+export function validateProductionEnv(config = {}) {
+  const prod = config.isProduction !== undefined ? Boolean(config.isProduction) : isProduction;
+  if (!prod) return;
+
+  const secret = config.authSecret !== undefined ? config.authSecret : rawAuthSecret;
+  if (!secret) {
+    throw new Error('AUTH_SECRET is required in production');
+  }
+
+  const email = (config.adminEmail !== undefined ? config.adminEmail : adminEmail).trim().toLowerCase();
+  const password = config.adminPassword !== undefined ? config.adminPassword : adminPassword;
+  if (!email || !String(password).trim()) {
+    throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD are required in production and must not be empty.');
+  }
 }
+
+validateProductionEnv();
 
 const ephemSecret = crypto.randomBytes(32).toString('hex');
 
@@ -25,10 +41,16 @@ export const env = {
   mongoUri: process.env.MONGODB_URI || process.env.MONDODB_URI || '',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   authSecret: rawAuthSecret || ephemSecret,
+  adminEmail,
+  adminPassword,
   cookieName: process.env.AUTH_COOKIE_NAME || 'awa_session',
   sessionTtlMs: Number(process.env.SESSION_TTL_MS || 12 * 60 * 60 * 1000),
   inactivityTtlMs: Number(process.env.INACTIVITY_TTL_MS || 2 * 60 * 60 * 1000),
   storageProvider: process.env.STORAGE_PROVIDER || 'local',
+  cloudinaryCloudName: (process.env.CLOUDINARY_CLOUD_NAME || '').trim(),
+  cloudinaryApiKey: (process.env.CLOUDINARY_API_KEY || '').trim(),
+  cloudinaryApiSecret: (process.env.CLOUDINARY_API_SECRET || '').trim(),
+  cloudinaryFolder: (process.env.CLOUDINARY_FOLDER || 'wushu-angul').trim(),
   emailProvider: process.env.EMAIL_PROVIDER || 'local',
   seedDemoContent: process.env.SEED_DEMO_CONTENT === 'true' && !isProduction,
   uploadDir: path.join(serverRoot, 'uploads'),

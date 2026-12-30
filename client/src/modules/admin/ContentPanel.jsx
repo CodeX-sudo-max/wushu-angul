@@ -2,121 +2,43 @@ import { useEffect, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { api } from '../../services/api.js';
 import { getEventStatus, getEventType, getTodayLocalIso } from '../../utils/eventUtils.js';
+import ConfirmDialog from './ConfirmDialog.jsx';
+import FieldControl from './FieldControl.jsx';
 import { COLLECTION_SCHEMAS, SINGLETON_SCHEMAS, hasPermission } from './cmsConfig.js';
 
-function FieldControl({ field, value, onChange, canUpload }) {
-  const [uploading, setUploading] = useState(false);
+const PAGE_SIZE = 10;
 
-  async function handleFilePick(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    try {
-      const reader = new FileReader();
-      const b64 = await new Promise((resolve, reject) => {
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-      const res = await api.uploadFile({
-        fileName: file.name,
-        mimeType: file.type,
-        dataBase64: b64,
-      });
-      onChange(res.file.url);
-    } catch (err) {
-      alert(err.message || 'Upload failed.');
-    } finally {
-      setUploading(false);
-    }
-  }
-
-  return (
-    <div>
-      <label className="field-label">{field.label}</label>
-      {field.type === 'textarea' ? (
-        <textarea
-          rows={3}
-          required={field.required}
-          value={value ?? ''}
-          onChange={(e) => onChange(e.target.value)}
-          className="field-textarea"
-        />
-      ) : field.type === 'select' ? (
-        <select
-          value={value ?? field.options?.[0] ?? ''}
-          onChange={(e) => onChange(e.target.value)}
-          className="field-select"
-        >
-          {(field.options || []).map((opt) => (
-            <option key={opt} value={opt}>
-              {opt}
-            </option>
-          ))}
-        </select>
-      ) : field.type === 'checkbox' ? (
-        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', minHeight: 40 }}>
-          <input
-            type="checkbox"
-            checked={Boolean(value)}
-            onChange={(e) => onChange(e.target.checked)}
-          />
-          <span className="t-body-md">{field.checkboxLabel || 'Enabled'}</span>
-        </label>
-      ) : field.type === 'upload' ? (
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <input
-            type="text"
-            required={field.required}
-            value={value ?? ''}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder="/images/... or upload file"
-            className="field-input"
-            style={{ flex: 1, minWidth: 180 }}
-          />
-          {canUpload && (
-            <label className="btn btn--surface btn--xs" style={{ cursor: 'pointer' }}>
-              <Icon name="upload" size={14} />
-              <span>{uploading ? 'Uploading...' : 'Upload'}</span>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp,application/pdf"
-                onChange={handleFilePick}
-                style={{ display: 'none' }}
-              />
-            </label>
-          )}
-        </div>
-      ) : (
-        <input
-          type={field.type === 'number' ? 'number' : 'text'}
-          required={field.required}
-          value={value ?? ''}
-          onChange={(e) =>
-            onChange(field.type === 'number' ? Number(e.target.value) : e.target.value)
-          }
-          className="field-input"
-        />
-      )}
-    </div>
-  );
-}
-
-function ContentPanel({ user, onRefreshPublic }) {
+function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic }) {
   const visibleSingletons = SINGLETON_SCHEMAS.filter((s) => hasPermission(user, s.viewPerm));
   const visibleCollections = COLLECTION_SCHEMAS.filter((c) =>
     hasPermission(user, `${c.prefix}.view`),
   );
 
-  const [mode, setMode] = useState(() =>
-    visibleCollections.length > 0 ? `col:${visibleCollections[0].name}` : visibleSingletons[0] ? `sin:${visibleSingletons[0].key}` : '',
-  );
+  const [mode, setMode] = useState(() => {
+    if (initialMode) return initialMode;
+    if (visibleCollections.length > 0) return `col:${visibleCollections[0].name}`;
+    if (visibleSingletons.length > 0) return `sin:${visibleSingletons[0].key}`;
+    return '';
+  });
   const [items, setItems] = useState([]);
   const [singletonForm, setSingletonForm] = useState({});
   const [editingItem, setEditingItem] = useState(null);
   const [draftForm, setDraftForm] = useState({});
+  const [isDirty, setIsDirty] = useState(false);
+
+  const [search, setSearch] = useState('');
+  const [visibilityFilter, setVisibilityFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('default');
+  const [page, setPage] = useState(1);
+
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
+  const [pendingMode, setPendingMode] = useState('');
   const [status, setStatus] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const canUpload = [
     'gallery.create',
@@ -150,44 +72,46 @@ function ContentPanel({ user, onRefreshPublic }) {
     ? visibleCollections.find((c) => c.name === activeKey)
     : null;
 
-  async function loadCurrent() {
-    if (!mode) return;
-    setLoading(true);
-    setStatus('');
-    setEditingItem(null);
-    setDraftForm({});
+  async function refreshCurrent(targetMode) {
+    const activeTarget = targetMode || mode;
+    if (!activeTarget) return;
+    const isCol = activeTarget.startsWith('col:');
+    const key = activeTarget.slice(4);
     try {
-      if (isCollection && activeCollection) {
-        const res = await api.listCollection(activeCollection.name);
+      if (isCol) {
+        const res = await api.listCollection(key);
         setItems(res.items || []);
-      } else if (activeSingleton) {
-        const res = await api.getSingleton(activeSingleton.key);
+      } else {
+        const res = await api.getSingleton(key);
         setSingletonForm(res.data || {});
       }
     } catch (err) {
-      setStatus(err.message);
-    } finally {
-      setLoading(false);
+      setErrorMsg(err.message);
     }
   }
 
   useEffect(() => {
-    if (!mode) return;
+    if (!mode) return undefined;
     let active = true;
-    const req =
-      isCollection && activeCollection
-        ? api.listCollection(activeCollection.name).then((res) => ({ kind: 'col', res }))
-        : activeSingleton
-          ? api.getSingleton(activeSingleton.key).then((res) => ({ kind: 'sin', res }))
-          : null;
+    const isCol = mode.startsWith('col:');
+    const key = mode.slice(4);
+    const req = isCol
+      ? api.listCollection(key).then((res) => ({ kind: 'col', res }))
+      : api.getSingleton(key).then((res) => ({ kind: 'sin', res }));
 
-    if (!req) return;
     req
       .then((payload) => {
         if (!active) return;
         setStatus('');
+        setErrorMsg('');
         setEditingItem(null);
         setDraftForm({});
+        setIsDirty(false);
+        setSearch('');
+        setVisibilityFilter('all');
+        setCategoryFilter('all');
+        setSortBy('default');
+        setPage(1);
         if (payload.kind === 'col') {
           setItems(payload.res.items || []);
         } else {
@@ -197,7 +121,7 @@ function ContentPanel({ user, onRefreshPublic }) {
       })
       .catch((err) => {
         if (active) {
-          setStatus(err.message);
+          setErrorMsg(err.message);
           setLoading(false);
         }
       });
@@ -205,18 +129,127 @@ function ContentPanel({ user, onRefreshPublic }) {
     return () => {
       active = false;
     };
-  }, [mode, isCollection, activeCollection, activeSingleton]);
+  }, [mode]);
+
+  function applyModeSelection(nextMode) {
+    setLoading(true);
+    setMode(nextMode);
+  }
+
+  function requestModeChange(nextMode) {
+    if (isDirty) {
+      setPendingMode(nextMode);
+      return;
+    }
+    applyModeSelection(nextMode);
+  }
+
+  function filterAndSortItems() {
+    if (!activeCollection) return [];
+    const q = search.trim().toLowerCase();
+    const list = items.filter((item) => {
+      if (visibilityFilter === 'visible' && item.isVisible === false) return false;
+      if (visibilityFilter === 'hidden' && item.isVisible !== false) return false;
+
+      if (categoryFilter !== 'all' && activeCollection.filterField) {
+        if ((item[activeCollection.filterField] || '') !== categoryFilter) return false;
+      }
+
+      if (!q) return true;
+      return Object.values(item).some((v) =>
+        typeof v === 'string' && v.toLowerCase().includes(q),
+      );
+    });
+
+    if (sortBy === 'title') {
+      return [...list].sort((a, b) =>
+        String(a[activeCollection.titleField] || '').localeCompare(
+          String(b[activeCollection.titleField] || ''),
+        ),
+      );
+    }
+    if (sortBy === 'date') {
+      return [...list].sort((a, b) =>
+        String(b.iso || b.date || b.year || '').localeCompare(
+          String(a.iso || a.date || a.year || ''),
+        ),
+      );
+    }
+    if (sortBy === 'order') {
+      return [...list].sort(
+        (a, b) => Number(a.order ?? a.number ?? 999) - Number(b.order ?? b.number ?? 999),
+      );
+    }
+    return list;
+  }
+
+  const filteredItems = filterAndSortItems();
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedItems = filteredItems.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  function validateSchemaForm(fields, values) {
+    for (const field of fields) {
+      const val = values[field.name];
+      const str = val === undefined || val === null ? '' : String(val).trim();
+      if (field.required && !str) {
+        return `${field.label} is required.`;
+      }
+      if (field.maxLength && typeof val === 'string' && val.length > field.maxLength) {
+        return `${field.label} must not exceed ${field.maxLength} characters.`;
+      }
+      if (field.type === 'url' && str) {
+        if (!str.startsWith('/') && !str.startsWith('#')) {
+          try {
+            const parsed = new URL(str);
+            if (!['http:', 'https:'].includes(parsed.protocol)) {
+              return `${field.label} must use http:// or https://.`;
+            }
+          } catch {
+            return `${field.label} must be a valid URL starting with https://.`;
+          }
+        }
+      }
+      if (field.type === 'email' && str && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str)) {
+        return `${field.label} must be a valid email address.`;
+      }
+      if (field.type === 'number' && str !== '') {
+        const num = Number(val);
+        if (Number.isNaN(num)) return `${field.label} must be a number.`;
+        if (field.min !== undefined && num < field.min) {
+          return `${field.label} must be at least ${field.min}.`;
+        }
+        if (field.max !== undefined && num > field.max) {
+          return `${field.label} must be at most ${field.max}.`;
+        }
+      }
+    }
+    return '';
+  }
 
   async function saveSingleton(e) {
     e.preventDefault();
     if (!activeSingleton) return;
     setStatus('');
+    setErrorMsg('');
+
+    const validationError = validateSchemaForm(activeSingleton.fields, singletonForm);
+    if (validationError) {
+      setErrorMsg(validationError);
+      return;
+    }
+
+    setSaving(true);
     try {
       await api.updateSingleton(activeSingleton.key, singletonForm);
+      setIsDirty(false);
       setStatus('Section updated and published.');
       await onRefreshPublic();
     } catch (err) {
-      setStatus(err.message);
+      setErrorMsg(err.message);
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -224,43 +257,62 @@ function ContentPanel({ user, onRefreshPublic }) {
     e.preventDefault();
     if (!activeCollection) return;
     setStatus('');
+    setErrorMsg('');
+
+    const validationError = validateSchemaForm(activeCollection.fields, draftForm);
+    if (validationError) {
+      setErrorMsg(validationError);
+      return;
+    }
+
+    setSaving(true);
     try {
       if (editingItem === 'new') {
         await api.createItem(activeCollection.name, draftForm);
-        setStatus('Item created.');
+        setStatus('Entry created and published.');
       } else if (editingItem) {
         await api.updateItem(activeCollection.name, editingItem, draftForm);
-        setStatus('Item updated.');
+        setStatus('Entry updated.');
       }
       setEditingItem(null);
       setDraftForm({});
-      await loadCurrent();
+      setIsDirty(false);
+      await refreshCurrent(mode);
       await onRefreshPublic();
     } catch (err) {
-      setStatus(err.message);
+      setErrorMsg(err.message);
+    } finally {
+      setSaving(false);
     }
   }
 
   async function handleToggleHide(item) {
     if (!activeCollection) return;
+    setErrorMsg('');
     try {
       await api.toggleVisibility(activeCollection.name, item.id, item.isVisible === false);
-      await loadCurrent();
+      await refreshCurrent(mode);
       await onRefreshPublic();
+      setStatus(item.isVisible === false ? 'Entry is now visible on the public website.' : 'Entry hidden from the public website.');
     } catch (err) {
-      setStatus(err.message);
+      setErrorMsg(err.message);
     }
   }
 
-  async function handleDelete(item) {
-    if (!activeCollection) return;
+  async function confirmDelete() {
+    if (!activeCollection || !deleteTarget) return;
+    setConfirmBusy(true);
+    setErrorMsg('');
     try {
-      await api.deleteItem(activeCollection.name, item.id);
-      setStatus('Item deleted.');
-      await loadCurrent();
+      await api.deleteItem(activeCollection.name, deleteTarget.id);
+      setDeleteTarget(null);
+      await refreshCurrent(mode);
       await onRefreshPublic();
+      setStatus('Entry permanently deleted.');
     } catch (err) {
-      setStatus(err.message);
+      setErrorMsg(err.message);
+    } finally {
+      setConfirmBusy(false);
     }
   }
 
@@ -272,19 +324,19 @@ function ContentPanel({ user, onRefreshPublic }) {
             CMS Content Manager
           </h2>
           <p className="t-body-md text-muted" style={{ margin: '2px 0 0' }}>
-            Only sections permitted by your assigned permissions are shown.
+            Only sections permitted by your assigned roles appear here.
           </p>
         </div>
 
         <select
           aria-label="Select CMS section"
           value={mode}
-          onChange={(e) => setMode(e.target.value)}
+          onChange={(e) => requestModeChange(e.target.value)}
           className="field-select"
-          style={{ width: 300, maxWidth: '100%' }}
+          style={{ width: 320, maxWidth: '100%' }}
         >
           {visibleCollections.length > 0 && (
-            <optgroup label="List Sections (Many Items)">
+            <optgroup label="Collections (Multiple Items)">
               {visibleCollections.map((c) => (
                 <option key={c.name} value={`col:${c.name}`}>
                   {c.label}
@@ -293,7 +345,7 @@ function ContentPanel({ user, onRefreshPublic }) {
             </optgroup>
           )}
           {visibleSingletons.length > 0 && (
-            <optgroup label="Page Sections (Single Item)">
+            <optgroup label="Page Blocks (Single Item)">
               {visibleSingletons.map((s) => (
                 <option key={s.key} value={`sin:${s.key}`}>
                   {s.label}
@@ -305,35 +357,51 @@ function ContentPanel({ user, onRefreshPublic }) {
       </div>
 
       {status && (
-        <p className="t-body-md text-orange" role="status" style={{ margin: 0 }}>
+        <div className="admin-banner admin-banner--success" role="status">
           {status}
-        </p>
+        </div>
+      )}
+      {errorMsg && (
+        <div className="admin-banner admin-banner--error" role="alert">
+          {errorMsg}
+        </div>
       )}
 
       {loading ? (
         <div className="surface-card">Loading section...</div>
       ) : activeSingleton ? (
-        <form onSubmit={saveSingleton} className="surface-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <h3 className="t-title-lg">{activeSingleton.label}</h3>
+        <form onSubmit={saveSingleton} noValidate className="surface-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div>
+            <h3 className="t-title-lg" style={{ margin: 0 }}>{activeSingleton.label}</h3>
+            {activeSingleton.description && (
+              <p className="t-body-md text-muted" style={{ margin: '4px 0 0' }}>
+                {activeSingleton.description}
+              </p>
+            )}
+          </div>
           <div className="grid-2" style={{ gap: 14 }}>
             {activeSingleton.fields.map((field) => (
               <div
                 key={field.name}
-                style={{ gridColumn: field.type === 'textarea' ? '1 / -1' : undefined }}
+                style={{ gridColumn: field.type === 'textarea' || field.type === 'list' ? '1 / -1' : undefined }}
               >
                 <FieldControl
                   field={field}
                   value={singletonForm[field.name]}
                   canUpload={canUpload}
-                  onChange={(val) => setSingletonForm((prev) => ({ ...prev, [field.name]: val }))}
+                  maxUploadMb={maxUploadMb}
+                  onChange={(val) => {
+                    setSingletonForm((prev) => ({ ...prev, [field.name]: val }));
+                    setIsDirty(true);
+                  }}
                 />
               </div>
             ))}
           </div>
           {hasPermission(user, activeSingleton.editPerm) && (
             <div>
-              <button type="submit" className="btn btn--primary btn--sm">
-                Save Changes
+              <button type="submit" disabled={saving} className="btn btn--primary btn--sm">
+                {saving ? 'Saving...' : 'Save Changes'}
               </button>
             </div>
           )}
@@ -341,9 +409,16 @@ function ContentPanel({ user, onRefreshPublic }) {
       ) : activeCollection ? (
         <div className="surface-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-            <h3 className="t-title-lg">
-              {activeCollection.label} ({items.length})
-            </h3>
+            <div>
+              <h3 className="t-title-lg" style={{ margin: 0 }}>
+                {activeCollection.label} ({items.length})
+              </h3>
+              {activeCollection.description && (
+                <p className="t-body-md text-muted" style={{ margin: '4px 0 0' }}>
+                  {activeCollection.description}
+                </p>
+              )}
+            </div>
             {hasPermission(user, `${activeCollection.prefix}.create`) && (
               <button
                 type="button"
@@ -356,6 +431,7 @@ function ContentPanel({ user, onRefreshPublic }) {
                   });
                   setDraftForm(defaults);
                   setEditingItem('new');
+                  setIsDirty(false);
                 }}
               >
                 <Icon name="add" size={16} />
@@ -367,6 +443,7 @@ function ContentPanel({ user, onRefreshPublic }) {
           {editingItem && (
             <form
               onSubmit={saveCollectionItem}
+              noValidate
               style={{
                 padding: 16,
                 borderRadius: 8,
@@ -384,20 +461,24 @@ function ContentPanel({ user, onRefreshPublic }) {
                 {activeCollection.fields.map((field) => (
                   <div
                     key={field.name}
-                    style={{ gridColumn: field.type === 'textarea' ? '1 / -1' : undefined }}
+                    style={{ gridColumn: field.type === 'textarea' || field.type === 'list' ? '1 / -1' : undefined }}
                   >
                     <FieldControl
                       field={field}
                       value={draftForm[field.name]}
                       canUpload={canUpload}
-                      onChange={(val) => setDraftForm((prev) => ({ ...prev, [field.name]: val }))}
+                      maxUploadMb={maxUploadMb}
+                      onChange={(val) => {
+                        setDraftForm((prev) => ({ ...prev, [field.name]: val }));
+                        setIsDirty(true);
+                      }}
                     />
                   </div>
                 ))}
               </div>
               <div style={{ display: 'flex', gap: 8 }}>
-                <button type="submit" className="btn btn--primary btn--xs">
-                  Save Entry
+                <button type="submit" disabled={saving} className="btn btn--primary btn--xs">
+                  {saving ? 'Saving...' : 'Save Entry'}
                 </button>
                 <button
                   type="button"
@@ -405,6 +486,7 @@ function ContentPanel({ user, onRefreshPublic }) {
                   onClick={() => {
                     setEditingItem(null);
                     setDraftForm({});
+                    setIsDirty(false);
                   }}
                 >
                   Cancel
@@ -413,79 +495,223 @@ function ContentPanel({ user, onRefreshPublic }) {
             </form>
           )}
 
-          <div className="admin-table-wrap">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Title / Label</th>
-                  <th>Visibility</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => (
-                  <tr key={item.id}>
-                    <td>
-                      <strong>{item[activeCollection.titleField] || item.id}</strong>
-                      {item.date && <div className="t-label-sm text-muted">{item.date}</div>}
-                      {item.iso && (
-                        <div className="t-label-sm text-muted">
-                          {item.iso} • {getEventStatus(item, getTodayLocalIso()) === 'upcoming' ? 'Upcoming' : 'Past'}
-                          {getEventType(item) ? ` • ${getEventType(item)}` : ''}
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      <span className="pill-badge">
-                        {item.isVisible === false ? 'Hidden' : 'Visible'}
-                      </span>
-                    </td>
-                    <td>
-                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                        {hasPermission(user, `${activeCollection.prefix}.edit`) && (
-                          <button
-                            type="button"
-                            className="btn btn--surface btn--xs"
-                            onClick={() => {
-                              setEditingItem(item.id);
-                              setDraftForm({ ...item });
-                            }}
-                          >
-                            <Icon name="edit" size={14} />
-                            <span>Edit</span>
-                          </button>
-                        )}
-                        {hasPermission(user, `${activeCollection.prefix}.hide`) && (
-                          <button
-                            type="button"
-                            className="btn btn--surface btn--xs"
-                            onClick={() => handleToggleHide(item)}
-                          >
-                            <Icon name={item.isVisible === false ? 'visibility' : 'visibility_off'} size={14} />
-                            <span>{item.isVisible === false ? 'Show' : 'Hide'}</span>
-                          </button>
-                        )}
-                        {hasPermission(user, `${activeCollection.prefix}.delete`) && (
-                          <button
-                            type="button"
-                            className="btn btn--surface btn--xs"
-                            onClick={() => handleDelete(item)}
-                          >
-                            <Icon name="delete" size={14} />
-                            <span>Delete</span>
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
+          {/* Search, Filter & Sort Toolbar */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search items..."
+              aria-label="Search collection items"
+              className="field-input"
+              style={{ width: 220, flex: '1 1 180px' }}
+            />
+            <select
+              aria-label="Filter by visibility"
+              value={visibilityFilter}
+              onChange={(e) => {
+                setVisibilityFilter(e.target.value);
+                setPage(1);
+              }}
+              className="field-select"
+              style={{ width: 150 }}
+            >
+              <option value="all">All Statuses</option>
+              <option value="visible">Shown</option>
+              <option value="hidden">Hidden</option>
+            </select>
+            {activeCollection.filterField && (
+              <select
+                aria-label={activeCollection.filterLabel}
+                value={categoryFilter}
+                onChange={(e) => {
+                  setCategoryFilter(e.target.value);
+                  setPage(1);
+                }}
+                className="field-select"
+                style={{ width: 170 }}
+              >
+                <option value="all">{activeCollection.filterLabel}</option>
+                {(activeCollection.filterOptions || []).map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
                 ))}
-              </tbody>
-            </table>
+              </select>
+            )}
+            <select
+              aria-label="Sort items"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="field-select"
+              style={{ width: 150 }}
+            >
+              <option value="default">Sort: Latest</option>
+              <option value="title">Sort: A–Z</option>
+              <option value="date">Sort: Date</option>
+              <option value="order">Sort: Order</option>
+            </select>
           </div>
+
+          {filteredItems.length === 0 ? (
+            <p className="t-body-md text-muted" style={{ margin: 0, padding: '12px 0' }}>
+              {items.length === 0 ? 'No items added yet.' : 'No items match your current search or filter.'}
+            </p>
+          ) : (
+            <>
+              <div className="admin-table-wrap">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Title / Label</th>
+                      <th>Visibility</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pagedItems.map((item) => (
+                      <tr key={item.id}>
+                        <td>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            {(item.image || item.photo || item.thumbnail || item.coverImage || item.logo) && (
+                              <img
+                                src={item.image || item.photo || item.thumbnail || item.coverImage || item.logo}
+                                alt=""
+                                style={{
+                                  width: 44,
+                                  height: 34,
+                                  objectFit: 'cover',
+                                  borderRadius: 4,
+                                  border: '1px solid var(--outline-variant)',
+                                  flexShrink: 0,
+                                }}
+                              />
+                            )}
+                            <div>
+                              <strong>{item[activeCollection.titleField] || item.id}</strong>
+                              {item.date && <div className="t-label-sm text-muted">{item.date}</div>}
+                              {item.iso && (
+                                <div className="t-label-sm text-muted">
+                                  {item.iso} • {getEventStatus(item, getTodayLocalIso()) === 'upcoming' ? 'Upcoming' : 'Past'}
+                                  {getEventType(item) ? ` • ${getEventType(item)}` : ''}
+                                </div>
+                              )}
+                              {item.localityLabel && (
+                                <div className="t-label-sm text-muted">{item.localityLabel}</div>
+                              )}
+                              {item.level && item.year && (
+                                <div className="t-label-sm text-muted">{item.level} • {item.year}</div>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <span className="pill-badge">
+                            {item.isVisible === false ? 'Hidden' : 'Shown'}
+                          </span>
+                        </td>
+                        <td>
+                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                            {hasPermission(user, `${activeCollection.prefix}.edit`) && (
+                              <button
+                                type="button"
+                                className="btn btn--surface btn--xs"
+                                onClick={() => {
+                                  setEditingItem(item.id);
+                                  setDraftForm({ ...item });
+                                  setIsDirty(false);
+                                }}
+                              >
+                                <Icon name="edit" size={14} />
+                                <span>Edit</span>
+                              </button>
+                            )}
+                            {hasPermission(user, `${activeCollection.prefix}.hide`) && (
+                              <button
+                                type="button"
+                                className="btn btn--surface btn--xs"
+                                onClick={() => handleToggleHide(item)}
+                              >
+                                <Icon name={item.isVisible === false ? 'visibility' : 'visibility_off'} size={14} />
+                                <span>{item.isVisible === false ? 'Show' : 'Hide'}</span>
+                              </button>
+                            )}
+                            {hasPermission(user, `${activeCollection.prefix}.delete`) && (
+                              <button
+                                type="button"
+                                className="btn btn--surface btn--xs"
+                                onClick={() => setDeleteTarget(item)}
+                              >
+                                <Icon name="delete" size={14} />
+                                <span>Delete</span>
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {totalPages > 1 && (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                  <span className="t-label-sm text-muted tabular-nums">
+                    Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filteredItems.length)} of {filteredItems.length}
+                  </span>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button
+                      type="button"
+                      className="btn btn--surface btn--xs"
+                      disabled={safePage <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn--surface btn--xs"
+                      disabled={safePage >= totalPages}
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
         </div>
       ) : (
         <div className="surface-card">No content permissions assigned to your account.</div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title={`Delete ${activeCollection?.label || 'Item'}?`}
+        message={`Delete "${deleteTarget?.[activeCollection?.titleField] || deleteTarget?.id}"? This cannot be undone.`}
+        confirmLabel="Delete"
+        busy={confirmBusy}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingMode)}
+        title="Discard unsaved changes?"
+        message="You have unsaved edits in the current form. Switching sections will discard those changes."
+        confirmLabel="Discard Changes"
+        onCancel={() => setPendingMode('')}
+        onConfirm={() => {
+          const next = pendingMode;
+          setPendingMode('');
+          setIsDirty(false);
+          setMode(next);
+        }}
+      />
     </div>
   );
 }

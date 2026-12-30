@@ -3,6 +3,9 @@ dist/
 .vscode/
 .env
 .env.*
+server/.env
+server/.env.*
 !.env.example
+!server/.env.example
 server/data/db.json
 server/uploads/

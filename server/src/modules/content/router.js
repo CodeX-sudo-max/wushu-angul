@@ -20,6 +20,7 @@ const SINGLETON_CONFIG = {
       'description',
       'darkBgImage',
       'lightBgImage',
+      'bgAlt',
     ],
     urlFields: ['darkBgImage', 'lightBgImage'],
   },
@@ -37,6 +38,7 @@ const SINGLETON_CONFIG = {
       'heroBgImage',
       'featurePhoto',
       'featureCaption',
+      'featureAlt',
       'stats',
     ],
     urlFields: ['heroBgImage', 'featurePhoto'],
@@ -44,7 +46,7 @@ const SINGLETON_CONFIG = {
   aboutCommunity: {
     view: 'about.view',
     edit: 'about.edit',
-    allowed: ['caption', 'heading', 'paragraph1', 'paragraph2', 'image', 'pillars'],
+    allowed: ['caption', 'heading', 'paragraph1', 'paragraph2', 'image', 'imageAlt', 'pillars'],
     urlFields: ['image'],
   },
   achievementSpotlight: {
@@ -64,6 +66,7 @@ const SINGLETON_CONFIG = {
       'medalists',
       'photo',
       'photoCaption',
+      'photoAlt',
     ],
     urlFields: ['photo'],
   },
@@ -104,7 +107,7 @@ const COLLECTION_CONFIG = {
   leadershipMembers: {
     prefix: 'members',
     required: ['name', 'designation', 'tier'],
-    allowed: ['name', 'designation', 'tier', 'bio', 'photo', 'order'],
+    allowed: ['name', 'designation', 'tier', 'bio', 'photo', 'photoAlt', 'order'],
     urlFields: ['photo'],
     enums: { tier: ['Tier 1', 'Tier 2', 'Tier 3'] },
   },
@@ -116,7 +119,7 @@ const COLLECTION_CONFIG = {
   affiliations: {
     prefix: 'affiliations',
     required: ['name'],
-    allowed: ['name', 'logo', 'website'],
+    allowed: ['name', 'logo', 'logoAlt', 'website'],
     urlFields: ['logo', 'website'],
   },
   announcements: {
@@ -129,14 +132,14 @@ const COLLECTION_CONFIG = {
   mediaCoverage: {
     prefix: 'media',
     required: ['title', 'outlet'],
-    allowed: ['title', 'mediaType', 'outlet', 'label', 'date', 'thumbnail', 'externalUrl', 'actionLabel', 'isVideo'],
+    allowed: ['title', 'mediaType', 'outlet', 'label', 'date', 'thumbnail', 'thumbnailAlt', 'externalUrl', 'actionLabel', 'isVideo'],
     urlFields: ['thumbnail', 'externalUrl'],
     enums: { mediaType: ['TV News', 'Newspaper', 'YouTube', 'Online'] },
   },
   events: {
     prefix: 'events',
     required: ['title', 'iso', 'venue'],
-    allowed: ['title', 'type', 'iso', 'dateLabel', 'venue', 'time', 'description', 'image', 'featuredSpotlight', 'spotlightHighlights', 'subEvents'],
+    allowed: ['title', 'type', 'iso', 'dateLabel', 'venue', 'time', 'description', 'image', 'imageAlt', 'featuredSpotlight', 'spotlightHighlights', 'subEvents'],
     urlFields: ['image'],
     dateFields: ['iso'],
     enums: { type: ['Tournament', 'Selection Trials', 'Seminars', 'Workshop', 'Other'] },
@@ -144,7 +147,7 @@ const COLLECTION_CONFIG = {
   galleryAlbums: {
     prefix: 'gallery',
     required: ['title'],
-    allowed: ['title', 'meta', 'shortMeta', 'description', 'coverImage'],
+    allowed: ['title', 'meta', 'shortMeta', 'description', 'coverImage', 'coverAlt'],
     urlFields: ['coverImage'],
   },
   galleryPhotos: {
@@ -156,7 +159,7 @@ const COLLECTION_CONFIG = {
   galleryVideos: {
     prefix: 'gallery',
     required: ['title', 'videoUrl'],
-    allowed: ['title', 'videoUrl', 'duration', 'thumbnail', 'description', 'albumId'],
+    allowed: ['title', 'videoUrl', 'duration', 'thumbnail', 'thumbnailAlt', 'description', 'albumId'],
     urlFields: ['videoUrl', 'thumbnail'],
   },
   achievements: {
@@ -174,7 +177,7 @@ const COLLECTION_CONFIG = {
   coaches: {
     prefix: 'coaches',
     required: ['name', 'roleBadge'],
-    allowed: ['name', 'roleBadge', 'centreName', 'credentials', 'experience', 'specialisation', 'achievements', 'photo'],
+    allowed: ['name', 'roleBadge', 'centreName', 'credentials', 'experience', 'specialisation', 'achievements', 'photo', 'photoAlt'],
     urlFields: ['photo'],
   },
   whyTrainPillars: {

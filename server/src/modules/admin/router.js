@@ -1,14 +1,32 @@
+import crypto from 'node:crypto';
 import express from 'express';
-import bcrypt from 'bcryptjs';
-import { ALL_PERMISSIONS, PERMISSION_CATALOG } from '../../config/permissions.js';
-import { requireAnyPermission, requirePermission } from '../../middleware/permissions.js';
+import {
+  ALL_PERMISSIONS,
+  PERMISSION_CATALOG,
+  PERMISSION_SCREENS,
+} from '../../config/permissions.js';
+import { requireAnyPermission, requireAuth, requirePermission } from '../../middleware/permissions.js';
 import {
   cleanString,
   isValidEmail,
   isValidHexColor,
   isValidHttpOrLocalUrl,
 } from '../../middleware/validate.js';
-import { uploadFile } from '../../services/storageService.js';
+import { sendEmail } from '../../services/emailService.js';
+import {
+  deleteUploadedAsset,
+  getActiveStorageMode,
+  uploadFile,
+} from '../../services/storageService.js';
+import bcrypt from 'bcryptjs';
+
+const ALLOWED_FONTS = new Set([
+  'Poppins',
+  'Inter',
+  'Plus Jakarta Sans',
+  'Roboto',
+  'Montserrat',
+]);
 
 export const UPLOAD_PERMISSIONS = [
   'gallery.create',
@@ -33,40 +51,94 @@ export const UPLOAD_PERMISSIONS = [
   'look.edit',
 ];
 
+function getCombinedRolePermissions(roles = []) {
+  return [...new Set(roles.flatMap((r) => r.permissions || []))];
+}
+
+function hasAnyMissingPermission(callerPermissions, targetPermissions) {
+  const callerSet = new Set(callerPermissions || []);
+  return (targetPermissions || []).some((p) => !callerSet.has(p));
+}
+
+function isProtectedPlatformAdminUser(user) {
+  if (!user) return false;
+  if (user.id === 'user-platform-admin') return true;
+  if (user.isPlatformAdmin) return true;
+  const roleIds = Array.isArray(user.roleIds) ? user.roleIds : user.roleId ? [user.roleId] : [];
+  return roleIds.includes('role-platform-admin');
+}
+
 export function createAdminRouter({ store, sessionManager, auditService, uploadRateLimiter }) {
   const router = express.Router();
 
-  // --- Visitor Messages & Newsletter ---
+  const COLLECTION_PREFIXES = {
+    homeButtons: 'buttons',
+    historyMilestones: 'history',
+    leadershipMembers: 'members',
+    testimonials: 'testimonials',
+    affiliations: 'affiliations',
+    announcements: 'announcements',
+    mediaCoverage: 'media',
+    events: 'events',
+    galleryAlbums: 'gallery',
+    galleryPhotos: 'gallery',
+    galleryVideos: 'gallery',
+    achievements: 'achievements',
+    dojos: 'dojos',
+    coaches: 'coaches',
+    whyTrainPillars: 'pillars',
+    faqs: 'faqs',
+    enquiryOptions: 'enquiries',
+  };
+
+  router.get('/summary', requireAuth, async (req, res, next) => {
+    try {
+      const perms = new Set(req.user.permissions || []);
+      const collections = {};
+      for (const [name, prefix] of Object.entries(COLLECTION_PREFIXES)) {
+        if (perms.has(`${prefix}.view`)) {
+          const rows = (await store.listCollection(name)) || [];
+          collections[name] = {
+            total: rows.length,
+            hidden: rows.filter((r) => r.isVisible === false).length,
+          };
+        }
+      }
+
+      const summary = {
+        storageMode: getActiveStorageMode(),
+        collections,
+      };
+      if (perms.has('messages.view')) {
+        const [msgs, subs] = await Promise.all([
+          store.listCollection('messages'),
+          store.listCollection('newsletterSubscribers'),
+        ]);
+        summary.messagesCount = (msgs || []).length;
+        summary.newsletterCount = (subs || []).length;
+      }
+      if (perms.has('users.view')) {
+        const users = await store.listUsers();
+        summary.usersCount = users.length;
+        summary.activeUsersCount = users.filter((u) => u.isActive).length;
+      }
+      if (perms.has('roles.view')) {
+        const roles = await store.listRoles();
+        summary.rolesCount = roles.length;
+      }
+      return res.json(summary);
+    } catch (error) {
+      return next(error);
+    }
+  });
+
+  // --- Visitor Messages & Newsletter (Strict Read-Only + Delete) ---
   router.get('/messages', requirePermission('messages.view'), async (req, res, next) => {
     try {
       const items = await store.listCollection('messages');
       res.json({ items });
     } catch (error) {
       next(error);
-    }
-  });
-
-  router.patch('/messages/:id', requirePermission('messages.view'), async (req, res, next) => {
-    try {
-      const status = cleanString(req.body?.status, { maxLength: 30 });
-      if (!['new', 'reviewed', 'resolved'].includes(status)) {
-        return res.status(400).json({ error: 'Status must be new, reviewed, or resolved.' });
-      }
-      const updated = await store.updateCollectionItem('messages', req.params.id, { status });
-      if (!updated) return res.status(404).json({ error: 'Message not found.' });
-      await auditService.record({
-        req,
-        actor: req.user,
-        action: 'messages.status',
-        resourceType: 'message',
-        resourceId: req.params.id,
-        summary: `Marked enquiry as ${status}`,
-        before: updated.before,
-        after: updated.after,
-      });
-      return res.json({ item: updated.after });
-    } catch (error) {
-      return next(error);
     }
   });
 
@@ -98,8 +170,27 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
     }
   });
 
+  router.delete('/newsletter/:id', requirePermission('messages.delete'), async (req, res, next) => {
+    try {
+      const removed = await store.deleteCollectionItem('newsletterSubscribers', req.params.id);
+      if (!removed) return res.status(404).json({ error: 'Subscriber not found.' });
+      await auditService.record({
+        req,
+        actor: req.user,
+        action: 'messages.delete',
+        resourceType: 'newsletterSubscriber',
+        resourceId: req.params.id,
+        summary: `Deleted newsletter subscriber ${removed.email || removed.id}`,
+        before: removed,
+      });
+      return res.json({ ok: true });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   // --- Staff / User Management ---
-  router.get('/users', requirePermission('users.manage'), async (req, res, next) => {
+  router.get('/users', requirePermission('users.view'), async (req, res, next) => {
     try {
       const users = await store.listUsers();
       res.json({ users });
@@ -108,34 +199,49 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
     }
   });
 
-  router.post('/users', requirePermission('users.manage'), async (req, res, next) => {
+  router.post('/users', requirePermission('users.create'), async (req, res, next) => {
     try {
       const name = cleanString(req.body?.name, { maxLength: 120 });
       const email = cleanString(req.body?.email, { maxLength: 160 }).toLowerCase();
-      const roleId = cleanString(req.body?.roleId, { maxLength: 80 });
       const password = String(req.body?.password || '');
 
-      if (!name || !isValidEmail(email) || !roleId || password.length < 8) {
+      const rawRoleIds = Array.isArray(req.body?.roleIds)
+        ? req.body.roleIds
+        : req.body?.roleId
+          ? [req.body.roleId]
+          : [];
+      const roleIds = [...new Set(rawRoleIds.map((r) => cleanString(r, { maxLength: 80 })).filter(Boolean))];
+
+      if (!name || !isValidEmail(email) || roleIds.length === 0 || password.length < 8) {
         return res.status(400).json({
-          error: 'Name, valid email, role, and password (8+ chars) are required.',
+          error: 'Name, valid email, at least one role, and a password (8+ chars) are required.',
         });
       }
 
-      const role = await store.getRoleById(roleId);
-      if (!role) {
-        return res.status(400).json({ error: 'Selected role does not exist.' });
+      const resolvedRoles = [];
+      for (const rid of roleIds) {
+        const role = await store.getRoleById(rid);
+        if (!role) {
+          return res.status(400).json({ error: `Selected role (${rid}) does not exist.` });
+        }
+        resolvedRoles.push(role);
       }
 
-      const callerPerms = new Set(req.user.permissions || []);
-      const missingPerms = role.permissions.filter((p) => !callerPerms.has(p));
-      if (missingPerms.length > 0 && !callerPerms.has('roles.manage')) {
+      const targetPermissions = getCombinedRolePermissions(resolvedRoles);
+      if (hasAnyMissingPermission(req.user.permissions, targetPermissions)) {
         return res.status(403).json({
-          error: 'Forbidden: cannot assign a role containing permissions you do not hold.',
+          error: 'Forbidden: cannot assign roles containing permissions you do not hold.',
+        });
+      }
+
+      if (roleIds.includes('role-platform-admin') && !req.user.isPlatformAdmin) {
+        return res.status(403).json({
+          error: 'Forbidden: only the Platform Admin can assign Platform Admin accounts.',
         });
       }
 
       const passwordHash = await bcrypt.hash(password, 10);
-      const user = await store.createUser({ name, email, roleId, passwordHash });
+      const user = await store.createUser({ name, email, roleIds, passwordHash });
 
       await auditService.record({
         req,
@@ -143,7 +249,7 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
         action: 'users.create',
         resourceType: 'user',
         resourceId: user.id,
-        summary: `Created staff account ${user.email} (${role.name})`,
+        summary: `Created staff account ${user.email} (${user.roleName})`,
         after: user,
       });
 
@@ -153,10 +259,26 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
     }
   });
 
-  router.patch('/users/:id', requirePermission('users.manage'), async (req, res, next) => {
+  router.patch('/users/:id', requirePermission('users.edit'), async (req, res, next) => {
     try {
       const existing = await store.findUserById(req.params.id);
       if (!existing) return res.status(404).json({ error: 'User not found.' });
+
+      const targetIsProtectedPlatformAdmin = isProtectedPlatformAdminUser(existing);
+
+      // Protect Platform Admin from modification/downgrade/deactivation by any other user
+      if (targetIsProtectedPlatformAdmin && req.user.id !== existing.id) {
+        return res.status(403).json({
+          error: 'Forbidden: the Platform Admin account is protected and cannot be modified by another user.',
+        });
+      }
+
+      // Prevent editing users holding permissions the caller does not possess
+      if (hasAnyMissingPermission(req.user.permissions, existing.permissions)) {
+        return res.status(403).json({
+          error: 'Forbidden: cannot modify an account that holds permissions you do not possess.',
+        });
+      }
 
       const patch = {};
       if (req.body?.name !== undefined) {
@@ -166,20 +288,57 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
         }
         patch.name = cleanedName;
       }
+
       if (typeof req.body?.isActive === 'boolean') {
-        patch.isActive = req.body.isActive;
-      }
-      if (req.body?.roleId !== undefined) {
-        const role = await store.getRoleById(req.body.roleId);
-        if (!role) return res.status(400).json({ error: 'Selected role does not exist.' });
-        const callerPerms = new Set(req.user.permissions || []);
-        const hasExtra = role.permissions.some((p) => !callerPerms.has(p));
-        if (hasExtra && !callerPerms.has('roles.manage')) {
+        if (!req.user.permissions.includes('users.hide')) {
           return res.status(403).json({
-            error: 'Forbidden: cannot assign a role containing permissions you do not hold.',
+            error: 'Forbidden: missing required permission (users.hide).',
           });
         }
-        patch.roleId = role.id;
+        if (targetIsProtectedPlatformAdmin && req.body.isActive === false) {
+          return res.status(403).json({
+            error: 'Forbidden: the Platform Admin account cannot be disabled.',
+          });
+        }
+        if (req.params.id === req.user.id && req.body.isActive === false) {
+          return res.status(400).json({ error: 'You cannot disable your own active account.' });
+        }
+        patch.isActive = req.body.isActive;
+      }
+
+      const hasRoleIds = req.body?.roleIds !== undefined;
+      const hasRoleId = req.body?.roleId !== undefined;
+      if (hasRoleIds || hasRoleId) {
+        const rawRoleIds = hasRoleIds
+          ? Array.isArray(req.body.roleIds)
+            ? req.body.roleIds
+            : []
+          : req.body.roleId
+            ? [req.body.roleId]
+            : [];
+        const roleIds = [...new Set(rawRoleIds.map((r) => cleanString(r, { maxLength: 80 })).filter(Boolean))];
+
+        if (targetIsProtectedPlatformAdmin && !roleIds.includes('role-platform-admin')) {
+          return res.status(403).json({
+            error: 'Forbidden: Platform Admin role cannot be removed from the Platform Admin account.',
+          });
+        }
+
+        const resolvedRoles = [];
+        for (const rid of roleIds) {
+          const role = await store.getRoleById(rid);
+          if (!role) return res.status(400).json({ error: `Selected role (${rid}) does not exist.` });
+          resolvedRoles.push(role);
+        }
+
+        const nextPerms = getCombinedRolePermissions(resolvedRoles);
+        if (hasAnyMissingPermission(req.user.permissions, nextPerms)) {
+          return res.status(403).json({
+            error: 'Forbidden: cannot assign roles containing permissions you do not hold.',
+          });
+        }
+
+        patch.roleIds = roleIds;
       }
 
       const updated = await store.updateUser(req.params.id, patch);
@@ -190,7 +349,7 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
       await auditService.record({
         req,
         actor: req.user,
-        action: 'users.update',
+        action: 'users.edit',
         resourceType: 'user',
         resourceId: req.params.id,
         summary: `Updated user ${existing.email}`,
@@ -204,38 +363,176 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
     }
   });
 
+  router.patch('/users/:id/visibility', requirePermission('users.hide'), async (req, res, next) => {
+    try {
+      const existing = await store.findUserById(req.params.id);
+      if (!existing) return res.status(404).json({ error: 'User not found.' });
+
+      if (isProtectedPlatformAdminUser(existing)) {
+        return res.status(403).json({
+          error: 'Forbidden: the Platform Admin account is protected and cannot be disabled.',
+        });
+      }
+      if (req.params.id === req.user.id) {
+        return res.status(400).json({ error: 'You cannot disable your own active account.' });
+      }
+      if (hasAnyMissingPermission(req.user.permissions, existing.permissions)) {
+        return res.status(403).json({
+          error: 'Forbidden: cannot modify an account that holds permissions you do not possess.',
+        });
+      }
+
+      const nextActive = typeof req.body?.isActive === 'boolean' ? req.body.isActive : !existing.isActive;
+      const updated = await store.updateUser(req.params.id, { isActive: nextActive });
+      if (!nextActive) {
+        await sessionManager.invalidateUserSessions(req.params.id);
+      }
+
+      await auditService.record({
+        req,
+        actor: req.user,
+        action: 'users.hide',
+        resourceType: 'user',
+        resourceId: req.params.id,
+        summary: `${nextActive ? 'Activated' : 'Deactivated'} user ${existing.email}`,
+        before: updated.before,
+        after: updated.after,
+      });
+
+      return res.json({ user: updated.after });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
+  router.delete('/users/:id', requirePermission('users.delete'), async (req, res, next) => {
+    try {
+      const existing = await store.findUserById(req.params.id);
+      if (!existing) return res.status(404).json({ error: 'User not found.' });
+
+      if (isProtectedPlatformAdminUser(existing)) {
+        return res.status(403).json({
+          error: 'Forbidden: the Platform Admin account is protected and cannot be deleted.',
+        });
+      }
+      if (req.params.id === req.user.id) {
+        return res.status(400).json({ error: 'You cannot delete your own active account.' });
+      }
+      if (hasAnyMissingPermission(req.user.permissions, existing.permissions)) {
+        return res.status(403).json({
+          error: 'Forbidden: cannot delete an account holding permissions you do not possess.',
+        });
+      }
+
+      const removed = await store.deleteUser(req.params.id);
+      await sessionManager.invalidateUserSessions(req.params.id);
+
+      await auditService.record({
+        req,
+        actor: req.user,
+        action: 'users.delete',
+        resourceType: 'user',
+        resourceId: req.params.id,
+        summary: `Deleted staff account ${existing.email}`,
+        before: removed,
+      });
+
+      return res.json({ ok: true });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
+  router.post('/users/:id/reset-password', requirePermission('users.edit'), async (req, res, next) => {
+    try {
+      const existing = await store.findUserById(req.params.id);
+      if (!existing) return res.status(404).json({ error: 'User not found.' });
+
+      if (isProtectedPlatformAdminUser(existing) && req.user.id !== existing.id) {
+        return res.status(403).json({
+          error: 'Forbidden: only the Platform Admin can recover their own account.',
+        });
+      }
+      if (hasAnyMissingPermission(req.user.permissions, existing.permissions)) {
+        return res.status(403).json({
+          error: 'Forbidden: cannot initiate password reset for an account with higher permissions.',
+        });
+      }
+
+      const rawToken = crypto.randomBytes(32).toString('hex');
+      const resetTokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+      const resetTokenExpiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+
+      await store.updateUser(req.params.id, { resetTokenHash, resetTokenExpiresAt });
+      await sendEmail({
+        to: existing.email,
+        subject: 'Admin-initiated password reset — Angul Wushu Association',
+        text: `Your administrator initiated a password reset for your account. Use this one-time token within 30 minutes: ${rawToken}`,
+      });
+
+      await auditService.record({
+        req,
+        actor: req.user,
+        action: 'users.password_reset',
+        resourceType: 'user',
+        resourceId: req.params.id,
+        summary: `Initiated password reset for ${existing.email}`,
+      });
+
+      return res.json({
+        ok: true,
+        message: `Password reset instructions dispatched to ${existing.email}.`,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   // --- Roles & Permissions Management ---
   router.get(
     '/permissions',
-    requireAnyPermission(['roles.manage', 'users.manage']),
+    requireAnyPermission(['roles.view', 'roles.create', 'roles.edit', 'users.view']),
     (req, res) => {
-      res.json({ permissions: PERMISSION_CATALOG });
+      res.json({ permissions: PERMISSION_CATALOG, screens: PERMISSION_SCREENS });
     },
   );
 
   router.get(
     '/roles',
-    requireAnyPermission(['roles.manage', 'users.manage']),
+    requireAnyPermission(['roles.view', 'users.view', 'users.create', 'users.edit']),
     async (req, res, next) => {
       try {
-        const roles = await store.listRoles();
-        res.json({ roles });
+        const [roles, users] = await Promise.all([store.listRoles(), store.listUsers()]);
+        const counts = {};
+        for (const u of users) {
+          for (const rid of u.roleIds || []) {
+            counts[rid] = (counts[rid] || 0) + 1;
+          }
+        }
+        const enriched = roles.map((r) => ({ ...r, userCount: counts[r.id] || 0 }));
+        res.json({ roles: enriched });
       } catch (error) {
         next(error);
       }
     },
   );
 
-  router.post('/roles', requirePermission('roles.manage'), async (req, res, next) => {
+  router.post('/roles', requirePermission('roles.create'), async (req, res, next) => {
     try {
       const name = cleanString(req.body?.name, { maxLength: 80 });
       const description = cleanString(req.body?.description, { maxLength: 300 });
       const requestedPerms = Array.isArray(req.body?.permissions) ? req.body.permissions : [];
       const validSet = new Set(ALL_PERMISSIONS);
-      const permissions = requestedPerms.filter((p) => validSet.has(p));
+      const permissions = [...new Set(requestedPerms.filter((p) => validSet.has(p)))];
 
       if (!name) {
         return res.status(400).json({ error: 'Role name is required.' });
+      }
+
+      if (hasAnyMissingPermission(req.user.permissions, permissions)) {
+        return res.status(403).json({
+          error: 'Forbidden: you cannot grant permissions that you do not hold yourself.',
+        });
       }
 
       const role = await store.createRole({ name, description, permissions });
@@ -255,10 +552,22 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
     }
   });
 
-  router.put('/roles/:id', requirePermission('roles.manage'), async (req, res, next) => {
+  router.put('/roles/:id', requirePermission('roles.edit'), async (req, res, next) => {
     try {
       const existing = await store.getRoleById(req.params.id);
       if (!existing) return res.status(404).json({ error: 'Role not found.' });
+
+      if (existing.id === 'role-platform-admin') {
+        return res.status(403).json({
+          error: 'Forbidden: the Platform Admin role always retains all permissions and cannot be altered.',
+        });
+      }
+
+      if (hasAnyMissingPermission(req.user.permissions, existing.permissions)) {
+        return res.status(403).json({
+          error: 'Forbidden: cannot edit a role holding permissions you do not possess.',
+        });
+      }
 
       let nextName = existing.name;
       if (req.body?.name !== undefined) {
@@ -274,20 +583,13 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
 
       const validSet = new Set(ALL_PERMISSIONS);
       const permissions = Array.isArray(req.body?.permissions)
-        ? req.body.permissions.filter((p) => validSet.has(p))
+        ? [...new Set(req.body.permissions.filter((p) => validSet.has(p)))]
         : existing.permissions;
 
-      // Prevent locking out roles.manage across all roles
-      if (existing.permissions.includes('roles.manage') && !permissions.includes('roles.manage')) {
-        const allRoles = await store.listRoles();
-        const othersWithManage = allRoles.filter(
-          (r) => r.id !== req.params.id && r.permissions.includes('roles.manage'),
-        );
-        if (othersWithManage.length === 0) {
-          return res.status(400).json({
-            error: 'At least one role must retain roles.manage permission.',
-          });
-        }
+      if (hasAnyMissingPermission(req.user.permissions, permissions)) {
+        return res.status(403).json({
+          error: 'Forbidden: you cannot grant permissions that you do not hold yourself.',
+        });
       }
 
       const updated = await store.updateRole(req.params.id, {
@@ -302,7 +604,7 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
       await auditService.record({
         req,
         actor: req.user,
-        action: 'roles.update',
+        action: 'roles.edit',
         resourceType: 'role',
         resourceId: req.params.id,
         summary: `Updated permissions for role ${updated.after.name}`,
@@ -316,14 +618,48 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
     }
   });
 
-  // --- Platform Settings, Look & Navbar ---
+  router.delete('/roles/:id', requirePermission('roles.delete'), async (req, res, next) => {
+    try {
+      const existing = await store.getRoleById(req.params.id);
+      if (!existing) return res.status(404).json({ error: 'Role not found.' });
+
+      if (existing.id === 'role-platform-admin') {
+        return res.status(403).json({
+          error: 'Forbidden: the system Platform Admin role cannot be deleted.',
+        });
+      }
+
+      if (hasAnyMissingPermission(req.user.permissions, existing.permissions)) {
+        return res.status(403).json({
+          error: 'Forbidden: cannot delete a role holding permissions you do not possess.',
+        });
+      }
+
+      const result = await store.deleteRole(req.params.id);
+      await auditService.record({
+        req,
+        actor: req.user,
+        action: 'roles.delete',
+        resourceType: 'role',
+        resourceId: req.params.id,
+        summary: `Deleted role ${existing.name} (removed from ${result.affectedUsers} user(s))`,
+        before: result.role,
+      });
+
+      return res.json({ ok: true, affectedUsers: result.affectedUsers });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
+  // --- Platform Settings, Look & Navbar (Platform Admin Only) ---
   router.get(
     '/settings',
-    requireAnyPermission(['look.edit', 'settings.edit', 'navbar.edit']),
+    requireAnyPermission(['look.view', 'look.edit', 'settings.view', 'settings.edit', 'navbar.view', 'navbar.edit']),
     async (req, res, next) => {
       try {
         const settings = await store.getSettings();
-        res.json({ settings });
+        res.json({ settings, storageMode: getActiveStorageMode() });
       } catch (error) {
         next(error);
       }
@@ -341,11 +677,20 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
       if (req.body?.siteLocation !== undefined) {
         allowed.siteLocation = cleanString(req.body.siteLocation, { maxLength: 120 });
       }
-      if (req.body?.crestUrl !== undefined) {
-        if (!isValidHttpOrLocalUrl(req.body.crestUrl)) {
-          return res.status(400).json({ error: 'crestUrl must be a valid http(s) URL or local path.' });
+      for (const imgField of ['crestUrl', 'faviconUrl']) {
+        if (req.body?.[imgField] !== undefined) {
+          if (!isValidHttpOrLocalUrl(req.body[imgField])) {
+            return res.status(400).json({ error: `${imgField} must be a valid http(s) URL or local path.` });
+          }
+          allowed[imgField] = cleanString(req.body[imgField], { maxLength: 400 });
         }
-        allowed.crestUrl = cleanString(req.body.crestUrl, { maxLength: 400 });
+      }
+      if (req.body?.fontFamily !== undefined) {
+        const font = cleanString(req.body.fontFamily, { maxLength: 60 });
+        if (!ALLOWED_FONTS.has(font)) {
+          return res.status(400).json({ error: `Unsupported font family. Allowed: ${[...ALLOWED_FONTS].join(', ')}.` });
+        }
+        allowed.fontFamily = font;
       }
       for (const colorField of ['brandOrange', 'lightPrimary', 'darkPrimary']) {
         if (req.body?.[colorField] !== undefined) {
@@ -379,7 +724,7 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
         action: 'look.edit',
         resourceType: 'settings',
         resourceId: 'site-settings',
-        summary: 'Updated site look, theme, or section visibility',
+        summary: 'Updated site look, theme, fonts, or section visibility',
         before: updated.before,
         after: updated.after,
       });
@@ -448,7 +793,7 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
         action: 'navbar.edit',
         resourceType: 'settings',
         resourceId: 'site-settings',
-        summary: 'Updated navbar configuration',
+        summary: 'Updated navbar labels',
         before: updated.before,
         after: updated.after,
       });
@@ -483,6 +828,7 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
       try {
         const fileName = cleanString(req.body?.fileName, { maxLength: 120 });
         const mimeType = cleanString(req.body?.mimeType, { maxLength: 80 });
+        const kind = ['image', 'document', 'any'].includes(req.body?.kind) ? req.body.kind : 'any';
         const dataBase64 = String(req.body?.dataBase64 || '');
 
         if (!fileName || !mimeType || !dataBase64) {
@@ -497,6 +843,7 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
           originalName: fileName,
           mimeType,
           buffer,
+          kind,
           maxUploadMb: settings.maxUploadMb || 5,
         });
 
@@ -506,11 +853,35 @@ export function createAdminRouter({ store, sessionManager, auditService, uploadR
           action: 'media.upload',
           resourceType: 'file',
           resourceId: uploaded.fileId,
-          summary: `Uploaded ${fileName} (${mimeType})`,
+          summary: `Uploaded ${fileName} (${mimeType}) via ${uploaded.provider}`,
           after: uploaded,
         });
 
         return res.status(201).json({ file: uploaded });
+      } catch (error) {
+        return next(error);
+      }
+    },
+  );
+
+  router.delete(
+    '/upload',
+    requireAnyPermission(UPLOAD_PERMISSIONS),
+    async (req, res, next) => {
+      try {
+        const url = cleanString(req.body?.url, { maxLength: 500 });
+        const publicId = cleanString(req.body?.publicId, { maxLength: 200 });
+        const resourceType = req.body?.resourceType === 'raw' ? 'raw' : 'image';
+        const result = await deleteUploadedAsset({ url, publicId, resourceType });
+        await auditService.record({
+          req,
+          actor: req.user,
+          action: 'media.delete_asset',
+          resourceType: 'file',
+          resourceId: publicId || url,
+          summary: `Removed uploaded asset (${result.provider})`,
+        });
+        return res.json(result);
       } catch (error) {
         return next(error);
       }

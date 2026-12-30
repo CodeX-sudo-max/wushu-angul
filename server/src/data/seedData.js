@@ -1,16 +1,51 @@
 import bcrypt from 'bcryptjs';
 import { DEFAULT_ROLES } from '../config/permissions.js';
-import { getDemoSeedContent } from './demoSeed.js';
+import { cleanString, isValidEmail } from '../middleware/validate.js';
+import { getDemoSeedContent, getDemoUsers } from './demoSeed.js';
+
+function buildUsersForEnvironment(options = {}, isProduction) {
+  if (isProduction) {
+    const rawEmail = options.adminEmail !== undefined ? options.adminEmail : process.env.ADMIN_EMAIL;
+    const rawPassword = options.adminPassword !== undefined ? options.adminPassword : process.env.ADMIN_PASSWORD;
+    const adminEmail = cleanString(rawEmail, { maxLength: 160 }).toLowerCase();
+    const adminPassword = typeof rawPassword === 'string' ? rawPassword : String(rawPassword ?? '');
+
+    if (!adminEmail || !adminPassword.trim()) {
+      throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD are required in production and must not be empty.');
+    }
+    if (!isValidEmail(adminEmail)) {
+      throw new Error('ADMIN_EMAIL must be a valid email address in production.');
+    }
+
+    return [
+      {
+        id: 'user-platform-admin',
+        name: 'Platform Admin',
+        email: adminEmail,
+        roleId: 'role-platform-admin',
+        roleIds: ['role-platform-admin'],
+        passwordHash: bcrypt.hashSync(adminPassword, 10),
+        isActive: true,
+        passwordChangedAt: new Date(0).toISOString(),
+      },
+    ];
+  }
+
+  const devPassword = options.defaultPassword || process.env.DEMO_DEFAULT_PASSWORD || 'Wushu@2026';
+  const passwordHash = bcrypt.hashSync(devPassword, 10);
+  return getDemoUsers(passwordHash);
+}
 
 export function buildSeedData(options = {}) {
-  const passwordHash = bcrypt.hashSync(options.defaultPassword || 'Wushu@2026', 10);
   const nodeEnv = options.nodeEnv !== undefined ? options.nodeEnv : process.env.NODE_ENV;
+  const isProduction = nodeEnv === 'production';
   const seedDemoRaw =
     options.seedDemoContent !== undefined
       ? options.seedDemoContent
       : process.env.SEED_DEMO_CONTENT;
   const loadDemo =
-    nodeEnv !== 'production' && (seedDemoRaw === true || String(seedDemoRaw).toLowerCase() === 'true');
+    !isProduction && (seedDemoRaw === true || String(seedDemoRaw).toLowerCase() === 'true');
+  const users = buildUsersForEnvironment(options, isProduction);
 
   const seed = {
     settings: {
@@ -18,9 +53,11 @@ export function buildSeedData(options = {}) {
       siteName: 'ANGUL WUSHU ASSOCIATION',
       siteLocation: 'Angul, Odisha, India',
       crestUrl: '/images/association-crest.webp',
+      faviconUrl: '/images/favicon.png',
       brandOrange: '#F96822',
       lightPrimary: '#C44400',
       darkPrimary: '#C44400',
+      fontFamily: 'Poppins',
       defaultTheme: 'dark',
       announcementsPreviewCount: 5,
       faqsPreviewCount: 6,
@@ -56,53 +93,7 @@ export function buildSeedData(options = {}) {
       ],
     },
     roles: DEFAULT_ROLES.map((r) => ({ ...r, permissions: [...r.permissions] })),
-    users: [
-      {
-        id: 'user-platform-admin',
-        name: 'Platform Admin',
-        email: 'platform@angulwushu.org',
-        roleId: 'role-platform-admin',
-        passwordHash,
-        isActive: true,
-        passwordChangedAt: new Date(0).toISOString(),
-      },
-      {
-        id: 'user-assoc-admin',
-        name: 'Association Admin',
-        email: 'admin@angulwushu.org',
-        roleId: 'role-association-admin',
-        passwordHash,
-        isActive: true,
-        passwordChangedAt: new Date(0).toISOString(),
-      },
-      {
-        id: 'user-media-volunteer',
-        name: 'Media Volunteer',
-        email: 'media@angulwushu.org',
-        roleId: 'role-media-volunteer',
-        passwordHash,
-        isActive: true,
-        passwordChangedAt: new Date(0).toISOString(),
-      },
-      {
-        id: 'user-coach',
-        name: 'Coach Account',
-        email: 'coach@angulwushu.org',
-        roleId: 'role-coach',
-        passwordHash,
-        isActive: true,
-        passwordChangedAt: new Date(0).toISOString(),
-      },
-      {
-        id: 'user-office-helper',
-        name: 'Office Helper',
-        email: 'office@angulwushu.org',
-        roleId: 'role-office-helper',
-        passwordHash,
-        isActive: true,
-        passwordChangedAt: new Date(0).toISOString(),
-      },
-    ],
+    users,
     singletons: {
       homeHero: {
         headingLine1: '',

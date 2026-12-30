@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs/promises';
 import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import bcrypt from 'bcryptjs';
 import {
   EVENT_TYPES,
   findLatestPastEvent,
@@ -13,8 +18,10 @@ import {
   matchesEventFilter,
 } from '../../client/src/utils/eventUtils.js';
 import { createApp } from '../src/app.js';
+import { validateProductionEnv } from '../src/config/env.js';
 import { buildSeedData } from '../src/data/seedData.js';
 import { createStore } from '../src/data/store.js';
+import { getRecentEmails } from '../src/services/emailService.js';
 
 async function startTestServer(options = {}) {
   const store = createStore({ memoryOnly: true, defaultPassword: 'TestPassword@123' });
@@ -95,7 +102,24 @@ describe('Angul Wushu Association API & RBAC', () => {
   });
 
   it('keeps production seed free of phone numbers, personal names, claims, and links, and gates demoSeed', async () => {
-    const prodSeed = buildSeedData({ nodeEnv: 'production', seedDemoContent: true });
+    assert.throws(
+      () => buildSeedData({ nodeEnv: 'production', seedDemoContent: true }),
+      /ADMIN_EMAIL and ADMIN_PASSWORD are required in production/i,
+    );
+
+    const prodSeed = buildSeedData({
+      nodeEnv: 'production',
+      seedDemoContent: true,
+      adminEmail: 'prod-root@example.com',
+      adminPassword: 'ProdStrongPass!99',
+    });
+
+    // Only one Platform Admin account is seeded in production, with bcrypt hash
+    assert.equal(prodSeed.users.length, 1);
+    assert.equal(prodSeed.users[0].roleId, 'role-platform-admin');
+    assert.equal(prodSeed.users[0].email, 'prod-root@example.com');
+    assert.notEqual(prodSeed.users[0].passwordHash, 'ProdStrongPass!99');
+    assert.equal(bcrypt.compareSync('ProdStrongPass!99', prodSeed.users[0].passwordHash), true);
 
     // Settings, navbar, home navigation buttons, roles, and enquiry options remain intact even in production
     assert.equal(prodSeed.settings.siteName, 'ANGUL WUSHU ASSOCIATION');
@@ -686,5 +710,314 @@ describe('Angul Wushu Association API & RBAC', () => {
     });
     const meDeactivated = await request(ctx.baseUrl, '/api/auth/me', { cookie: helper.cookie });
     assert.equal(meDeactivated.json.user, null);
+  });
+
+  it('enforces production admin credentials on startup, isolates dev demo accounts, and prevents duplicate admins on restart', async () => {
+    // Test A: Production startup without ADMIN_EMAIL / ADMIN_PASSWORD must refuse to start
+    assert.throws(
+      () => validateProductionEnv({ isProduction: true, authSecret: 'secret-value', adminEmail: '', adminPassword: '' }),
+      /ADMIN_EMAIL and ADMIN_PASSWORD are required in production/i,
+    );
+
+    const serverDir = path.resolve(import.meta.dirname, '..');
+    const failBoot = spawnSync(process.execPath, ['src/index.js'], {
+      cwd: serverDir,
+      env: {
+        ...process.env,
+        NODE_ENV: 'production',
+        AUTH_SECRET: 'test-prod-auth-secret-long-enough',
+        ADMIN_EMAIL: '',
+        ADMIN_PASSWORD: '',
+        MONGODB_URI: '',
+      },
+      encoding: 'utf8',
+    });
+    assert.notEqual(failBoot.status, 0);
+    assert.match(failBoot.stderr, /ADMIN_EMAIL and ADMIN_PASSWORD are required in production/i);
+
+    // Test B & D: Production with valid credentials seeds strictly 1 Platform Admin and stays idempotent on repeated restarts
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'wushu-prod-seed-'));
+    const tmpDataFile = path.join(tmpDir, 'db.json');
+    let prodServer;
+    try {
+      const prodEmail = 'prod-admin@example.com';
+      const prodPassword = 'ProdSecret#2026!';
+      const store1 = createStore({
+        nodeEnv: 'production',
+        adminEmail: prodEmail,
+        adminPassword: prodPassword,
+        dataFile: tmpDataFile,
+      });
+      await store1.init();
+
+      const bootApp1 = createApp({ store: store1, rateWindowMs: 60_000, loginRateMax: 50 });
+      prodServer = http.createServer(bootApp1.app);
+      await new Promise((resolve) => prodServer.listen(0, '127.0.0.1', resolve));
+      const prodBaseUrl = `http://127.0.0.1:${prodServer.address().port}`;
+
+      const prodLogin = await loginAs(prodBaseUrl, prodEmail, prodPassword);
+      assert.equal(prodLogin.user.roleId, 'role-platform-admin');
+
+      const usersRes = await request(prodBaseUrl, '/api/admin/users', { cookie: prodLogin.cookie });
+      assert.equal(usersRes.status, 200);
+      assert.equal(usersRes.json.users.length, 1);
+
+      for (const devEmail of ['admin@angulwushu.org', 'coach@angulwushu.org', 'media@angulwushu.org', 'office@angulwushu.org']) {
+        const denied = await request(prodBaseUrl, '/api/auth/login', {
+          method: 'POST',
+          body: { email: devEmail, password: prodPassword },
+        });
+        assert.equal(denied.status, 401);
+      }
+
+      // Repeated startups (Test D) must not create duplicate Platform Admin records
+      const store2 = createStore({
+        nodeEnv: 'production',
+        adminEmail: prodEmail,
+        adminPassword: prodPassword,
+        dataFile: tmpDataFile,
+      });
+      const state2 = await store2.init();
+      assert.equal(state2.users.length, 1);
+
+      const store3 = createStore({
+        nodeEnv: 'production',
+        adminEmail: prodEmail,
+        adminPassword: prodPassword,
+        dataFile: tmpDataFile,
+      });
+      const state3 = await store3.init();
+      assert.equal(state3.users.length, 1);
+    } finally {
+      if (prodServer) {
+        await new Promise((resolve) => prodServer.close(resolve));
+      }
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+
+    // Test C: Development mode seeds all 5 demo accounts and allows local login for each
+    const devCtx = await startTestServer();
+    try {
+      for (const devEmail of [
+        'platform@angulwushu.org',
+        'admin@angulwushu.org',
+        'media@angulwushu.org',
+        'coach@angulwushu.org',
+        'office@angulwushu.org',
+      ]) {
+        const devUser = await loginAs(devCtx.baseUrl, devEmail);
+        assert.equal(devUser.user.email, devEmail);
+      }
+    } finally {
+      await new Promise((resolve) => devCtx.server.close(resolve));
+    }
+  });
+
+  it('supports multi-role combined permissions, escalation guards, Platform Admin protection, read-only messages, safe role deletion, password recovery, and auto-counted About stats', async () => {
+    const qaCtx = await startTestServer({ loginRateMax: 50 });
+    try {
+      const platform = await loginAs(qaCtx.baseUrl, 'platform@angulwushu.org');
+      const assoc = await loginAs(qaCtx.baseUrl, 'admin@angulwushu.org');
+      const helper = await loginAs(qaCtx.baseUrl, 'office@angulwushu.org');
+
+      // 1. Multi-role assignment grants combined permissions
+      const multiUserRes = await request(qaCtx.baseUrl, '/api/admin/users', {
+        method: 'POST',
+        cookie: assoc.cookie,
+        body: {
+          name: 'Multi Role Staff',
+          email: 'multi@angulwushu.org',
+          roleIds: ['role-media-volunteer', 'role-coach'],
+          password: 'MultiRole@2026',
+        },
+      });
+      assert.equal(multiUserRes.status, 201);
+      assert.deepEqual(multiUserRes.json.user.roleIds.sort(), ['role-coach', 'role-media-volunteer']);
+
+      const multi = await loginAs(qaCtx.baseUrl, 'multi@angulwushu.org', 'MultiRole@2026');
+      const createGallery = await request(qaCtx.baseUrl, '/api/content/galleryPhotos', {
+        method: 'POST',
+        cookie: multi.cookie,
+        body: { title: 'Combined Perm Photo', image: '/images/association-crest.webp' },
+      });
+      assert.equal(createGallery.status, 201);
+      const createEvent = await request(qaCtx.baseUrl, '/api/content/events', {
+        method: 'POST',
+        cookie: multi.cookie,
+        body: { title: 'Combined Perm Event', iso: '2027-05-01', venue: 'Angul Stadium' },
+      });
+      assert.equal(createEvent.status, 201);
+      const denyAnnouncements = await request(qaCtx.baseUrl, '/api/content/announcements', {
+        method: 'POST',
+        cookie: multi.cookie,
+        body: { title: 'Not Permitted', date: '2027-05-01' },
+      });
+      assert.equal(denyAnnouncements.status, 403);
+
+      // 2. Privilege escalation prevention
+      const assocGrantLookRole = await request(qaCtx.baseUrl, '/api/admin/roles', {
+        method: 'POST',
+        cookie: assoc.cookie,
+        body: { name: 'Escalated Role', permissions: ['look.edit', 'announcements.view'] },
+      });
+      assert.equal(assocGrantLookRole.status, 403);
+
+      const assocCreatePlatformUser = await request(qaCtx.baseUrl, '/api/admin/users', {
+        method: 'POST',
+        cookie: assoc.cookie,
+        body: {
+          name: 'Spoofed Platform Admin',
+          email: 'spoof@angulwushu.org',
+          roleIds: ['role-platform-admin'],
+          password: 'SpoofPass@2026',
+        },
+      });
+      assert.equal(assocCreatePlatformUser.status, 403);
+
+      // 3. Platform Admin account protection (cannot be modified, disabled, downgraded, or deleted)
+      const modPlatformByAssoc = await request(qaCtx.baseUrl, '/api/admin/users/user-platform-admin', {
+        method: 'PATCH',
+        cookie: assoc.cookie,
+        body: { name: 'Hacked', roleIds: ['role-office-helper'] },
+      });
+      assert.equal(modPlatformByAssoc.status, 403);
+
+      const disablePlatformSelf = await request(qaCtx.baseUrl, '/api/admin/users/user-platform-admin/visibility', {
+        method: 'PATCH',
+        cookie: platform.cookie,
+        body: { isActive: false },
+      });
+      assert.equal(disablePlatformSelf.status, 403);
+
+      const delPlatformByAssoc = await request(qaCtx.baseUrl, '/api/admin/users/user-platform-admin', {
+        method: 'DELETE',
+        cookie: assoc.cookie,
+      });
+      assert.equal(delPlatformByAssoc.status, 403);
+
+      const delPlatformRole = await request(qaCtx.baseUrl, '/api/admin/roles/role-platform-admin', {
+        method: 'DELETE',
+        cookie: platform.cookie,
+      });
+      assert.equal(delPlatformRole.status, 403);
+
+      // 4. Visitor messages are strictly read-only (no PATCH /messages/:id mutation)
+      const contactPost = await request(qaCtx.baseUrl, '/api/public/enquiries', {
+        method: 'POST',
+        body: {
+          sourceType: 'contact',
+          fullName: 'Visitor Name',
+          email: 'visitor@example.com',
+          phone: '9876543210',
+          queryType: 'general',
+          subject: 'Training times',
+          message: 'When do classes run?',
+        },
+      });
+      assert.equal(contactPost.status, 201);
+      const editMsgAttempt = await request(qaCtx.baseUrl, `/api/admin/messages/${contactPost.json.id}`, {
+        method: 'PATCH',
+        cookie: platform.cookie,
+        body: { status: 'resolved', message: 'Edited' },
+      });
+      assert.equal(editMsgAttempt.status, 404);
+      const helperDelDenied = await request(qaCtx.baseUrl, `/api/admin/messages/${contactPost.json.id}`, {
+        method: 'DELETE',
+        cookie: helper.cookie,
+      });
+      assert.equal(helperDelDenied.status, 403);
+
+      // 5. Safe role deletion detaches role cleanly from assigned users
+      const tempRoleRes = await request(qaCtx.baseUrl, '/api/admin/roles', {
+        method: 'POST',
+        cookie: assoc.cookie,
+        body: { name: 'Temporary FAQ Role', permissions: ['faqs.view', 'faqs.edit'] },
+      });
+      assert.equal(tempRoleRes.status, 201);
+
+      const tempUserRes = await request(qaCtx.baseUrl, '/api/admin/users', {
+        method: 'POST',
+        cookie: assoc.cookie,
+        body: {
+          name: 'Temp Role User',
+          email: 'tempuser@angulwushu.org',
+          roleIds: [tempRoleRes.json.role.id],
+          password: 'TempUser@2026',
+        },
+      });
+      assert.equal(tempUserRes.status, 201);
+
+      const delTempRole = await request(qaCtx.baseUrl, `/api/admin/roles/${tempRoleRes.json.role.id}`, {
+        method: 'DELETE',
+        cookie: assoc.cookie,
+      });
+      assert.equal(delTempRole.status, 200);
+      assert.equal(delTempRole.json.affectedUsers, 1);
+
+      const tempAuth = await loginAs(qaCtx.baseUrl, 'tempuser@angulwushu.org', 'TempUser@2026');
+      assert.deepEqual(tempAuth.user.roleIds, []);
+      assert.deepEqual(tempAuth.user.permissions, []);
+      const revokedAccess = await request(qaCtx.baseUrl, '/api/content/faqs', { cookie: tempAuth.cookie });
+      assert.equal(revokedAccess.status, 403);
+
+      // 6. Auto-computed About stats count visible dojos & coaches dynamically
+      await request(qaCtx.baseUrl, '/api/content/dojos', {
+        method: 'POST',
+        cookie: assoc.cookie,
+        body: { name: 'Central Hall Dojo', locality: 'Angul Town', address: 'Main Rd, Angul' },
+      });
+      await request(qaCtx.baseUrl, '/api/content/coaches', {
+        method: 'POST',
+        cookie: assoc.cookie,
+        body: { name: 'Head Instructor', roleBadge: 'Sanda Coach' },
+      });
+      const bootWithStats = await request(qaCtx.baseUrl, '/api/public/bootstrap');
+      assert.equal(bootWithStats.status, 200);
+      const dojoStat = bootWithStats.json.singletons.aboutHero.stats.find((s) => s.label === 'Affiliated Dojos');
+      const coachStat = bootWithStats.json.singletons.aboutHero.stats.find((s) => s.label === 'Certified Coaches');
+      assert.equal(dojoStat?.value, '1');
+      assert.equal(coachStat?.value, '1');
+
+      // 7. Forgot Password -> Reset Password token flow & brute-force lockout after 5 wrong logins
+      const forgotRes = await request(qaCtx.baseUrl, '/api/auth/forgot-password', {
+        method: 'POST',
+        body: { email: 'multi@angulwushu.org' },
+      });
+      assert.equal(forgotRes.status, 200);
+      const emails = getRecentEmails();
+      const resetMail = [...emails].reverse().find((e) => e.to === 'multi@angulwushu.org');
+      assert.ok(resetMail);
+      const tokenMatch = resetMail.text.match(/([a-f0-9]{64})/);
+      assert.ok(tokenMatch, 'Expected 64-char hex reset token in recovery email');
+
+      const resetRes = await request(qaCtx.baseUrl, '/api/auth/reset-password', {
+        method: 'POST',
+        body: {
+          token: tokenMatch[1],
+          newPassword: 'ResetSuccess@2026',
+          confirmPassword: 'ResetSuccess@2026',
+        },
+      });
+      assert.equal(resetRes.status, 200);
+
+      const postResetLogin = await loginAs(qaCtx.baseUrl, 'multi@angulwushu.org', 'ResetSuccess@2026');
+      assert.equal(postResetLogin.user.email, 'multi@angulwushu.org');
+
+      // Brute-force 5 wrong password lockout
+      for (let i = 0; i < 4; i++) {
+        const fail = await request(qaCtx.baseUrl, '/api/auth/login', {
+          method: 'POST',
+          body: { email: 'multi@angulwushu.org', password: 'WrongPassword!1' },
+        });
+        assert.equal(fail.status, 401);
+      }
+      const fifthFail = await request(qaCtx.baseUrl, '/api/auth/login', {
+        method: 'POST',
+        body: { email: 'multi@angulwushu.org', password: 'WrongPassword!1' },
+      });
+      assert.equal(fifthFail.status, 429);
+    } finally {
+      await new Promise((resolve) => qaCtx.server.close(resolve));
+    }
   });
 });

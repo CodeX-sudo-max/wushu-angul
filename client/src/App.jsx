@@ -150,6 +150,13 @@ function App() {
     if (s.brandOrange) root.style.setProperty('--brand-orange', s.brandOrange);
     if (s.lightPrimary) root.style.setProperty('--light-primary', s.lightPrimary);
     if (s.darkPrimary) root.style.setProperty('--dark-primary', s.darkPrimary);
+    if (s.fontFamily) {
+      document.body.style.fontFamily = `'${s.fontFamily}', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;
+    }
+    if (s.faviconUrl) {
+      const link = document.querySelector('link[rel="icon"]');
+      if (link) link.setAttribute('href', s.faviconUrl);
+    }
   }, [publicData]);
 
   async function handleLogout() {
@@ -181,9 +188,13 @@ function App() {
           <AdminPage
             user={user}
             apiStatus={apiStatus}
+            settings={publicData?.settings}
+            theme={theme}
+            onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
             onRefreshPublic={refreshPublic}
             onRefreshUser={refreshUser}
             onOpenLogin={() => setLoginOpen(true)}
+            onLogout={handleLogout}
           />
         ) : !publicData && apiStatus === 'checking' ? (
           <div className="page-container section-py" role="status" aria-live="polite">

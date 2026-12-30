@@ -1,8 +1,9 @@
 import { connectDB } from './config/db.js';
-import { env } from './config/env.js';
+import { env, validateProductionEnv } from './config/env.js';
 import { createApp } from './app.js';
 
 async function start() {
+  validateProductionEnv(env);
   await connectDB(env.mongoUri);
   const { app, store } = createApp();
   await store.init();

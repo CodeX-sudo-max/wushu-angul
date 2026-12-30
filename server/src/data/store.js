@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { isDbConnected } from '../config/db.js';
 import { env } from '../config/env.js';
+import { ALL_PERMISSIONS } from '../config/permissions.js';
 import { AuditLogModel, RoleModel, StateSnapshotModel, UserModel } from '../models/index.js';
 import { buildSeedData } from './seedData.js';
 
@@ -10,11 +11,64 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-function migrateLegacyImageSettings(settings) {
-  if (!settings || settings.crestUrl !== '/images/association-crest.png') {
-    return settings;
+function normalizeUserRecord(user) {
+  if (!user) return user;
+  const rawRoleIds = Array.isArray(user.roleIds) && user.roleIds.length > 0
+    ? user.roleIds
+    : user.roleId
+      ? [user.roleId]
+      : [];
+  const roleIds = [...new Set(rawRoleIds.filter(Boolean))];
+  return {
+    ...user,
+    roleIds,
+    roleId: roleIds[0] || '',
+  };
+}
+
+function migrateLegacyRoles(roles = []) {
+  const validSet = new Set(ALL_PERMISSIONS);
+  return roles.map((role) => {
+    if (role.id === 'role-platform-admin') {
+      return { ...role, permissions: [...ALL_PERMISSIONS] };
+    }
+    const expanded = [];
+    for (const perm of role.permissions || []) {
+      if (perm === 'users.manage') {
+        expanded.push('users.view', 'users.create', 'users.edit', 'users.hide', 'users.delete');
+      } else if (perm === 'roles.manage') {
+        expanded.push('roles.view', 'roles.create', 'roles.edit', 'roles.delete');
+      } else {
+        expanded.push(perm);
+      }
+      if (perm === 'navbar.edit') {
+        expanded.push('navbar.view');
+      }
+      if (perm === 'look.edit') {
+        expanded.push('look.view');
+      }
+      if (perm === 'settings.edit') {
+        expanded.push('settings.view');
+      }
+    }
+    return {
+      ...role,
+      permissions: [...new Set(expanded.filter((p) => validSet.has(p)))],
+    };
+  });
+}
+
+function migrateLegacyImageSettings(settings, defaultSettings = {}) {
+  if (!settings) return defaultSettings;
+  const next = {
+    faviconUrl: defaultSettings.faviconUrl || '/images/favicon.png',
+    fontFamily: defaultSettings.fontFamily || 'Poppins',
+    ...settings,
+  };
+  if (!next.crestUrl || next.crestUrl === '/images/association-crest.png') {
+    next.crestUrl = '/images/association-crest.webp';
   }
-  return { ...settings, crestUrl: '/images/association-crest.webp' };
+  return next;
 }
 
 export function createStore(options = {}) {
@@ -50,10 +104,12 @@ export function createStore(options = {}) {
     if (initPromise) return initPromise;
 
     initPromise = (async () => {
+      const nodeEnv = options.nodeEnv !== undefined ? options.nodeEnv : env.nodeEnv;
+      const isProd = nodeEnv === 'production';
       const seed = buildSeedData(options);
 
       if (isDbConnected()) {
-        const [dbRoles, dbUsers, snapshot, dbAudits] = await Promise.all([
+        const [dbRoles, initialDbUsers, snapshot, dbAudits] = await Promise.all([
           RoleModel.find({}).lean(),
           UserModel.find({}).lean(),
           StateSnapshotModel.findOne({ key: 'district-angul' }).lean(),
@@ -63,9 +119,28 @@ export function createStore(options = {}) {
         if (dbRoles.length === 0) {
           await RoleModel.insertMany(seed.roles);
         }
-        if (dbUsers.length === 0) {
+
+        let dbUsers = initialDbUsers;
+        if (isProd) {
+          const [prodAdmin] = seed.users;
+          const hasProdAdmin = dbUsers.some(
+            (u) =>
+              u.id === prodAdmin.id ||
+              String(u.email || '').toLowerCase() === prodAdmin.email.toLowerCase(),
+          );
+          if (!hasProdAdmin) {
+            await UserModel.findOneAndUpdate(
+              { email: prodAdmin.email },
+              { $setOnInsert: prodAdmin },
+              { upsert: true },
+            );
+            dbUsers = await UserModel.find({}).lean();
+          }
+        } else if (dbUsers.length === 0) {
           await UserModel.insertMany(seed.users);
+          dbUsers = await UserModel.find({}).lean();
         }
+
         if (!snapshot) {
           await StateSnapshotModel.create({
             key: 'district-angul',
@@ -78,11 +153,18 @@ export function createStore(options = {}) {
         }
 
         state = {
-          settings: migrateLegacyImageSettings(snapshot ? snapshot.payload.settings : seed.settings),
+          settings: migrateLegacyImageSettings(
+            snapshot ? snapshot.payload.settings : seed.settings,
+            seed.settings,
+          ),
           singletons: snapshot ? snapshot.payload.singletons : seed.singletons,
           collections: snapshot ? snapshot.payload.collections : seed.collections,
-          roles: dbRoles.length > 0 ? dbRoles.map(({ _id, __v, ...r }) => r) : seed.roles,
-          users: dbUsers.length > 0 ? dbUsers.map(({ _id, __v, ...u }) => u) : seed.users,
+          roles: migrateLegacyRoles(
+            dbRoles.length > 0 ? dbRoles.map(({ _id, __v, ...r }) => r) : seed.roles,
+          ),
+          users: (dbUsers.length > 0 ? dbUsers.map(({ _id, __v, ...u }) => u) : seed.users).map(
+            normalizeUserRecord,
+          ),
           sessions: {},
           auditLogs: (dbAudits || []).map(({ _id, __v, ...a }) => a),
         };
@@ -93,17 +175,41 @@ export function createStore(options = {}) {
         try {
           const raw = await fs.readFile(dataFile, 'utf8');
           const parsed = JSON.parse(raw);
+          let users = Array.isArray(parsed.users) && parsed.users.length ? parsed.users : seed.users;
+          let shouldPersist = !Array.isArray(parsed.users) || parsed.users.length === 0;
+
+          if (isProd) {
+            const [prodAdmin] = seed.users;
+            const hasProdAdmin = users.some(
+              (u) =>
+                u.id === prodAdmin.id ||
+                String(u.email || '').toLowerCase() === prodAdmin.email.toLowerCase(),
+            );
+            if (!hasProdAdmin) {
+              users = [...users, prodAdmin];
+              shouldPersist = true;
+            }
+          }
+
           state = {
             ...seed,
             ...parsed,
-            settings: migrateLegacyImageSettings({ ...seed.settings, ...(parsed.settings || {}) }),
+            settings: migrateLegacyImageSettings(
+              { ...seed.settings, ...(parsed.settings || {}) },
+              seed.settings,
+            ),
             singletons: { ...seed.singletons, ...(parsed.singletons || {}) },
             collections: { ...seed.collections, ...(parsed.collections || {}) },
-            roles: Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : seed.roles,
-            users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : seed.users,
+            roles: migrateLegacyRoles(
+              Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : seed.roles,
+            ),
+            users: users.map(normalizeUserRecord),
             sessions: parsed.sessions && typeof parsed.sessions === 'object' ? parsed.sessions : {},
             auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [],
           };
+          if (shouldPersist) {
+            await persistSnapshot();
+          }
           return state;
         } catch {
           // Initialize fresh local repository file from seed
@@ -124,16 +230,25 @@ export function createStore(options = {}) {
 
   function sanitizeUser(user) {
     if (!user) return null;
-    const role = state.roles.find((r) => r.id === user.roleId);
+    const normalized = normalizeUserRecord(user);
+    const assignedRoles = normalized.roleIds
+      .map((rid) => state.roles.find((r) => r.id === rid))
+      .filter(Boolean);
+    const combinedPermissions = [
+      ...new Set(assignedRoles.flatMap((role) => role.permissions || [])),
+    ];
     return {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      roleId: user.roleId,
-      roleName: role ? role.name : 'Unassigned',
-      permissions: role ? [...role.permissions] : [],
-      isActive: Boolean(user.isActive),
-      passwordChangedAt: user.passwordChangedAt || '',
+      id: normalized.id,
+      name: normalized.name,
+      email: normalized.email,
+      roleId: assignedRoles[0]?.id || '',
+      roleIds: assignedRoles.map((r) => r.id),
+      roles: assignedRoles.map((r) => ({ id: r.id, name: r.name })),
+      roleName: assignedRoles.length > 0 ? assignedRoles.map((r) => r.name).join(', ') : 'Unassigned',
+      isPlatformAdmin: normalized.id === 'user-platform-admin' || assignedRoles.some((r) => r.id === 'role-platform-admin'),
+      permissions: combinedPermissions,
+      isActive: Boolean(normalized.isActive),
+      passwordChangedAt: normalized.passwordChangedAt || '',
     };
   }
 
@@ -176,9 +291,24 @@ export function createStore(options = {}) {
         })),
       ];
 
+      const dojosList = visible(state.collections.dojos);
+      const coachesList = visible(state.collections.coaches);
+
+      const singletonsCopy = clone(state.singletons);
+      if (dojosList.length > 0 || coachesList.length > 0 || archive.length > 0) {
+        singletonsCopy.aboutHero = {
+          ...singletonsCopy.aboutHero,
+          stats: [
+            { label: 'Affiliated Dojos', value: String(dojosList.length) },
+            { label: 'Certified Coaches', value: String(coachesList.length) },
+            { label: 'Championships Recorded', value: String(archive.length) },
+          ],
+        };
+      }
+
       return {
         settings: clone(state.settings),
-        singletons: clone(state.singletons),
+        singletons: singletonsCopy,
         collections: {
           homeButtons: visible(state.collections.homeButtons).sort((a, b) => (a.order || 0) - (b.order || 0)),
           historyMilestones: visible(state.collections.historyMilestones).sort((a, b) => (a.order || 0) - (b.order || 0)),
@@ -194,8 +324,8 @@ export function createStore(options = {}) {
           galleryAllMedia: allMedia,
           achievements: archive,
           medalsByLevel,
-          dojos: visible(state.collections.dojos),
-          coaches: visible(state.collections.coaches),
+          dojos: dojosList,
+          coaches: coachesList,
           whyTrainPillars: visible(state.collections.whyTrainPillars),
           faqs: visible(state.collections.faqs),
           enquiryOptions: visible(state.collections.enquiryOptions),
@@ -307,6 +437,25 @@ export function createStore(options = {}) {
       return user ? sanitizeUser(user) : null;
     },
 
+    async findRawUserById(id) {
+      await init();
+      const user = state.users.find((u) => u.id === id);
+      return user ? clone(normalizeUserRecord(user)) : null;
+    },
+
+    async findUserByResetTokenHash(tokenHash) {
+      await init();
+      const nowIso = new Date().toISOString();
+      const user = state.users.find(
+        (u) =>
+          u.resetTokenHash &&
+          u.resetTokenHash === tokenHash &&
+          u.resetTokenExpiresAt &&
+          u.resetTokenExpiresAt > nowIso,
+      );
+      return user ? clone(normalizeUserRecord(user)) : null;
+    },
+
     async getUserWithPermissions(id) {
       await init();
       const user = state.users.find((u) => u.id === id);
@@ -319,7 +468,7 @@ export function createStore(options = {}) {
       return state.users.map(sanitizeUser);
     },
 
-    async createUser({ name, email, roleId, passwordHash }) {
+    async createUser({ name, email, roleId, roleIds, passwordHash }) {
       await init();
       const normalized = String(email).trim().toLowerCase();
       if (state.users.some((u) => u.email.toLowerCase() === normalized)) {
@@ -327,14 +476,24 @@ export function createStore(options = {}) {
         err.status = 409;
         throw err;
       }
+      const nextRoleIds = Array.isArray(roleIds) && roleIds.length > 0
+        ? [...new Set(roleIds.filter(Boolean))]
+        : roleId
+          ? [roleId]
+          : [];
       const user = {
         id: `user-${crypto.randomBytes(4).toString('hex')}`,
         name: String(name).trim(),
         email: normalized,
-        roleId,
+        roleId: nextRoleIds[0] || '',
+        roleIds: nextRoleIds,
         passwordHash,
         isActive: true,
         passwordChangedAt: new Date(0).toISOString(),
+        failedLoginCount: 0,
+        lockUntil: '',
+        resetTokenHash: '',
+        resetTokenExpiresAt: '',
       };
       state.users.push(user);
       if (isDbConnected()) {
@@ -350,17 +509,38 @@ export function createStore(options = {}) {
       const idx = state.users.findIndex((u) => u.id === id);
       if (idx === -1) return null;
       const before = sanitizeUser(state.users[idx]);
-      state.users[idx] = {
+      const nextPatch = { ...patch };
+      if (Array.isArray(patch?.roleIds)) {
+        nextPatch.roleIds = [...new Set(patch.roleIds.filter(Boolean))];
+        nextPatch.roleId = nextPatch.roleIds[0] || '';
+      } else if (patch?.roleId !== undefined) {
+        nextPatch.roleIds = patch.roleId ? [patch.roleId] : [];
+      }
+      state.users[idx] = normalizeUserRecord({
         ...state.users[idx],
-        ...patch,
+        ...nextPatch,
         id,
-      };
+      });
       if (isDbConnected()) {
         await UserModel.findOneAndUpdate({ id }, state.users[idx]);
       } else {
         await persistSnapshot();
       }
       return { before, after: sanitizeUser(state.users[idx]) };
+    },
+
+    async deleteUser(id) {
+      await init();
+      const idx = state.users.findIndex((u) => u.id === id);
+      if (idx === -1) return null;
+      const removed = sanitizeUser(state.users[idx]);
+      state.users.splice(idx, 1);
+      if (isDbConnected()) {
+        await UserModel.deleteOne({ id });
+      } else {
+        await persistSnapshot();
+      }
+      return removed;
     },
 
     async listRoles() {
@@ -418,6 +598,34 @@ export function createStore(options = {}) {
         await persistSnapshot();
       }
       return { before, after: clone(state.roles[idx]) };
+    },
+
+    async deleteRole(id) {
+      await init();
+      const idx = state.roles.findIndex((r) => r.id === id);
+      if (idx === -1) return null;
+      const [removed] = state.roles.splice(idx, 1);
+
+      let affectedUsers = 0;
+      const updatedUserIds = [];
+      state.users = state.users.map((u) => {
+        const norm = normalizeUserRecord(u);
+        if (!norm.roleIds.includes(id)) return norm;
+        affectedUsers += 1;
+        const nextRoleIds = norm.roleIds.filter((rid) => rid !== id);
+        updatedUserIds.push({ id: norm.id, roleIds: nextRoleIds, roleId: nextRoleIds[0] || '' });
+        return { ...norm, roleIds: nextRoleIds, roleId: nextRoleIds[0] || '' };
+      });
+
+      if (isDbConnected()) {
+        await RoleModel.deleteOne({ id });
+        for (const u of updatedUserIds) {
+          await UserModel.findOneAndUpdate({ id: u.id }, { roleIds: u.roleIds, roleId: u.roleId });
+        }
+      } else {
+        await persistSnapshot();
+      }
+      return { role: clone(removed), affectedUsers };
     },
 
     async saveSession(sid, sessionData) {
