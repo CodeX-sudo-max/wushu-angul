@@ -4,22 +4,26 @@ import { api } from '../../services/api.js';
 import { getEventStatus, getEventType, getTodayLocalIso } from '../../utils/eventUtils.js';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import FieldControl from './FieldControl.jsx';
-import { COLLECTION_SCHEMAS, SINGLETON_SCHEMAS, hasPermission } from './cmsConfig.js';
+import {
+  getPermittedCollections,
+  getPermittedSingletons,
+  hasAnyPermission,
+  hasPermission,
+} from './cmsConfig.js';
 
 const PAGE_SIZE = 10;
 
-function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic }) {
-  const visibleSingletons = SINGLETON_SCHEMAS.filter((s) => hasPermission(user, s.viewPerm));
-  const visibleCollections = COLLECTION_SCHEMAS.filter((c) =>
-    hasPermission(user, `${c.prefix}.view`),
-  );
+function ContentPanel({
+  user,
+  contentSchema = null,
+  maxUploadMb = 5,
+  initialMode = '',
+  onRefreshPublic,
+}) {
+  const [fetchedSchema, setFetchedSchema] = useState(null);
+  const schema = contentSchema || fetchedSchema;
 
-  const [mode, setMode] = useState(() => {
-    if (initialMode) return initialMode;
-    if (visibleCollections.length > 0) return `col:${visibleCollections[0].name}`;
-    if (visibleSingletons.length > 0) return `sin:${visibleSingletons[0].key}`;
-    return '';
-  });
+  const [selectedMode, setSelectedMode] = useState(initialMode || '');
   const [items, setItems] = useState([]);
   const [singletonForm, setSingletonForm] = useState({});
   const [editingItem, setEditingItem] = useState(null);
@@ -40,28 +44,36 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const canUpload = [
-    'gallery.create',
-    'gallery.edit',
-    'media.create',
-    'media.edit',
-    'announcements.create',
-    'announcements.edit',
-    'events.create',
-    'events.edit',
-    'spotlight.edit',
-    'dojos.create',
-    'dojos.edit',
-    'coaches.create',
-    'coaches.edit',
-    'members.create',
-    'members.edit',
-    'affiliations.create',
-    'affiliations.edit',
-    'about.edit',
-    'home.edit',
-    'look.edit',
-  ].some((k) => hasPermission(user, k));
+  useEffect(() => {
+    if (contentSchema) return undefined;
+    let active = true;
+    api
+      .getContentSchema()
+      .then((res) => {
+        if (active) setFetchedSchema(res);
+      })
+      .catch((err) => {
+        if (active) setErrorMsg(err.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [contentSchema]);
+
+  const visibleSingletons = getPermittedSingletons(schema, user);
+  const visibleCollections = getPermittedCollections(schema, user);
+
+  const defaultMode =
+    initialMode ||
+    (visibleCollections.length > 0
+      ? `col:${visibleCollections[0].name}`
+      : visibleSingletons.length > 0
+        ? `sin:${visibleSingletons[0].key}`
+        : '');
+
+  const mode = selectedMode || defaultMode;
+
+  const canUpload = hasAnyPermission(user, schema?.uploadPermissions || []);
 
   const isCollection = mode.startsWith('col:');
   const activeKey = mode.slice(4);
@@ -133,7 +145,7 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
 
   function applyModeSelection(nextMode) {
     setLoading(true);
-    setMode(nextMode);
+    setSelectedMode(nextMode);
   }
 
   function requestModeChange(nextMode) {
@@ -184,7 +196,6 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
   }
 
   const filteredItems = filterAndSortItems();
-
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const pagedItems = filteredItems.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
@@ -193,13 +204,27 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
     for (const field of fields) {
       const val = values[field.name];
       const str = val === undefined || val === null ? '' : String(val).trim();
-      if (field.required && !str) {
-        return `${field.label} is required.`;
+      if (field.required) {
+        if (field.type === 'boolean' && typeof val !== 'boolean') {
+          return `${field.label} is required.`;
+        }
+        if (field.type === 'list' && (!Array.isArray(val) || val.length === 0)) {
+          return `${field.label} is required.`;
+        }
+        if (field.type !== 'boolean' && field.type !== 'list' && !str) {
+          return `${field.label} is required.`;
+        }
       }
-      if (field.maxLength && typeof val === 'string' && val.length > field.maxLength) {
+      if (
+        field.maxLength &&
+        field.type !== 'number' &&
+        field.type !== 'list' &&
+        typeof val === 'string' &&
+        val.length > field.maxLength
+      ) {
         return `${field.label} must not exceed ${field.maxLength} characters.`;
       }
-      if (field.type === 'url' && str) {
+      if ((field.type === 'upload' || field.format === 'url') && str) {
         if (!str.startsWith('/') && !str.startsWith('#')) {
           try {
             const parsed = new URL(str);
@@ -211,7 +236,7 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
           }
         }
       }
-      if (field.type === 'email' && str && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str)) {
+      if (field.format === 'email' && str && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str)) {
         return `${field.label} must be a valid email address.`;
       }
       if (field.type === 'number' && str !== '') {
@@ -293,7 +318,11 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
       await api.toggleVisibility(activeCollection.name, item.id, item.isVisible === false);
       await refreshCurrent(mode);
       await onRefreshPublic();
-      setStatus(item.isVisible === false ? 'Entry is now visible on the public website.' : 'Entry hidden from the public website.');
+      setStatus(
+        item.isVisible === false
+          ? 'Entry is now visible on the public website.'
+          : 'Entry hidden from the public website.',
+      );
     } catch (err) {
       setErrorMsg(err.message);
     }
@@ -316,9 +345,32 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
     }
   }
 
+  if (!schema) {
+    return (
+      <div className="surface-card">
+        {errorMsg ? (
+          <div className="admin-banner admin-banner--error" role="alert">
+            {errorMsg}
+          </div>
+        ) : (
+          'Loading CMS content schema...'
+        )}
+      </div>
+    );
+  }
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div className="surface-card" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
+      <div
+        className="surface-card"
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 12,
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
         <div>
           <h2 className="t-headline-md" style={{ textTransform: 'uppercase' }}>
             CMS Content Manager
@@ -345,7 +397,7 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
             </optgroup>
           )}
           {visibleSingletons.length > 0 && (
-            <optgroup label="Page Blocks (Single Item)">
+            <optgroup label="Page Sections (Single Item)">
               {visibleSingletons.map((s) => (
                 <option key={s.key} value={`sin:${s.key}`}>
                   {s.label}
@@ -370,9 +422,16 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
       {loading ? (
         <div className="surface-card">Loading section...</div>
       ) : activeSingleton ? (
-        <form onSubmit={saveSingleton} noValidate className="surface-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <form
+          onSubmit={saveSingleton}
+          noValidate
+          className="surface-card"
+          style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+        >
           <div>
-            <h3 className="t-title-lg" style={{ margin: 0 }}>{activeSingleton.label}</h3>
+            <h3 className="t-title-lg" style={{ margin: 0 }}>
+              {activeSingleton.label}
+            </h3>
             {activeSingleton.description && (
               <p className="t-body-md text-muted" style={{ margin: '4px 0 0' }}>
                 {activeSingleton.description}
@@ -383,7 +442,10 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
             {activeSingleton.fields.map((field) => (
               <div
                 key={field.name}
-                style={{ gridColumn: field.type === 'textarea' || field.type === 'list' ? '1 / -1' : undefined }}
+                style={{
+                  gridColumn:
+                    field.type === 'textarea' || field.type === 'list' ? '1 / -1' : undefined,
+                }}
               >
                 <FieldControl
                   field={field}
@@ -408,7 +470,15 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
         </form>
       ) : activeCollection ? (
         <div className="surface-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              flexWrap: 'wrap',
+            }}
+          >
             <div>
               <h3 className="t-title-lg" style={{ margin: 0 }}>
                 {activeCollection.label} ({items.length})
@@ -427,7 +497,7 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
                   const defaults = {};
                   activeCollection.fields.forEach((f) => {
                     if (f.type === 'select') defaults[f.name] = f.options?.[0] || '';
-                    if (f.type === 'checkbox') defaults[f.name] = false;
+                    if (f.type === 'boolean') defaults[f.name] = false;
                   });
                   setDraftForm(defaults);
                   setEditingItem('new');
@@ -461,7 +531,10 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
                 {activeCollection.fields.map((field) => (
                   <div
                     key={field.name}
-                    style={{ gridColumn: field.type === 'textarea' || field.type === 'list' ? '1 / -1' : undefined }}
+                    style={{
+                      gridColumn:
+                        field.type === 'textarea' || field.type === 'list' ? '1 / -1' : undefined,
+                    }}
                   >
                     <FieldControl
                       field={field}
@@ -495,7 +568,6 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
             </form>
           )}
 
-          {/* Search, Filter & Sort Toolbar */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
             <input
               type="search"
@@ -576,9 +648,19 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
                       <tr key={item.id}>
                         <td>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            {(item.image || item.photo || item.thumbnail || item.coverImage || item.logo) && (
+                            {(item.image ||
+                              item.photo ||
+                              item.thumbnail ||
+                              item.coverImage ||
+                              item.logo) && (
                               <img
-                                src={item.image || item.photo || item.thumbnail || item.coverImage || item.logo}
+                                src={
+                                  item.image ||
+                                  item.photo ||
+                                  item.thumbnail ||
+                                  item.coverImage ||
+                                  item.logo
+                                }
                                 alt=""
                                 style={{
                                   width: 44,
@@ -595,7 +677,10 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
                               {item.date && <div className="t-label-sm text-muted">{item.date}</div>}
                               {item.iso && (
                                 <div className="t-label-sm text-muted">
-                                  {item.iso} • {getEventStatus(item, getTodayLocalIso()) === 'upcoming' ? 'Upcoming' : 'Past'}
+                                  {item.iso} •{' '}
+                                  {getEventStatus(item, getTodayLocalIso()) === 'upcoming'
+                                    ? 'Upcoming'
+                                    : 'Past'}
                                   {getEventType(item) ? ` • ${getEventType(item)}` : ''}
                                 </div>
                               )}
@@ -603,7 +688,9 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
                                 <div className="t-label-sm text-muted">{item.localityLabel}</div>
                               )}
                               {item.level && item.year && (
-                                <div className="t-label-sm text-muted">{item.level} • {item.year}</div>
+                                <div className="t-label-sm text-muted">
+                                  {item.level} • {item.year}
+                                </div>
                               )}
                             </div>
                           </div>
@@ -635,7 +722,10 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
                                 className="btn btn--surface btn--xs"
                                 onClick={() => handleToggleHide(item)}
                               >
-                                <Icon name={item.isVisible === false ? 'visibility' : 'visibility_off'} size={14} />
+                                <Icon
+                                  name={item.isVisible === false ? 'visibility' : 'visibility_off'}
+                                  size={14}
+                                />
                                 <span>{item.isVisible === false ? 'Show' : 'Hide'}</span>
                               </button>
                             )}
@@ -660,7 +750,8 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
               {totalPages > 1 && (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                   <span className="t-label-sm text-muted tabular-nums">
-                    Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filteredItems.length)} of {filteredItems.length}
+                    Showing {(safePage - 1) * PAGE_SIZE + 1}–
+                    {Math.min(safePage * PAGE_SIZE, filteredItems.length)} of {filteredItems.length}
                   </span>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button
@@ -709,7 +800,7 @@ function ContentPanel({ user, maxUploadMb = 5, initialMode = '', onRefreshPublic
           const next = pendingMode;
           setPendingMode('');
           setIsDirty(false);
-          setMode(next);
+          applyModeSelection(next);
         }}
       />
     </div>

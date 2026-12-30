@@ -7,7 +7,6 @@ import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import bcrypt from 'bcryptjs';
 import {
-  EVENT_TYPES,
   findLatestPastEvent,
   findNextUpcomingEvent,
   findSpotlightEvent,
@@ -18,6 +17,7 @@ import {
   matchesEventFilter,
 } from '../../client/src/utils/eventUtils.js';
 import { createApp } from '../src/app.js';
+import { EVENT_TYPES } from '../src/config/contentSchema.js';
 import { validateProductionEnv } from '../src/config/env.js';
 import { buildSeedData } from '../src/data/seedData.js';
 import { createStore } from '../src/data/store.js';
@@ -1016,6 +1016,51 @@ describe('Angul Wushu Association API & RBAC', () => {
         body: { email: 'multi@angulwushu.org', password: 'WrongPassword!1' },
       });
       assert.equal(fifthFail.status, 429);
+
+      // 8. Unified server content-schema endpoint + schema-driven type & length validation
+      const unauthSchema = await request(qaCtx.baseUrl, '/api/admin/content-schema');
+      assert.equal(unauthSchema.status, 401);
+
+      const helperSchema = await request(qaCtx.baseUrl, '/api/admin/content-schema', {
+        cookie: helper.cookie,
+      });
+      assert.equal(helperSchema.status, 200);
+      assert.ok(Array.isArray(helperSchema.json.singletons));
+      assert.ok(Array.isArray(helperSchema.json.collections));
+      assert.ok(Array.isArray(helperSchema.json.uploadPermissions));
+
+      const tooLongFaq = await request(qaCtx.baseUrl, '/api/content/faqs', {
+        method: 'POST',
+        cookie: assoc.cookie,
+        body: { question: 'Q'.repeat(151), answer: 'Valid answer' },
+      });
+      assert.equal(tooLongFaq.status, 400);
+
+      const badNumberAch = await request(qaCtx.baseUrl, '/api/content/achievements', {
+        method: 'POST',
+        cookie: assoc.cookie,
+        body: { title: 'Test Open', level: 'State', year: 'not-a-year' },
+      });
+      assert.equal(badNumberAch.status, 400);
+
+      const badBooleanEvent = await request(qaCtx.baseUrl, '/api/content/events', {
+        method: 'POST',
+        cookie: assoc.cookie,
+        body: {
+          title: 'Type Test Event',
+          iso: '2027-07-01',
+          venue: 'Angul',
+          featuredSpotlight: 'yes',
+        },
+      });
+      assert.equal(badBooleanEvent.status, 400);
+
+      const badListSingleton = await request(qaCtx.baseUrl, '/api/content/singletons/aboutCommunity', {
+        method: 'PUT',
+        cookie: assoc.cookie,
+        body: { pillars: 'not-an-array' },
+      });
+      assert.equal(badListSingleton.status, 400);
     } finally {
       await new Promise((resolve) => qaCtx.server.close(resolve));
     }

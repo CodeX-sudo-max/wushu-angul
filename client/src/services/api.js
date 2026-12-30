@@ -51,6 +51,7 @@ export const api = {
     }),
 
   getAdminSummary: () => request('/api/admin/summary'),
+  getContentSchema: () => request('/api/admin/content-schema'),
 
   getSingleton: (key) => request(`/api/content/singletons/${key}`),
   updateSingleton: (key, body) => request(`/api/content/singletons/${key}`, { method: 'PUT', body }),

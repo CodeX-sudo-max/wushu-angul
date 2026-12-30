@@ -1,5 +1,3 @@
-export const EVENT_TYPES = ['Tournament', 'Selection Trials', 'Seminars', 'Workshop', 'Other'];
-
 export function pad2(n) {
   return n < 10 ? `0${n}` : String(n);
 }

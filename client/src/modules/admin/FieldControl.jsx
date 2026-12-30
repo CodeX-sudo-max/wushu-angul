@@ -12,13 +12,15 @@ function FieldControl({ field, value, onChange, canUpload, maxUploadMb = 5 }) {
     if (!file) return;
 
     setUploadError('');
+    const isImageUpload = field.type === 'upload' && field.uploadKind !== 'document';
+    const isDocUpload = field.type === 'upload' && field.uploadKind === 'document';
     const allowedImages = ['image/jpeg', 'image/png', 'image/webp'];
     const allowedDocs = ['application/pdf'];
-    const allowed = kind === 'image' ? allowedImages : kind === 'document' ? allowedDocs : [...allowedImages, ...allowedDocs];
+    const allowed = isImageUpload ? allowedImages : isDocUpload ? allowedDocs : [...allowedImages, ...allowedDocs];
 
     if (!allowed.includes(file.type)) {
       setUploadError(
-        kind === 'image'
+        isImageUpload
           ? 'Please select a valid JPG, PNG, or WebP image.'
           : 'Please select a valid PDF document.',
       );
@@ -61,7 +63,7 @@ function FieldControl({ field, value, onChange, canUpload, maxUploadMb = 5 }) {
       try {
         await api.deleteUpload({
           url: current,
-          resourceType: field.type === 'document' ? 'raw' : 'image',
+          resourceType: field.uploadKind === 'document' ? 'raw' : 'image',
         });
       } catch {
         // Keep form cleared even if remote cleanup is unavailable
@@ -185,7 +187,7 @@ function FieldControl({ field, value, onChange, canUpload, maxUploadMb = 5 }) {
             </option>
           ))}
         </select>
-      ) : field.type === 'checkbox' ? (
+      ) : field.type === 'boolean' ? (
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', minHeight: 40 }}>
           <input
             type="checkbox"
@@ -194,13 +196,13 @@ function FieldControl({ field, value, onChange, canUpload, maxUploadMb = 5 }) {
           />
           <span className="t-body-md">{field.checkboxLabel || 'Enabled'}</span>
         </label>
-      ) : field.type === 'image' ? (
+      ) : field.type === 'upload' && field.uploadKind !== 'document' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <input
               type="text"
               required={field.required}
-              maxLength={400}
+              maxLength={field.maxLength || 400}
               value={value ?? ''}
               onChange={(e) => onChange(e.target.value)}
               placeholder="/images/... or upload via Cloudinary/local"
@@ -250,13 +252,13 @@ function FieldControl({ field, value, onChange, canUpload, maxUploadMb = 5 }) {
           )}
           {uploadError && <span className="field-error">{uploadError}</span>}
         </div>
-      ) : field.type === 'document' || field.type === 'upload' ? (
+      ) : field.type === 'upload' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <input
               type="text"
               required={field.required}
-              maxLength={400}
+              maxLength={field.maxLength || 400}
               value={value ?? ''}
               onChange={(e) => onChange(e.target.value)}
               placeholder="https://... or upload PDF circular"
@@ -296,7 +298,7 @@ function FieldControl({ field, value, onChange, canUpload, maxUploadMb = 5 }) {
               ? 'number'
               : field.type === 'date'
                 ? 'date'
-                : field.type === 'email'
+                : field.format === 'email'
                   ? 'email'
                   : 'text'
           }

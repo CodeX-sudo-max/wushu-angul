@@ -1,6 +1,11 @@
 import crypto from 'node:crypto';
 import express from 'express';
 import {
+  COLLECTION_PREFIXES,
+  UPLOAD_PERMISSIONS,
+  getClientContentSchema,
+} from '../../config/contentSchema.js';
+import {
   ALL_PERMISSIONS,
   PERMISSION_CATALOG,
   PERMISSION_SCREENS,
@@ -28,29 +33,6 @@ const ALLOWED_FONTS = new Set([
   'Montserrat',
 ]);
 
-export const UPLOAD_PERMISSIONS = [
-  'gallery.create',
-  'gallery.edit',
-  'media.create',
-  'media.edit',
-  'announcements.create',
-  'announcements.edit',
-  'events.create',
-  'events.edit',
-  'spotlight.edit',
-  'dojos.create',
-  'dojos.edit',
-  'coaches.create',
-  'coaches.edit',
-  'members.create',
-  'members.edit',
-  'affiliations.create',
-  'affiliations.edit',
-  'about.edit',
-  'home.edit',
-  'look.edit',
-];
-
 function getCombinedRolePermissions(roles = []) {
   return [...new Set(roles.flatMap((r) => r.permissions || []))];
 }
@@ -71,25 +53,9 @@ function isProtectedPlatformAdminUser(user) {
 export function createAdminRouter({ store, sessionManager, auditService, uploadRateLimiter }) {
   const router = express.Router();
 
-  const COLLECTION_PREFIXES = {
-    homeButtons: 'buttons',
-    historyMilestones: 'history',
-    leadershipMembers: 'members',
-    testimonials: 'testimonials',
-    affiliations: 'affiliations',
-    announcements: 'announcements',
-    mediaCoverage: 'media',
-    events: 'events',
-    galleryAlbums: 'gallery',
-    galleryPhotos: 'gallery',
-    galleryVideos: 'gallery',
-    achievements: 'achievements',
-    dojos: 'dojos',
-    coaches: 'coaches',
-    whyTrainPillars: 'pillars',
-    faqs: 'faqs',
-    enquiryOptions: 'enquiries',
-  };
+  router.get('/content-schema', requireAuth, (req, res) => {
+    res.json(getClientContentSchema());
+  });
 
   router.get('/summary', requireAuth, async (req, res, next) => {
     try {

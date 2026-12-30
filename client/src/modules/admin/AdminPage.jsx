@@ -7,8 +7,8 @@ import MessagesPanel from './MessagesPanel.jsx';
 import { AuditPanel, SettingsPanel } from './SettingsAuditPanel.jsx';
 import { RolesPanel, UsersPanel } from './UsersRolesPanel.jsx';
 import {
-  COLLECTION_SCHEMAS,
-  SINGLETON_SCHEMAS,
+  getPermittedCollections,
+  getPermittedSingletons,
   hasAnyPermission,
   hasPermission,
 } from './cmsConfig.js';
@@ -38,6 +38,7 @@ function AdminPage({
   const [contentSection, setContentSection] = useState('');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [summary, setSummary] = useState(null);
+  const [contentSchema, setContentSchema] = useState(null);
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -48,20 +49,21 @@ function AdminPage({
   useEffect(() => {
     if (!user) return undefined;
     let active = true;
-    api
-      .getAdminSummary()
-      .then((res) => {
-        if (active) setSummary(res);
-      })
-      .catch(() => {
-        // Optional summary stats fallback
-      });
+    Promise.all([
+      api.getAdminSummary().catch(() => null),
+      api.getContentSchema().catch(() => null),
+    ]).then(([sumRes, schemaRes]) => {
+      if (!active) return;
+      if (sumRes) setSummary(sumRes);
+      if (schemaRes) setContentSchema(schemaRes);
+    });
     return () => {
       active = false;
     };
   }, [user, tab]);
 
   const activeSummary = user ? summary : null;
+  const activeSchema = user ? contentSchema : null;
 
   if (!user) {
     return (
@@ -81,10 +83,8 @@ function AdminPage({
     );
   }
 
-  const permittedSingletons = SINGLETON_SCHEMAS.filter((s) => hasPermission(user, s.viewPerm));
-  const permittedCollections = COLLECTION_SCHEMAS.filter((c) =>
-    hasPermission(user, `${c.prefix}.view`),
-  );
+  const permittedSingletons = getPermittedSingletons(activeSchema, user);
+  const permittedCollections = getPermittedCollections(activeSchema, user);
   const hasContentAccess = permittedSingletons.length > 0 || permittedCollections.length > 0;
   const hasSettingsAccess = hasAnyPermission(user, [
     'look.view',
@@ -382,6 +382,7 @@ function AdminPage({
             <ContentPanel
               key={contentSection || 'default'}
               user={user}
+              contentSchema={activeSchema}
               maxUploadMb={settings?.maxUploadMb || 5}
               initialMode={contentSection}
               onRefreshPublic={onRefreshPublic}
