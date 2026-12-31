@@ -6,8 +6,9 @@
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
     "lint": "npm --prefix client run lint",
+    "check:size": "node scripts/check-file-size.js",
     "test": "npm --prefix server test && npm --prefix client test",
     "build": "npm --prefix client run build",
-    "ci": "npm run lint && npm test && npm run build"
+    "ci": "npm run lint && npm run check:size && npm test && npm run build"
   }
 }

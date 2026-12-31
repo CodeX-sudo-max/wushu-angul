@@ -1,0 +1,342 @@
+﻿/* Stitch Design System & Component Styles â€” Angul Wushu Association */
+
+.site-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface);
+  color: var(--on-surface);
+}
+
+.page-container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-left: var(--page-margin);
+  padding-right: var(--page-margin);
+}
+
+.page-container--narrow-5xl {
+  max-width: 1024px;
+}
+
+.page-container--narrow-4xl {
+  max-width: 896px;
+}
+
+.section-py {
+  padding-top: var(--section-pad);
+  padding-bottom: var(--section-pad);
+}
+
+/* Typography Tokens */
+.t-display {
+  margin: 0;
+  font-size: 52px;
+  line-height: 60px;
+  letter-spacing: -0.5px;
+  font-weight: 800;
+}
+
+.t-headline-lg {
+  margin: 0;
+  font-size: 36px;
+  line-height: 42px;
+  letter-spacing: -0.25px;
+  font-weight: 700;
+}
+
+.t-headline-md {
+  margin: 0;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 700;
+}
+
+.t-title-lg {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.t-title-md {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.t-body-lg {
+  font-size: 16px;
+  line-height: 26px;
+  font-weight: 400;
+}
+
+.t-body-md {
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+}
+
+.t-label-lg {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  font-weight: 600;
+}
+
+.t-label-md {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 600;
+}
+
+.t-label-sm {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .t-display {
+    font-size: 32px;
+    line-height: 38px;
+    letter-spacing: -0.25px;
+  }
+  .t-headline-lg {
+    font-size: 28px;
+    line-height: 34px;
+    letter-spacing: 0;
+  }
+}
+
+.text-highlight {
+  color: var(--highlight-text);
+}
+
+.text-orange {
+  color: var(--brand-orange);
+}
+
+.text-muted {
+  color: var(--on-surface-variant);
+}
+
+/* Badges / Pills */
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 16px;
+  border-radius: var(--radius-full);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border: 1px solid color-mix(in srgb, var(--brand-orange) 45%, transparent);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.pill-badge--solid {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out, transform 120ms ease-out;
+}
+
+.btn--primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  padding: 0 24px;
+  height: 44px;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--brand-orange);
+}
+
+.btn--sm {
+  height: 40px;
+  padding: 0 18px;
+}
+
+.btn--xs {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+
+.btn--secondary {
+  background: var(--secondary);
+  color: var(--on-secondary);
+  border-color: var(--outline);
+  padding: 0 24px;
+  height: 44px;
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background: var(--surface-high);
+  color: var(--on-surface);
+  border-color: var(--brand-orange);
+}
+
+.btn--surface {
+  background: var(--surface-container);
+  color: var(--on-surface);
+  border-color: var(--outline);
+  padding: 0 20px;
+  height: 44px;
+}
+
+.btn--surface:hover:not(:disabled) {
+  border-color: var(--brand-orange);
+  background: var(--surface-high);
+}
+
+.btn--icon {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: var(--surface-container);
+  color: var(--on-surface);
+  border-color: var(--outline);
+}
+
+.btn--icon:hover:not(:disabled) {
+  border-color: var(--brand-orange);
+  background: var(--surface-high);
+}
+
+.btn--circle {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  border: 1px solid var(--outline);
+}
+
+.btn--circle:hover:not(:disabled) {
+  border-color: var(--brand-orange);
+  color: var(--brand-orange);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Form Controls */
+.field-label {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 600;
+  color: var(--on-surface);
+  margin-bottom: 6px;
+}
+
+.field-input,
+.field-select,
+.field-textarea {
+  width: 100%;
+  border-radius: var(--radius-md);
+  background: var(--surface-low);
+  color: var(--on-surface);
+  border: 1px solid var(--outline);
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 22px;
+  transition: border-color 120ms ease-out;
+}
+
+html.dark .field-input,
+html.dark .field-select,
+html.dark .field-textarea {
+  background: var(--surface-container);
+}
+
+.field-input:focus,
+.field-select:focus,
+.field-textarea:focus {
+  outline: none;
+  border-color: var(--brand-orange);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-orange) 25%, transparent);
+}
+
+.field-input--invalid,
+html.dark .field-input--invalid {
+  border-color: #dc2626;
+}
+
+.field-input--invalid:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.22);
+}
+
+.field-error {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+  color: #b91c1c;
+}
+
+html.dark .field-error {
+  color: #f87171;
+}
+
+.form-banner {
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.form-banner--success {
+  background: rgba(22, 163, 74, 0.1);
+  border: 1px solid rgba(22, 163, 74, 0.45);
+  color: #166534;
+}
+
+html.dark .form-banner--success {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #86efac;
+}
+
+.form-banner--error {
+  background: rgba(220, 38, 38, 0.1);
+  border: 1px solid rgba(220, 38, 38, 0.45);
+  color: #991b1b;
+}
+
+html.dark .form-banner--error {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+}
+

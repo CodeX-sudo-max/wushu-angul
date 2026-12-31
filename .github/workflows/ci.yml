@@ -29,6 +29,10 @@ jobs:
       - name: Install client dependencies
         run: npm ci
 
+      - name: Check source file line limits
+        working-directory: .
+        run: node scripts/check-file-size.js
+
       - name: Run client lint
         run: npm run lint
 
