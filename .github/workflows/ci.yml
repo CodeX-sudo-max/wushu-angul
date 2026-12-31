@@ -32,6 +32,9 @@ jobs:
       - name: Run client lint
         run: npm run lint
 
+      - name: Run client tests
+        run: npm test
+
       - name: Build client
         run: npm run build
 
