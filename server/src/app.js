@@ -8,10 +8,15 @@ import { defaultStore } from './data/store.js';
 import { createSessionManager } from './middleware/auth.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { createRateLimiter } from './middleware/rateLimit.js';
-import { createAdminRouter } from './modules/admin/router.js';
+import { createAuditRoutes } from './modules/audit/routes.js';
 import { createAuthRouter } from './modules/auth/router.js';
 import { createContentRouter } from './modules/content/router.js';
+import { createMessagesRoutes } from './modules/messages/routes.js';
 import { createPublicRouter } from './modules/public/router.js';
+import { createRolesRoutes } from './modules/roles/routes.js';
+import { createSettingsRoutes } from './modules/settings/routes.js';
+import { createUploadsRoutes } from './modules/uploads/routes.js';
+import { createUsersRoutes } from './modules/users/routes.js';
 import healthRouter from './routes/health.js';
 import { createAuditService } from './services/auditService.js';
 
@@ -69,10 +74,12 @@ export function createApp(options = {}) {
   );
   app.use('/api/public', createPublicRouter({ store, auditService, formRateLimiter }));
   app.use('/api/content', createContentRouter({ store, auditService }));
-  app.use(
-    '/api/admin',
-    createAdminRouter({ store, sessionManager, auditService, uploadRateLimiter }),
-  );
+  app.use('/api/admin', createMessagesRoutes({ store, auditService }));
+  app.use('/api/admin', createUsersRoutes({ store, sessionManager, auditService }));
+  app.use('/api/admin', createRolesRoutes({ store, auditService }));
+  app.use('/api/admin', createSettingsRoutes({ store, auditService }));
+  app.use('/api/admin', createAuditRoutes({ auditService }));
+  app.use('/api/admin', createUploadsRoutes({ store, auditService, uploadRateLimiter }));
 
   // Serve built frontend in production on the same origin (SOP Field Notes: Safari/iPhone cookie fix)
   const clientDist = path.resolve(__dirname, '..', '..', 'client', 'dist');
