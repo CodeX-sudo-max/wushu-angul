@@ -1,10 +1,20 @@
 import { useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { api } from '../../services/api.js';
+import ListFieldControl from './ListFieldControl.jsx';
 
-function FieldControl({ field, value, onChange, canUpload, maxUploadMb = 5 }) {
+function FieldControl({
+  field,
+  value,
+  onChange,
+  canUpload,
+  maxUploadMb = 5,
+  relatedCollections = {},
+  onRetryRelated,
+}) {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const inputId = `field-${field.name}`;
 
   async function handleFilePick(e, kind) {
     const file = e.target.files?.[0];
@@ -16,7 +26,11 @@ function FieldControl({ field, value, onChange, canUpload, maxUploadMb = 5 }) {
     const isDocUpload = field.type === 'upload' && field.uploadKind === 'document';
     const allowedImages = ['image/jpeg', 'image/png', 'image/webp'];
     const allowedDocs = ['application/pdf'];
-    const allowed = isImageUpload ? allowedImages : isDocUpload ? allowedDocs : [...allowedImages, ...allowedDocs];
+    const allowed = isImageUpload
+      ? allowedImages
+      : isDocUpload
+        ? allowedDocs
+        : [...allowedImages, ...allowedDocs];
 
     if (!allowed.includes(file.type)) {
       setUploadError(
@@ -72,90 +86,17 @@ function FieldControl({ field, value, onChange, canUpload, maxUploadMb = 5 }) {
   }
 
   if (field.type === 'list') {
-    const rows = Array.isArray(value) ? value : [];
-    const subFields = field.itemFields || [];
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <label className="field-label" style={{ margin: 0 }}>{field.label}</label>
-          <button
-            type="button"
-            className="btn btn--surface btn--xs"
-            onClick={() => {
-              const blank = {};
-              subFields.forEach((sf) => {
-                blank[sf.name] = '';
-              });
-              onChange([...rows, blank]);
-            }}
-          >
-            <Icon name="add" size={14} />
-            <span>Add Row</span>
-          </button>
-        </div>
-
-        {rows.length === 0 ? (
-          <p className="t-label-sm text-muted" style={{ margin: 0 }}>
-            No entries added yet.
-          </p>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {rows.map((row, idx) => (
-              <div
-                key={idx}
-                style={{
-                  padding: 10,
-                  borderRadius: 8,
-                  border: '1px solid var(--outline)',
-                  background: 'var(--surface)',
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-                  gap: 8,
-                  alignItems: 'end',
-                }}
-              >
-                {subFields.map((sf) => (
-                  <div key={sf.name}>
-                    <label className="field-label" style={{ fontSize: 11 }}>{sf.label}</label>
-                    <input
-                      type="text"
-                      maxLength={sf.maxLength}
-                      value={row?.[sf.name] ?? ''}
-                      onChange={(e) => {
-                        const copy = rows.map((r, rIdx) =>
-                          rIdx === idx ? { ...r, [sf.name]: e.target.value } : r,
-                        );
-                        onChange(copy);
-                      }}
-                      className="field-input"
-                    />
-                  </div>
-                ))}
-                <div>
-                  <button
-                    type="button"
-                    className="btn btn--surface btn--xs"
-                    aria-label={`Remove row ${idx + 1}`}
-                    onClick={() => onChange(rows.filter((_, rIdx) => rIdx !== idx))}
-                  >
-                    <Icon name="delete" size={14} />
-                    <span>Remove</span>
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    );
+    return <ListFieldControl field={field} value={value} onChange={onChange} />;
   }
 
   const strLen = typeof value === 'string' ? value.length : 0;
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-        <label className="field-label">
+      <div
+        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}
+      >
+        <label htmlFor={inputId} className="field-label">
           {field.label}
           {field.required && <span className="text-orange"> *</span>}
         </label>
@@ -168,6 +109,7 @@ function FieldControl({ field, value, onChange, canUpload, maxUploadMb = 5 }) {
 
       {field.type === 'textarea' ? (
         <textarea
+          id={inputId}
           rows={3}
           required={field.required}
           maxLength={field.maxLength}
@@ -175,21 +117,95 @@ function FieldControl({ field, value, onChange, canUpload, maxUploadMb = 5 }) {
           onChange={(e) => onChange(e.target.value)}
           className="field-textarea"
         />
+      ) : field.type === 'select' && field.optionsCollection ? (
+        (() => {
+          const rel = relatedCollections?.[field.optionsCollection] || {};
+          const options = rel.items || [];
+          const hasMissingValue =
+            Boolean(value) &&
+            !rel.loading &&
+            !rel.error &&
+            !options.some((opt) => opt.id === value);
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <select
+                id={inputId}
+                value={value ?? ''}
+                disabled={Boolean(rel.loading) && options.length === 0}
+                onChange={(e) => onChange(e.target.value)}
+                className="field-select"
+              >
+                <option value="">
+                  {rel.loading && options.length === 0
+                    ? 'Loading albums...'
+                    : options.length === 0
+                      ? 'None (No albums available)'
+                      : 'None (No linked album)'}
+                </option>
+                {hasMissingValue && (
+                  <option value={value} disabled>
+                    Unavailable album ({value})
+                  </option>
+                )}
+                {options.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.title || opt.label || opt.name || opt.id}
+                  </option>
+                ))}
+              </select>
+              {rel.loading && <span className="t-label-sm text-muted">Loading albums...</span>}
+              {rel.error && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span className="field-error">Failed to load albums: {rel.error}</span>
+                  {onRetryRelated && (
+                    <button
+                      type="button"
+                      className="btn btn--surface btn--xs"
+                      onClick={() => onRetryRelated(field.optionsCollection)}
+                    >
+                      Retry
+                    </button>
+                  )}
+                </div>
+              )}
+              {!rel.loading && !rel.error && options.length === 0 && (
+                <span className="t-label-sm text-muted">
+                  No albums available yet. Create one in Gallery — Albums or leave unlinked.
+                </span>
+              )}
+              {hasMissingValue && (
+                <span className="field-error">
+                  Selected album is no longer available. Choose a valid album or None.
+                </span>
+              )}
+            </div>
+          );
+        })()
       ) : field.type === 'select' ? (
         <select
+          id={inputId}
           value={value ?? field.options?.[0] ?? ''}
           onChange={(e) => onChange(e.target.value)}
           className="field-select"
         >
           {(field.options || []).map((opt) => (
             <option key={opt} value={opt}>
-              {opt}
+              {field.optionLabels?.[opt] || opt}
             </option>
           ))}
         </select>
       ) : field.type === 'boolean' ? (
-        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', minHeight: 40 }}>
+        <label
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            cursor: 'pointer',
+            minHeight: 40,
+          }}
+        >
           <input
+            id={inputId}
             type="checkbox"
             checked={Boolean(value)}
             onChange={(e) => onChange(e.target.checked)}
@@ -200,6 +216,7 @@ function FieldControl({ field, value, onChange, canUpload, maxUploadMb = 5 }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <input
+              id={inputId}
               type="text"
               required={field.required}
               maxLength={field.maxLength || 400}
@@ -256,6 +273,7 @@ function FieldControl({ field, value, onChange, canUpload, maxUploadMb = 5 }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <input
+              id={inputId}
               type="text"
               required={field.required}
               maxLength={field.maxLength || 400}
@@ -293,6 +311,7 @@ function FieldControl({ field, value, onChange, canUpload, maxUploadMb = 5 }) {
         </div>
       ) : (
         <input
+          id={inputId}
           type={
             field.type === 'number'
               ? 'number'

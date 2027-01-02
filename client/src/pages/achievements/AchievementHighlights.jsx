@@ -1,4 +1,5 @@
 import Icon from '../../components/Icon.jsx';
+import { formatDisplayDate } from '../../utils/dateUtils.js';
 
 /**
  * Championship spotlight banner with medal breakdown and featured medalists.
@@ -26,8 +27,13 @@ function AchievementHighlights({ spotlight, totalSpotlightMedals, hasSpotlight }
       ) : (
         <article className="surface-card surface-card--accent" style={{ padding: 28 }}>
           <div className="grid-12" style={{ alignItems: 'center' }}>
-            <div className="col-span-5" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ borderRadius: 8, overflow: 'hidden', border: '1px solid var(--outline)' }}>
+            <div
+              className="col-span-5"
+              style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+            >
+              <div
+                style={{ borderRadius: 8, overflow: 'hidden', border: '1px solid var(--outline)' }}
+              >
                 <img
                   src={spotlight.photo || '/images/achievements_page_background.webp'}
                   alt={spotlight.photoCaption || spotlight.eventTitle}
@@ -42,13 +48,20 @@ function AchievementHighlights({ spotlight, totalSpotlightMedals, hasSpotlight }
               </p>
             </div>
 
-            <div className="col-span-7" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <div
+              className="col-span-7"
+              style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
+            >
               <div>
-                <span className="t-headline-lg text-highlight tabular-nums" style={{ display: 'block' }}>
+                <span
+                  className="t-headline-lg text-highlight tabular-nums"
+                  style={{ display: 'block' }}
+                >
                   {totalSpotlightMedals} MEDALS
                 </span>
                 <span className="t-title-md" style={{ textTransform: 'uppercase' }}>
-                  {spotlight.goldCount} GOLD, {spotlight.silverCount} SILVER AND {spotlight.bronzeCount} BRONZE
+                  {spotlight.goldCount} GOLD, {spotlight.silverCount} SILVER AND{' '}
+                  {spotlight.bronzeCount} BRONZE
                 </span>
               </div>
 
@@ -72,7 +85,9 @@ function AchievementHighlights({ spotlight, totalSpotlightMedals, hasSpotlight }
                   <span className="t-label-md text-highlight" style={{ display: 'block' }}>
                     Date:
                   </span>
-                  <span className="t-body-md tabular-nums">{spotlight.eventDates}</span>
+                  <span className="t-body-md tabular-nums">
+                    {formatDisplayDate(spotlight.eventDates)}
+                  </span>
                 </div>
                 <div>
                   <span className="t-label-md text-highlight" style={{ display: 'block' }}>
@@ -152,12 +167,14 @@ function AchievementHighlights({ spotlight, totalSpotlightMedals, hasSpotlight }
                 className="stats-grid-3"
                 style={{ paddingTop: 12, borderTop: '1px solid var(--outline)' }}
               >
-                {(spotlight.medalists || []).map((m) => (
-                  <div key={m.name}>
+                {(spotlight.medalists || []).map((m, idx) => (
+                  <div key={m.name || idx}>
                     <span className="t-label-md" style={{ display: 'block' }}>
                       {m.name}
                     </span>
-                    <span className="t-label-md text-muted">{m.detail}</span>
+                    <span className="t-label-md text-muted">
+                      {[m.medal, m.event].filter(Boolean).join(' • ')}
+                    </span>
                   </div>
                 ))}
                 <div>
@@ -166,7 +183,9 @@ function AchievementHighlights({ spotlight, totalSpotlightMedals, hasSpotlight }
                       <span className="t-label-md text-highlight" style={{ display: 'block' }}>
                         Contingent:
                       </span>
-                      <span className="t-label-md text-muted tabular-nums">{spotlight.contingent}</span>
+                      <span className="t-label-md text-muted tabular-nums">
+                        {spotlight.contingent}
+                      </span>
                     </>
                   )}
                 </div>

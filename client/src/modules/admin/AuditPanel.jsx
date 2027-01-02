@@ -43,11 +43,15 @@ export function AuditPanel() {
           Append-Only Audit Log
         </h2>
         <p className="t-body-md text-muted" style={{ margin: '4px 0 0' }}>
-          Permanent immutable record of logins, content updates, permission changes, and visitor submissions.
+          Permanent immutable record of logins, content updates, permission changes, and visitor
+          submissions.
         </p>
       </div>
 
-      <form onSubmit={load} style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+      <form
+        onSubmit={load}
+        style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}
+      >
         <input
           value={actor}
           onChange={(e) => setActor(e.target.value)}
@@ -100,7 +104,9 @@ export function AuditPanel() {
           <tbody>
             {logs.length === 0 ? (
               <tr>
-                <td colSpan={6} className="text-muted">No matching audit entries recorded.</td>
+                <td colSpan={6} className="text-muted">
+                  No matching audit entries recorded.
+                </td>
               </tr>
             ) : (
               logs.map((log) => {

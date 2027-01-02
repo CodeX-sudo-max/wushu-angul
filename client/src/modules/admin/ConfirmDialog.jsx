@@ -35,8 +35,18 @@ function ConfirmDialog({
         if (e.target === e.currentTarget && !busy) onCancel();
       }}
     >
-      <div className="modal-panel modal-panel--sm" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+      <div
+        className="modal-panel modal-panel--sm"
+        style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: 12,
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Icon name={danger ? 'warning' : 'check'} size={22} className="text-highlight" />
             <h2 id="confirm-dialog-title" className="t-title-lg" style={{ margin: 0 }}>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { formatDisplayDate } from '../../utils/dateUtils.js';
 import {
   findLatestPastEvent,
   findNextUpcomingEvent,
@@ -119,13 +120,17 @@ function EventsPage({ data }) {
   function applyFilter() {
     let next = { mode: 'none', badge: '' };
     if (draftMode === 'on' && draftOnDate) {
-      next = { mode: 'on', onDate: draftOnDate, badge: `On: ${draftOnDate}` };
+      next = {
+        mode: 'on',
+        onDate: draftOnDate,
+        badge: `On: ${formatDisplayDate(draftOnDate)}`,
+      };
     } else if (draftMode === 'range') {
       next = {
         mode: 'range',
         fromDate: draftFromDate,
         toDate: draftToDate,
-        badge: `${draftFromDate || 'Start'} to ${draftToDate || 'End'}`,
+        badge: `${draftFromDate ? formatDisplayDate(draftFromDate) : 'Start'} to ${draftToDate ? formatDisplayDate(draftToDate) : 'End'}`,
       };
     } else if (draftMode === 'year' && draftYear) {
       next = { mode: 'year', year: draftYear.trim(), badge: `Year: ${draftYear.trim()}` };
@@ -190,7 +195,8 @@ function EventsPage({ data }) {
               EVENTS &amp; <span className="text-highlight">TOURNAMENTS</span>
             </h1>
             <p className="t-body-lg" style={{ margin: 0, maxWidth: 640 }}>
-              Explore upcoming championships, selection trials, and multi-category sub-events organized and represented by Wushu Association of Angul.
+              Explore upcoming championships, selection trials, and multi-category sub-events
+              organized and represented by Wushu Association of Angul.
             </p>
 
             <div className="filter-pills" role="group" aria-label="Event category filters">
@@ -230,7 +236,8 @@ function EventsPage({ data }) {
                 EVENT CALENDAR
               </h2>
               <p className="t-body-md text-muted" style={{ margin: '4px 0 0' }}>
-                Days marked in color have scheduled events. Click any highlighted day on the calendar to view that day&apos;s event.
+                Days marked in color have scheduled events. Click any highlighted day on the
+                calendar to view that day&apos;s event.
               </p>
             </div>
 
@@ -262,7 +269,8 @@ function EventsPage({ data }) {
                 NO EVENTS SCHEDULED YET
               </h3>
               <p className="t-body-md text-muted" style={{ margin: '8px 0 0' }}>
-                No tournaments, selection trials, or seminars have been published yet. Check back soon for upcoming schedules.
+                No tournaments, selection trials, or seminars have been published yet. Check back
+                soon for upcoming schedules.
               </p>
             </div>
           ) : (

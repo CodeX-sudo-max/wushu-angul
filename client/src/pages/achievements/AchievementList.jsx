@@ -20,7 +20,10 @@ function AchievementList({
   onToggleRow,
 }) {
   return (
-    <section id="archive" className="page-container page-container--narrow-5xl section-py section-border-top">
+    <section
+      id="archive"
+      className="page-container page-container--narrow-5xl section-py section-border-top"
+    >
       <div style={{ textAlign: 'center', marginBottom: 28 }}>
         <span className="t-label-sm text-highlight" style={{ textTransform: 'uppercase' }}>
           04/ CHAMPIONSHIP ARCHIVE
@@ -31,7 +34,12 @@ function AchievementList({
       </div>
 
       {archive.length > 0 && (
-        <div className="filter-pills" style={{ marginBottom: 28 }} role="tablist" aria-label="Filter championship results">
+        <div
+          className="filter-pills"
+          style={{ marginBottom: 28 }}
+          role="tablist"
+          aria-label="Filter championship results"
+        >
           {ARCHIVE_FILTERS.map((f) => (
             <button
               key={f.id}
@@ -58,7 +66,11 @@ function AchievementList({
           {visibleArchive.map((row) => {
             const isOpen = Boolean(expandedRows[row.id]);
             return (
-              <article key={row.id} className="surface-card" style={{ padding: 0, overflow: 'hidden' }}>
+              <article
+                key={row.id}
+                className="surface-card"
+                style={{ padding: 0, overflow: 'hidden' }}
+              >
                 <div
                   style={{
                     padding: 20,
@@ -69,7 +81,15 @@ function AchievementList({
                     gap: 16,
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 16, flex: 1, minWidth: 240 }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 16,
+                      flex: 1,
+                      minWidth: 240,
+                    }}
+                  >
                     <span className="pill-badge tabular-nums">{row.year}</span>
                     <div>
                       <h3 className="t-title-md" style={{ textTransform: 'uppercase' }}>
@@ -103,12 +123,9 @@ function AchievementList({
                       gap: 24,
                     }}
                   >
-                    {(row.details || []).map((d) => (
-                      <div key={d.label}>
-                        <span className="t-label-md text-highlight" style={{ display: 'block' }}>
-                          {d.label}
-                        </span>
-                        <span className="t-body-md">{d.value}</span>
+                    {(row.details || []).map((d, idx) => (
+                      <div key={`${idx}-${d}`}>
+                        <span className="t-body-md">{d}</span>
                       </div>
                     ))}
                   </div>

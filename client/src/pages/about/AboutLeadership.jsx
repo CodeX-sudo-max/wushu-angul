@@ -62,7 +62,8 @@ function AboutLeadership({ members, tier1, tier2, tier3 }) {
         {members.length === 0 ? (
           <div className="org-card" style={{ justifyContent: 'center' }}>
             <p className="t-body-md text-muted" style={{ margin: 0 }}>
-              Office-bearer and committee profiles will be published here once confirmed by the association.
+              Office-bearer and committee profiles will be published here once confirmed by the
+              association.
             </p>
           </div>
         ) : (

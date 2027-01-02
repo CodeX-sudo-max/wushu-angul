@@ -13,7 +13,11 @@ export function UserCreateForm({
   onSubmit,
 }) {
   return (
-    <form onSubmit={onSubmit} className="surface-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <form
+      onSubmit={onSubmit}
+      className="surface-card"
+      style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+    >
       <div>
         <h2 className="t-headline-md" style={{ textTransform: 'uppercase', margin: 0 }}>
           Create Staff / Admin Account
@@ -25,11 +29,22 @@ export function UserCreateForm({
       <div className="grid-2" style={{ gap: 12 }}>
         <div>
           <label className="field-label">Full Name</label>
-          <input required value={name} onChange={(e) => onNameChange(e.target.value)} className="field-input" />
+          <input
+            required
+            value={name}
+            onChange={(e) => onNameChange(e.target.value)}
+            className="field-input"
+          />
         </div>
         <div>
           <label className="field-label">Email Address</label>
-          <input type="email" required value={email} onChange={(e) => onEmailChange(e.target.value)} className="field-input" />
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => onEmailChange(e.target.value)}
+            className="field-input"
+          />
         </div>
         <div>
           <label className="field-label">Initial Password</label>
@@ -47,7 +62,16 @@ export function UserCreateForm({
           <label className="field-label">Assigned Roles (Multi-select)</label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 4 }}>
             {assignableRoles.map((r) => (
-              <label key={r.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer' }}>
+              <label
+                key={r.id}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  fontSize: 13,
+                  cursor: 'pointer',
+                }}
+              >
                 <input
                   type="checkbox"
                   checked={selectedRoleIds.includes(r.id)}
@@ -83,7 +107,12 @@ export function UserEditForm({
     <form
       onSubmit={onSave}
       className="surface-card"
-      style={{ border: '1px solid var(--brand-orange)', display: 'flex', flexDirection: 'column', gap: 14 }}
+      style={{
+        border: '1px solid var(--brand-orange)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 14,
+      }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h3 className="t-title-lg" style={{ margin: 0 }}>
@@ -97,7 +126,12 @@ export function UserEditForm({
       <div className="grid-2" style={{ gap: 12 }}>
         <div>
           <label className="field-label">Full Name</label>
-          <input required value={editName} onChange={(e) => onNameChange(e.target.value)} className="field-input" />
+          <input
+            required
+            value={editName}
+            onChange={(e) => onNameChange(e.target.value)}
+            className="field-input"
+          />
         </div>
         <div>
           <label className="field-label">Assigned Roles</label>
@@ -107,7 +141,13 @@ export function UserEditForm({
               return (
                 <label
                   key={r.id}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: locked ? 'not-allowed' : 'pointer' }}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    fontSize: 13,
+                    cursor: locked ? 'not-allowed' : 'pointer',
+                  }}
                 >
                   <input
                     type="checkbox"
@@ -124,7 +164,9 @@ export function UserEditForm({
       </div>
 
       <div style={{ display: 'flex', gap: 8 }}>
-        <button type="submit" className="btn btn--primary btn--xs">Save Changes</button>
+        <button type="submit" className="btn btn--primary btn--xs">
+          Save Changes
+        </button>
         <button type="button" className="btn btn--surface btn--xs" onClick={onCancel}>
           Cancel
         </button>

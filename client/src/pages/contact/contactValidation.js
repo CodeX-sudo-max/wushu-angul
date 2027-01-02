@@ -5,14 +5,21 @@ export const DIGITS_ONLY_REGEX = /^\d+$/;
 export const FIELD_MAX_LENGTHS = {
   fullName: 120,
   email: 160,
+  contactInfo: 160,
   phone: 10,
   dojoName: 160,
   dojoLocation: 240,
+  locality: 120,
   headCoach: 120,
   approxStudents: 6,
   socialLink: 300,
   subject: 160,
   message: 2000,
+};
+
+export const FIELD_MIN_LENGTHS = {
+  locality: 2,
+  phone: 10,
 };
 
 export function isFeatureDojoSelected(queryType, enquiryOptions) {
@@ -81,7 +88,11 @@ export function validateContactField(fieldName, values, includeFeatureDojo) {
       if (trimmed.length > FIELD_MAX_LENGTHS.socialLink) {
         return `Website / Social Link must be ${FIELD_MAX_LENGTHS.socialLink} characters or fewer.`;
       }
-      if (/^(?:javascript|vbscript|data):/i.test(trimmed)) {
+      if (
+        trimmed.startsWith('//') ||
+        trimmed.startsWith('/\\') ||
+        /^(?:javascript|vbscript|data):/i.test(trimmed)
+      ) {
         return 'Please enter a valid website or social link.';
       }
       return '';
@@ -97,6 +108,62 @@ export function validateContactField(fieldName, values, includeFeatureDojo) {
         return `Message must be ${FIELD_MAX_LENGTHS.message} characters or fewer.`;
       }
       return '';
+    default:
+      return '';
+  }
+}
+
+export function isValidFaqContact(rawValue) {
+  const trimmed = String(rawValue ?? '').trim();
+  if (!trimmed || trimmed.length > FIELD_MAX_LENGTHS.contactInfo) return false;
+  return EMAIL_REGEX.test(trimmed) || PHONE_10_REGEX.test(trimmed);
+}
+
+export function validateFaqField(fieldName, values) {
+  const trimmed = String(values?.[fieldName] ?? '').trim();
+  switch (fieldName) {
+    case 'fullName':
+      return validateContactField('fullName', values, false);
+    case 'contactInfo':
+      if (!trimmed) return 'Please enter your email address or 10-digit phone number.';
+      if (trimmed.length > FIELD_MAX_LENGTHS.contactInfo) {
+        return `Contact information must be ${FIELD_MAX_LENGTHS.contactInfo} characters or fewer.`;
+      }
+      if (!EMAIL_REGEX.test(trimmed) && !PHONE_10_REGEX.test(trimmed)) {
+        return 'Enter a valid email address or a 10-digit phone number.';
+      }
+      return '';
+    case 'message':
+      if (!trimmed) return 'Please enter your question.';
+      if (trimmed.length > FIELD_MAX_LENGTHS.message) {
+        return `Question must be ${FIELD_MAX_LENGTHS.message} characters or fewer.`;
+      }
+      return '';
+    default:
+      return '';
+  }
+}
+
+export function validateDojoEnquiryField(fieldName, values) {
+  const trimmed = String(values?.[fieldName] ?? '').trim();
+  switch (fieldName) {
+    case 'dojoName':
+      if (!trimmed) return 'Please enter your dojo or academy name.';
+      if (trimmed.length > FIELD_MAX_LENGTHS.dojoName) {
+        return `Dojo / Academy Name must be ${FIELD_MAX_LENGTHS.dojoName} characters or fewer.`;
+      }
+      return '';
+    case 'locality':
+      if (!trimmed) return 'Please enter your dojo locality.';
+      if (trimmed.length < FIELD_MIN_LENGTHS.locality) {
+        return `Locality must be at least ${FIELD_MIN_LENGTHS.locality} characters.`;
+      }
+      if (trimmed.length > FIELD_MAX_LENGTHS.locality) {
+        return `Locality must be ${FIELD_MAX_LENGTHS.locality} characters or fewer.`;
+      }
+      return '';
+    case 'phone':
+      return validateContactField('phone', values, false);
     default:
       return '';
   }

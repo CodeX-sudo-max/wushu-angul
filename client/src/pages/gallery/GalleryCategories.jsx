@@ -90,7 +90,9 @@ function GalleryCategories({ theme }) {
             CHAMPIONSHIP MOMENTS &amp; MEDIA ARCHIVE
           </p>
           <p className="t-body-lg" style={{ margin: 0, maxWidth: 640 }}>
-            Relive championship moments, training sessions, and media coverage from Wushu Association of Angul. Explore tournaments, routine demonstrations, combat bouts, and podium celebrations.
+            Relive championship moments, training sessions, and media coverage from Wushu
+            Association of Angul. Explore tournaments, routine demonstrations, combat bouts, and
+            podium celebrations.
           </p>
           <div
             className="t-body-md text-muted"

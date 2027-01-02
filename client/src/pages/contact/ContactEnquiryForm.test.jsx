@@ -25,7 +25,9 @@ describe('ContactEnquiryForm validation messages', () => {
     expect(screen.getByText('Please enter your 10-digit phone number.')).toBeTruthy();
     expect(screen.getByText('Please enter a subject.')).toBeTruthy();
     expect(screen.getByText('Please write your message.')).toBeTruthy();
-    expect(screen.getByText('Please fix the highlighted fields above before sending.')).toBeTruthy();
+    expect(
+      screen.getByText('Please fix the highlighted fields above before sending.'),
+    ).toBeTruthy();
     expect(submitSpy).not.toHaveBeenCalled();
   });
 
@@ -68,10 +70,14 @@ describe('ContactEnquiryForm validation messages', () => {
     expect(screen.queryByLabelText(/Dojo \/ Club Name/i)).toBeNull();
 
     fireEvent.change(screen.getByLabelText('Full Name'), { target: { value: 'Parent One' } });
-    fireEvent.change(screen.getByLabelText('Email Address'), { target: { value: 'p@example.com' } });
+    fireEvent.change(screen.getByLabelText('Email Address'), {
+      target: { value: 'p@example.com' },
+    });
     fireEvent.change(screen.getByLabelText('Phone Number'), { target: { value: '9876543210' } });
     fireEvent.change(screen.getByLabelText('Subject'), { target: { value: 'Admission' } });
-    fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'Need evening batch.' } });
+    fireEvent.change(screen.getByLabelText('Message'), {
+      target: { value: 'Need evening batch.' },
+    });
     fireEvent.click(screen.getByRole('button', { name: /SEND MESSAGE/i }));
 
     await waitFor(() => {

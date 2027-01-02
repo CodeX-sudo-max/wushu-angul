@@ -64,7 +64,9 @@ function DojoList({
                 className="field-select"
               >
                 <option value="all">
-                  {localities.length > 0 ? `Any locality • ${localities.join(', ')}` : 'Any locality'}
+                  {localities.length > 0
+                    ? `Any locality • ${localities.join(', ')}`
+                    : 'Any locality'}
                 </option>
                 {localities.map((loc) => (
                   <option key={loc} value={loc}>
@@ -83,11 +85,7 @@ function DojoList({
               >
                 Search Dojos
               </button>
-              <button
-                type="button"
-                className="btn btn--surface"
-                onClick={onClearFilters}
-              >
+              <button type="button" className="btn btn--surface" onClick={onClearFilters}>
                 Clear Filters
               </button>
             </div>
@@ -126,15 +124,21 @@ function DojoList({
               ACADEMY DIRECTORY STATUS
             </span>
             <p className="t-body-md" style={{ margin: '4px 0 0' }}>
-              Academy published information is listed separately from formal association approvals. No approval status is shown without confirmation.
+              Academy published information is listed separately from formal association approvals.
+              No approval status is shown without confirmation.
             </p>
           </div>
         </div>
 
         {visibleDojos.length === 0 ? (
-          <div className="surface-card" style={{ textAlign: 'center', padding: 32, marginBottom: 28 }}>
+          <div
+            className="surface-card"
+            style={{ textAlign: 'center', padding: 32, marginBottom: 28 }}
+          >
             <h3 className="t-title-lg" style={{ textTransform: 'uppercase' }}>
-              {dojos.length === 0 ? 'No training centres listed yet' : 'No matching training centres found'}
+              {dojos.length === 0
+                ? 'No training centres listed yet'
+                : 'No matching training centres found'}
             </h3>
             <p className="t-body-md text-muted" style={{ margin: '6px 0 0' }}>
               {dojos.length === 0
@@ -161,14 +165,21 @@ function DojoList({
         <div className="grid-2">
           <div
             className="surface-card"
-            style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14 }}
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+              gap: 14,
+            }}
           >
             <div>
               <h3 className="t-title-md" style={{ textTransform: 'uppercase' }}>
                 MORE CENTRES TO BE ADDED
               </h3>
               <p className="t-body-md text-muted" style={{ margin: '6px 0 0' }}>
-                The association can add new centres as details are confirmed. Contact association for details.
+                The association can add new centres as details are confirmed. Contact association
+                for details.
               </p>
             </div>
             <a href="#/contact" className="btn btn--surface btn--sm">
@@ -177,14 +188,21 @@ function DojoList({
           </div>
           <div
             className="surface-card"
-            style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14 }}
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+              gap: 14,
+            }}
           >
             <div>
               <h3 className="t-title-md" style={{ textTransform: 'uppercase' }}>
                 CHECK BEFORE YOU TRAIN
               </h3>
               <p className="t-body-md text-muted" style={{ margin: '6px 0 0' }}>
-                Confirm schedules, eligibility and the academy&apos;s association status before making plans.
+                Confirm schedules, eligibility and the academy&apos;s association status before
+                making plans.
               </p>
             </div>
             <a href="#/contact" className="btn btn--surface btn--sm">

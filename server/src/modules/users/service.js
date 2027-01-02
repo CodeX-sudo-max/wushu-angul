@@ -1,9 +1,11 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import {
+  canManageUser,
   createHttpError,
   getCombinedRolePermissions,
   hasAnyMissingPermission,
+  hasRoleManagementPermission,
   isProtectedPlatformAdminUser,
 } from '../../middleware/roleGuards.js';
 import { cleanString, isValidEmail } from '../../middleware/validate.js';
@@ -18,6 +20,22 @@ export function createUsersService({ store, sessionManager, auditService }) {
       resolvedRoles.push(role);
     }
     return resolvedRoles;
+  }
+
+  async function assertActiveRoleManagerRemains(targetId, nextIsActive, nextPerms) {
+    const allUsers = await store.listUsers();
+    const activeManagers = allUsers.filter((u) => {
+      if (u.id === targetId) {
+        return Boolean(nextIsActive) && hasRoleManagementPermission(nextPerms);
+      }
+      return Boolean(u.isActive) && hasRoleManagementPermission(u.permissions);
+    });
+    if (activeManagers.length === 0) {
+      throw createHttpError(
+        400,
+        'Cannot complete this change: at least one active user with role management permission must remain.',
+      );
+    }
   }
 
   return {
@@ -81,16 +99,12 @@ export function createUsersService({ store, sessionManager, auditService }) {
       if (!existing) throw createHttpError(404, 'User not found.');
 
       const targetProtected = isProtectedPlatformAdminUser(existing);
-      if (targetProtected && actor.id !== existing.id) {
+      if (!canManageUser(actor, existing)) {
         throw createHttpError(
           403,
-          'Forbidden: the Platform Admin account is protected and cannot be modified by another user.',
-        );
-      }
-      if (hasAnyMissingPermission(actor.permissions, existing.permissions)) {
-        throw createHttpError(
-          403,
-          'Forbidden: cannot modify an account that holds permissions you do not possess.',
+          targetProtected && actor.id !== existing.id
+            ? 'Forbidden: the Platform Admin account is protected and cannot be modified by another user.'
+            : 'Forbidden: cannot modify an account that holds permissions you do not possess.',
         );
       }
 
@@ -108,7 +122,7 @@ export function createUsersService({ store, sessionManager, auditService }) {
         if (targetProtected && body.isActive === false) {
           throw createHttpError(403, 'Forbidden: the Platform Admin account cannot be disabled.');
         }
-        if (id === actor.id && body.isActive === false) {
+        if (id === actor.id && body.isActive !== existing.isActive) {
           throw createHttpError(400, 'You cannot disable your own active account.');
         }
         patch.isActive = body.isActive;
@@ -116,6 +130,7 @@ export function createUsersService({ store, sessionManager, auditService }) {
 
       const hasRoleIds = body?.roleIds !== undefined;
       const hasRoleId = body?.roleId !== undefined;
+      let nextPerms = existing.permissions;
       if (hasRoleIds || hasRoleId) {
         const rawRoleIds = hasRoleIds
           ? Array.isArray(body.roleIds)
@@ -127,6 +142,12 @@ export function createUsersService({ store, sessionManager, auditService }) {
         const roleIds = [
           ...new Set(rawRoleIds.map((r) => cleanString(r, { maxLength: 80 })).filter(Boolean)),
         ];
+        const prevSet = new Set(existing.roleIds || []);
+        const roleChanged =
+          roleIds.length !== prevSet.size || roleIds.some((rid) => !prevSet.has(rid));
+        if (id === actor.id && roleChanged) {
+          throw createHttpError(400, 'You cannot change your own role assignment.');
+        }
         if (targetProtected && !roleIds.includes('role-platform-admin')) {
           throw createHttpError(
             403,
@@ -134,7 +155,7 @@ export function createUsersService({ store, sessionManager, auditService }) {
           );
         }
         const resolvedRoles = await resolveValidRoles(roleIds);
-        const nextPerms = getCombinedRolePermissions(resolvedRoles);
+        nextPerms = getCombinedRolePermissions(resolvedRoles);
         if (hasAnyMissingPermission(actor.permissions, nextPerms)) {
           throw createHttpError(
             403,
@@ -142,6 +163,11 @@ export function createUsersService({ store, sessionManager, auditService }) {
           );
         }
         patch.roleIds = roleIds;
+      }
+
+      const nextIsActive = patch.isActive !== undefined ? patch.isActive : existing.isActive;
+      if (hasRoleManagementPermission(existing.permissions)) {
+        await assertActiveRoleManagerRemains(id, nextIsActive, nextPerms);
       }
 
       const updated = await store.updateUser(id, patch);
@@ -166,12 +192,15 @@ export function createUsersService({ store, sessionManager, auditService }) {
       const existing = await store.findUserById(id);
       if (!existing) throw createHttpError(404, 'User not found.');
       if (isProtectedPlatformAdminUser(existing)) {
-        throw createHttpError(403, 'Forbidden: the Platform Admin account is protected and cannot be disabled.');
+        throw createHttpError(
+          403,
+          'Forbidden: the Platform Admin account is protected and cannot be disabled.',
+        );
       }
       if (id === actor.id) {
         throw createHttpError(400, 'You cannot disable your own active account.');
       }
-      if (hasAnyMissingPermission(actor.permissions, existing.permissions)) {
+      if (!canManageUser(actor, existing)) {
         throw createHttpError(
           403,
           'Forbidden: cannot modify an account that holds permissions you do not possess.',
@@ -179,6 +208,9 @@ export function createUsersService({ store, sessionManager, auditService }) {
       }
 
       const nextActive = typeof isActive === 'boolean' ? isActive : !existing.isActive;
+      if (!nextActive && hasRoleManagementPermission(existing.permissions)) {
+        await assertActiveRoleManagerRemains(id, false, existing.permissions);
+      }
       const updated = await store.updateUser(id, { isActive: nextActive });
       if (!nextActive) await sessionManager.invalidateUserSessions(id);
 
@@ -199,16 +231,22 @@ export function createUsersService({ store, sessionManager, auditService }) {
       const existing = await store.findUserById(id);
       if (!existing) throw createHttpError(404, 'User not found.');
       if (isProtectedPlatformAdminUser(existing)) {
-        throw createHttpError(403, 'Forbidden: the Platform Admin account is protected and cannot be deleted.');
+        throw createHttpError(
+          403,
+          'Forbidden: the Platform Admin account is protected and cannot be deleted.',
+        );
       }
       if (id === actor.id) {
         throw createHttpError(400, 'You cannot delete your own active account.');
       }
-      if (hasAnyMissingPermission(actor.permissions, existing.permissions)) {
+      if (!canManageUser(actor, existing)) {
         throw createHttpError(
           403,
           'Forbidden: cannot delete an account holding permissions you do not possess.',
         );
+      }
+      if (existing.isActive && hasRoleManagementPermission(existing.permissions)) {
+        await assertActiveRoleManagerRemains(id, false, []);
       }
 
       const removed = await store.deleteUser(id);
@@ -228,25 +266,34 @@ export function createUsersService({ store, sessionManager, auditService }) {
     async resetPassword({ id, actor, req }) {
       const existing = await store.findUserById(id);
       if (!existing) throw createHttpError(404, 'User not found.');
-      if (isProtectedPlatformAdminUser(existing) && actor.id !== existing.id) {
-        throw createHttpError(403, 'Forbidden: only the Platform Admin can recover their own account.');
-      }
-      if (hasAnyMissingPermission(actor.permissions, existing.permissions)) {
+      if (!canManageUser(actor, existing)) {
         throw createHttpError(
           403,
-          'Forbidden: cannot initiate password reset for an account with higher permissions.',
+          isProtectedPlatformAdminUser(existing) && actor.id !== existing.id
+            ? 'Forbidden: only the Platform Admin can recover their own account.'
+            : 'Forbidden: cannot initiate password reset for an account with higher permissions.',
         );
       }
 
-      const rawToken = crypto.randomBytes(32).toString('hex');
-      const resetTokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
-      const resetTokenExpiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+      const temporaryPassword = `Tmp#${crypto.randomBytes(6).toString('base64url')}A9!`;
+      const passwordHash = await bcrypt.hash(temporaryPassword, 10);
+      const passwordChangedAt = new Date().toISOString();
 
-      await store.updateUser(id, { resetTokenHash, resetTokenExpiresAt });
+      await store.updateUser(id, {
+        passwordHash,
+        mustChangePassword: true,
+        passwordChangedAt,
+        failedLoginCount: 0,
+        lockUntil: '',
+        resetTokenHash: '',
+        resetTokenExpiresAt: '',
+      });
+      await sessionManager.invalidateUserSessions(id);
+
       await sendEmail({
         to: existing.email,
-        subject: 'Admin-initiated password reset — Angul Wushu Association',
-        text: `Your administrator initiated a password reset for your account. Use this one-time token within 30 minutes: ${rawToken}`,
+        subject: 'Temporary password issued — Angul Wushu Association',
+        text: `An administrator reset your password for ${existing.email}. Sign in with this temporary password and change it immediately.`,
       });
 
       await auditService.record({
@@ -255,9 +302,12 @@ export function createUsersService({ store, sessionManager, auditService }) {
         action: 'users.password_reset',
         resourceType: 'user',
         resourceId: id,
-        summary: `Initiated password reset for ${existing.email}`,
+        summary: `Issued temporary password for ${existing.email}`,
       });
-      return `Password reset instructions dispatched to ${existing.email}.`;
+      return {
+        temporaryPassword,
+        message: `Temporary password issued for ${existing.email}. Existing sessions have been signed out.`,
+      };
     },
   };
 }

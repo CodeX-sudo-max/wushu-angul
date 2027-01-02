@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from '../components/Icon.jsx';
+import { formatDisplayDate } from '../utils/dateUtils.js';
 
 function NewsPage({ data }) {
   const [query, setQuery] = useState('');
@@ -73,10 +74,7 @@ function NewsPage({ data }) {
             </p>
           </div>
 
-          <div
-            className="surface-card surface-card--accent"
-            style={{ padding: 28 }}
-          >
+          <div className="surface-card surface-card--accent" style={{ padding: 28 }}>
             {filteredAnnouncements.length === 0 ? (
               <p className="t-body-md text-muted" style={{ margin: 0 }}>
                 {q
@@ -101,7 +99,9 @@ function NewsPage({ data }) {
                       </div>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-                      <span className="t-label-sm text-muted tabular-nums">{item.date}</span>
+                      <span className="t-label-sm text-muted tabular-nums">
+                        {formatDisplayDate(item.date)}
+                      </span>
                       {item.circularUrl && (
                         <a
                           href={item.circularUrl}
@@ -134,10 +134,7 @@ function NewsPage({ data }) {
 
         {/* Section 2: Media Coverage */}
         {showMedia && (
-          <section
-            className="page-container"
-            style={{ paddingBottom: 64 }}
-          >
+          <section className="page-container" style={{ paddingBottom: 64 }}>
             <div
               style={{
                 display: 'flex',
@@ -154,7 +151,9 @@ function NewsPage({ data }) {
                   aria-label="Previous media coverage"
                   onClick={() =>
                     setCarouselStep((s) =>
-                      filteredMedia.length ? (s - 1 + filteredMedia.length) % filteredMedia.length : 0,
+                      filteredMedia.length
+                        ? (s - 1 + filteredMedia.length) % filteredMedia.length
+                        : 0,
                     )
                   }
                 >
@@ -163,7 +162,10 @@ function NewsPage({ data }) {
               )}
 
               <div style={{ textAlign: 'center' }}>
-                <h2 className="t-headline-lg" style={{ textTransform: 'uppercase', fontWeight: 800 }}>
+                <h2
+                  className="t-headline-lg"
+                  style={{ textTransform: 'uppercase', fontWeight: 800 }}
+                >
                   MEDIA COVERAGE
                 </h2>
                 <p className="t-body-md" style={{ margin: '4px 0 0' }}>
@@ -188,12 +190,11 @@ function NewsPage({ data }) {
             </div>
 
             {rotatedMedia.length === 0 ? (
-              <div
-                className="surface-card"
-                style={{ textAlign: 'center' }}
-              >
+              <div className="surface-card" style={{ textAlign: 'center' }}>
                 <p className="t-body-md text-muted" style={{ margin: 0 }}>
-                  {q ? `No media coverage matches “${query}”.` : 'No media coverage has been published yet.'}
+                  {q
+                    ? `No media coverage matches “${query}”.`
+                    : 'No media coverage has been published yet.'}
                 </p>
               </div>
             ) : (
@@ -221,7 +222,9 @@ function NewsPage({ data }) {
                         }}
                       >
                         <img
-                          src={card.thumbnail || '/images/home_screen_background_image_dark_theme.webp'}
+                          src={
+                            card.thumbnail || '/images/home_screen_background_image_dark_theme.webp'
+                          }
                           alt={card.title}
                           width={1920}
                           height={1080}
@@ -259,9 +262,27 @@ function NewsPage({ data }) {
                       </div>
 
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                        <span className="t-label-sm text-muted" style={{ textTransform: 'uppercase' }}>
-                          {card.label || `${card.mediaType} • ${card.outlet}`}
-                        </span>
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 8,
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <span
+                            className="t-label-sm text-muted"
+                            style={{ textTransform: 'uppercase' }}
+                          >
+                            {card.label || `${card.mediaType} • ${card.outlet}`}
+                          </span>
+                          {card.date && (
+                            <span className="t-label-sm text-muted tabular-nums">
+                              {formatDisplayDate(card.date)}
+                            </span>
+                          )}
+                        </div>
                         <h3 className="t-title-md">{card.title}</h3>
                       </div>
                     </div>
@@ -273,7 +294,9 @@ function NewsPage({ data }) {
                       className="t-label-md text-highlight"
                       style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
                     >
-                      <span>{card.actionLabel || (card.isVideo ? 'Watch Video' : 'Read Article')}</span>
+                      <span>
+                        {card.actionLabel || (card.isVideo ? 'Watch Video' : 'Read Article')}
+                      </span>
                       <Icon name="arrow_forward" size={16} />
                     </a>
                   </article>
@@ -291,7 +314,10 @@ function NewsPage({ data }) {
                   gap: 8,
                 }}
               >
-                <div className="t-label-md" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div
+                  className="t-label-md"
+                  style={{ display: 'flex', alignItems: 'center', gap: 8 }}
+                >
                   <Icon name="arrow_back" size={16} />
                   <span>Scroll Horizontal to View All Coverage</span>
                   <Icon name="arrow_forward" size={16} />

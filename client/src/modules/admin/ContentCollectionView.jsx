@@ -15,6 +15,8 @@ function ContentCollectionView({
   saving,
   canUpload,
   maxUploadMb,
+  relatedCollections,
+  onRetryRelated,
   search,
   visibilityFilter,
   categoryFilter,
@@ -103,6 +105,8 @@ function ContentCollectionView({
                   value={draftForm[field.name]}
                   canUpload={canUpload}
                   maxUploadMb={maxUploadMb}
+                  relatedCollections={relatedCollections}
+                  onRetryRelated={onRetryRelated}
                   onChange={(val) => onDraftFieldChange(field.name, val)}
                 />
               </div>
@@ -181,7 +185,9 @@ function ContentCollectionView({
 
       {filteredItems.length === 0 ? (
         <p className="t-body-md text-muted" style={{ margin: 0, padding: '12px 0' }}>
-          {items.length === 0 ? 'No items added yet.' : 'No items match your current search or filter.'}
+          {items.length === 0
+            ? 'No items added yet.'
+            : 'No items match your current search or filter.'}
         </p>
       ) : (
         <>
@@ -219,6 +225,14 @@ function ContentCollectionView({
                           <div>
                             <strong>{item[activeCollection.titleField] || item.id}</strong>
                             {item.date && <div className="t-label-sm text-muted">{item.date}</div>}
+                            {item.albumId && (
+                              <div className="t-label-sm text-muted">
+                                Album:{' '}
+                                {relatedCollections?.galleryAlbums?.items?.find(
+                                  (a) => a.id === item.albumId,
+                                )?.title || item.albumId}
+                              </div>
+                            )}
                             {item.iso && (
                               <div className="t-label-sm text-muted">
                                 {item.iso} •{' '}
@@ -289,7 +303,14 @@ function ContentCollectionView({
           </div>
 
           {totalPages > 1 && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+              }}
+            >
               <span className="t-label-sm text-muted tabular-nums">
                 Showing {(safePage - 1) * PAGE_SIZE + 1}–
                 {Math.min(safePage * PAGE_SIZE, filteredItems.length)} of {filteredItems.length}

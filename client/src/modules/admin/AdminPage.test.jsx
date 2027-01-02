@@ -5,11 +5,33 @@ import AdminPage from './AdminPage.jsx';
 
 const MOCK_CONTENT_SCHEMA = {
   singletons: [
-    { key: 'homeHero', label: 'Home — Hero Section', pageGroup: 'Home', prefix: 'home', viewPerm: 'home.view', editPerm: 'home.edit', fields: [] },
+    {
+      key: 'homeHero',
+      label: 'Home — Hero Section',
+      pageGroup: 'Home',
+      prefix: 'home',
+      viewPerm: 'home.view',
+      editPerm: 'home.edit',
+      fields: [],
+    },
   ],
   collections: [
-    { name: 'announcements', label: 'News — Announcements', pageGroup: 'News', prefix: 'announcements', titleField: 'title', fields: [] },
-    { name: 'galleryPhotos', label: 'Gallery — Photos', pageGroup: 'Gallery', prefix: 'gallery', titleField: 'title', fields: [] },
+    {
+      name: 'announcements',
+      label: 'News — Announcements',
+      pageGroup: 'News',
+      prefix: 'announcements',
+      titleField: 'title',
+      fields: [],
+    },
+    {
+      name: 'galleryPhotos',
+      label: 'Gallery — Photos',
+      pageGroup: 'Gallery',
+      prefix: 'gallery',
+      titleField: 'title',
+      fields: [],
+    },
   ],
   uploadPermissions: ['gallery.create', 'gallery.edit'],
 };
@@ -163,5 +185,34 @@ describe('AdminPage tab visibility by permission', () => {
     ]) {
       expect(sidebar.textContent).toContain(tabLabel);
     }
+  });
+
+  it('locks navigation to My Account and displays forced password change banner when mustChangePassword is true', () => {
+    const user = {
+      id: 'user-reset',
+      name: 'Reset Coach',
+      email: 'coach@angulwushu.org',
+      roleName: 'Coach',
+      mustChangePassword: true,
+      permissions: ['events.view', 'events.edit'],
+    };
+
+    render(
+      <AdminPage
+        user={user}
+        apiStatus="online"
+        theme="dark"
+        onToggleTheme={() => {}}
+        onRefreshPublic={() => {}}
+        onRefreshUser={() => {}}
+        onOpenLogin={() => {}}
+      />,
+    );
+
+    const sidebar = screen.getByLabelText('Admin sections');
+    expect(sidebar.textContent).toContain('My Account');
+    expect(sidebar.textContent).not.toContain('Content Management');
+    expect(sidebar.textContent).not.toContain('Dashboard');
+    expect(screen.getByText(/must set a new password in My Account/i)).toBeTruthy();
   });
 });

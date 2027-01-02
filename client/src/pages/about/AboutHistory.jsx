@@ -37,13 +37,17 @@ function AboutHistory({
             </div>
             <div className="timeline-card">
               <p className="t-body-md text-muted" style={{ margin: 0 }}>
-                No verified history milestones have been published yet. Confirmed association milestones will be listed here soon.
+                No verified history milestones have been published yet. Confirmed association
+                milestones will be listed here soon.
               </p>
             </div>
           </div>
         ) : (
           <div className="grid-12" style={{ alignItems: 'start' }}>
-            <div className="col-span-6" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <div
+              className="col-span-6"
+              style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
+            >
               <div className="bg-photo-copy">
                 <span className="t-label-sm text-highlight" style={{ textTransform: 'uppercase' }}>
                   04 / OUR HISTORY
@@ -63,10 +67,16 @@ function AboutHistory({
 
                 {initialMilestones.map((item, idx) => (
                   <article key={item.id} className="timeline-card">
-                    <span className={`timeline-dot${idx === 0 ? ' is-active' : ''}`} aria-hidden="true" />
+                    <span
+                      className={`timeline-dot${idx === 0 ? ' is-active' : ''}`}
+                      aria-hidden="true"
+                    />
                     <h3 className="t-title-md">{item.title}</h3>
                     {item.subLabel && (
-                      <span className="t-label-sm text-highlight" style={{ display: 'block', marginTop: 4 }}>
+                      <span
+                        className="t-label-sm text-highlight"
+                        style={{ display: 'block', marginTop: 4 }}
+                      >
                         {item.subLabel}
                       </span>
                     )}
@@ -82,7 +92,10 @@ function AboutHistory({
                       <span className="timeline-dot is-active" aria-hidden="true" />
                       <h3 className="t-title-md">{item.title}</h3>
                       {item.subLabel && (
-                        <span className="t-label-sm text-highlight" style={{ display: 'block', marginTop: 4 }}>
+                        <span
+                          className="t-label-sm text-highlight"
+                          style={{ display: 'block', marginTop: 4 }}
+                        >
                           {item.subLabel}
                         </span>
                       )}
@@ -106,9 +119,18 @@ function AboutHistory({
               </div>
             </div>
 
-            <div className="col-span-6" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <div
+              className="col-span-6"
+              style={{ display: 'flex', flexDirection: 'column', gap: 24 }}
+            >
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div style={{ borderRadius: 12, overflow: 'hidden', border: '1px solid var(--outline)' }}>
+                <div
+                  style={{
+                    borderRadius: 12,
+                    overflow: 'hidden',
+                    border: '1px solid var(--outline)',
+                  }}
+                >
                   <img
                     src="/images/achievements_page_background.webp"
                     alt="Wushu competition highlights"
@@ -121,7 +143,13 @@ function AboutHistory({
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div style={{ borderRadius: 12, overflow: 'hidden', border: '1px solid var(--outline)' }}>
+                <div
+                  style={{
+                    borderRadius: 12,
+                    overflow: 'hidden',
+                    border: '1px solid var(--outline)',
+                  }}
+                >
                   <img
                     src="/images/home_screen_background_image_dark_theme.webp"
                     alt="Wushu form training"

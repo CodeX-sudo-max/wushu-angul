@@ -4,7 +4,11 @@ function HomePage({ theme, data }) {
   const buttons = data?.collections?.homeButtons || [];
   const showButtons = data?.settings?.sectionVisibility?.homeActionButtons !== false;
   const hasHeroCopy = Boolean(
-    hero.headingLine1 || hero.headingLine2Prefix || hero.headingHighlight || hero.tagline || hero.description,
+    hero.headingLine1 ||
+    hero.headingLine2Prefix ||
+    hero.headingHighlight ||
+    hero.tagline ||
+    hero.description,
   );
 
   const bgImage =
@@ -30,11 +34,16 @@ function HomePage({ theme, data }) {
                 {hero.headingLine1}
                 {hero.headingLine1 && (hero.headingLine2Prefix || hero.headingHighlight) && <br />}
                 {hero.headingLine2Prefix}{' '}
-                {hero.headingHighlight && <span className="text-highlight">{hero.headingHighlight}</span>}
+                {hero.headingHighlight && (
+                  <span className="text-highlight">{hero.headingHighlight}</span>
+                )}
               </h1>
 
               {(hero.tagline || hero.description) && (
-                <div className="light-frost-card light-frost-card--light-only" style={{ maxWidth: 576 }}>
+                <div
+                  className="light-frost-card light-frost-card--light-only"
+                  style={{ maxWidth: 576 }}
+                >
                   {hero.tagline && (
                     <p
                       className="t-title-lg"
@@ -54,9 +63,13 @@ function HomePage({ theme, data }) {
           ) : (
             <>
               <h1 className="t-display">{siteName}</h1>
-              <div className="light-frost-card light-frost-card--light-only" style={{ maxWidth: 576 }}>
+              <div
+                className="light-frost-card light-frost-card--light-only"
+                style={{ maxWidth: 576 }}
+              >
                 <p className="t-body-lg text-muted" style={{ margin: 0 }}>
-                  Official association updates, events, achievements, and verified training centres will be published here soon.
+                  Official association updates, events, achievements, and verified training centres
+                  will be published here soon.
                 </p>
               </div>
             </>

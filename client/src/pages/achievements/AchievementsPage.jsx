@@ -24,9 +24,9 @@ function AchievementsPage({ data }) {
 
   const hasSpotlight = Boolean(
     spotlight.headline ||
-      spotlight.eventTitle ||
-      totalSpotlightMedals > 0 ||
-      (spotlight.medalists || []).length > 0,
+    spotlight.eventTitle ||
+    totalSpotlightMedals > 0 ||
+    (spotlight.medalists || []).length > 0,
   );
 
   return (
@@ -67,9 +67,19 @@ function AchievementsPage({ data }) {
               CELEBRATING THE SPIRIT OF CHAMPIONS.
             </p>
             <p className="t-body-md text-muted" style={{ margin: 0, maxWidth: 640 }}>
-              Every medal represents determination, dedication, and countless hours of practice. Exploring the achievements of Wushu athletes and celebrating milestones across Angul and Odisha.
+              Every medal represents determination, dedication, and countless hours of practice.
+              Exploring the achievements of Wushu athletes and celebrating milestones across Angul
+              and Odisha.
             </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, paddingTop: 6 }}>
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+                gap: 12,
+                paddingTop: 6,
+              }}
+            >
               <a
                 href="#/achievements"
                 onClick={(e) => {
@@ -123,9 +133,7 @@ function AchievementsPage({ data }) {
           levelFilter={levelFilter}
           onSelectLevel={setLevelFilter}
           expandedRows={expandedRows}
-          onToggleRow={(id, isOpen) =>
-            setExpandedRows((prev) => ({ ...prev, [id]: !isOpen }))
-          }
+          onToggleRow={(id, isOpen) => setExpandedRows((prev) => ({ ...prev, [id]: !isOpen }))}
         />
       </div>
     </div>

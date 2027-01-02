@@ -48,7 +48,9 @@ function AboutPage({ data }) {
 
   const rotatedTestimonials =
     testimonials.length > 0
-      ? testimonials.map((_, idx) => testimonials[(idx + testimonialOffset) % testimonials.length]).slice(0, 3)
+      ? testimonials
+          .map((_, idx) => testimonials[(idx + testimonialOffset) % testimonials.length])
+          .slice(0, 3)
       : [];
 
   return (

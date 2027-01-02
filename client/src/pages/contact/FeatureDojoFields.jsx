@@ -105,7 +105,9 @@ function FeatureDojoFields({ values, fieldErrors, onChangeField, onBlurField }) 
             }
             onBlur={() => onBlurField('approxStudents')}
             aria-invalid={Boolean(fieldErrors.approxStudents)}
-            aria-describedby={fieldErrors.approxStudents ? 'contact-approx-students-error' : undefined}
+            aria-describedby={
+              fieldErrors.approxStudents ? 'contact-approx-students-error' : undefined
+            }
             placeholder="e.g., 40"
             className={`field-input${fieldErrors.approxStudents ? ' field-input--invalid' : ''}`}
           />

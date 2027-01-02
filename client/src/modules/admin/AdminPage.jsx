@@ -33,7 +33,7 @@ function AdminPage({
   const [contentSchema, setContentSchema] = useState(null);
 
   useEffect(() => {
-    if (!user) return undefined;
+    if (!user || user.mustChangePassword) return undefined;
     let active = true;
     Promise.all([
       api.getAdminSummary().catch(() => null),
@@ -51,12 +51,16 @@ function AdminPage({
   if (!user) {
     return (
       <section className="page-container page-container--narrow-4xl section-py" style={{ flex: 1 }}>
-        <div className="surface-card surface-card--accent" style={{ textAlign: 'center', padding: 40 }}>
+        <div
+          className="surface-card surface-card--accent"
+          style={{ textAlign: 'center', padding: 40 }}
+        >
           <h1 className="t-headline-lg" style={{ textTransform: 'uppercase' }}>
             Staff &amp; Association Console
           </h1>
           <p className="t-body-md text-muted" style={{ margin: '10px 0 20px' }}>
-            Please sign in with your district or platform account to manage website content, enquiries, or settings.
+            Please sign in with your district or platform account to manage website content,
+            enquiries, or settings.
           </p>
           <button type="button" className="btn btn--primary" onClick={onOpenLogin}>
             Open Staff Login
@@ -83,18 +87,32 @@ function AdminPage({
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', show: true },
     { id: 'content', label: 'Content Management', icon: 'edit', show: hasContentAccess },
-    { id: 'messages', label: 'Visitor Messages', icon: 'inbox', show: hasPermission(user, 'messages.view') },
+    {
+      id: 'messages',
+      label: 'Visitor Messages',
+      icon: 'inbox',
+      show: hasPermission(user, 'messages.view'),
+    },
     { id: 'users', label: 'Users', icon: 'people', show: hasPermission(user, 'users.view') },
-    { id: 'roles', label: 'Roles & Permissions', icon: 'key', show: hasPermission(user, 'roles.view') },
+    {
+      id: 'roles',
+      label: 'Roles & Permissions',
+      icon: 'key',
+      show: hasPermission(user, 'roles.view'),
+    },
     { id: 'account', label: 'My Account', icon: 'person', show: true },
     { id: 'settings', label: 'Website Settings', icon: 'settings', show: hasSettingsAccess },
     { id: 'audit', label: 'Audit Log', icon: 'history', show: hasPermission(user, 'audit.view') },
   ];
 
-  const allowedNavItems = navItems.filter((item) => item.show);
+  const mustChangePw = Boolean(user.mustChangePassword);
+  const allowedNavItems = mustChangePw
+    ? navItems.filter((item) => item.id === 'account')
+    : navItems.filter((item) => item.show);
   const activeTabItem = allowedNavItems.find((t) => t.id === tab) || allowedNavItems[0];
   const activeTab = activeTabItem?.id || 'dashboard';
-  const requestedUnauthorized = !navItems.find((t) => t.id === tab)?.show && tab !== 'dashboard';
+  const requestedUnauthorized =
+    !mustChangePw && !navItems.find((t) => t.id === tab)?.show && tab !== 'dashboard';
 
   function openContentSection(sectionKey) {
     setContentSection(sectionKey);
@@ -103,7 +121,10 @@ function AdminPage({
   }
 
   return (
-    <section className="page-container section-py" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <section
+      className="page-container section-py"
+      style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 20 }}
+    >
       <header className="admin-topbar surface-card">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
           <button
@@ -122,13 +143,24 @@ function AdminPage({
             onError={handleCrestError}
             width={40}
             height={40}
-            style={{ width: 40, height: 40, borderRadius: 9999, objectFit: 'contain', flexShrink: 0 }}
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 9999,
+              objectFit: 'contain',
+              flexShrink: 0,
+            }}
           />
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
               <span className="pill-badge">{user.roleName}</span>
               <span className="pill-badge">
-                API: {apiStatus === 'online' ? 'Connected' : apiStatus === 'checking' ? 'Checking...' : 'Offline'}
+                API:{' '}
+                {apiStatus === 'online'
+                  ? 'Connected'
+                  : apiStatus === 'checking'
+                    ? 'Checking...'
+                    : 'Offline'}
               </span>
             </div>
             <h1 className="t-title-lg" style={{ textTransform: 'uppercase', margin: '4px 0 0' }}>
@@ -139,7 +171,9 @@ function AdminPage({
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <div style={{ textAlign: 'right' }}>
-            <div className="t-title-md" style={{ fontSize: 13 }}>{user.name}</div>
+            <div className="t-title-md" style={{ fontSize: 13 }}>
+              {user.name}
+            </div>
             <div className="t-label-sm text-muted">{user.email}</div>
           </div>
 
@@ -167,7 +201,10 @@ function AdminPage({
       </header>
 
       <div className="admin-shell">
-        <aside className={`admin-sidebar${mobileNavOpen ? ' is-open' : ''}`} aria-label="Admin sections">
+        <aside
+          className={`admin-sidebar${mobileNavOpen ? ' is-open' : ''}`}
+          aria-label="Admin sections"
+        >
           {allowedNavItems.map((item) => (
             <button
               key={item.id}
@@ -185,7 +222,10 @@ function AdminPage({
 
           {hasContentAccess && activeTab === 'content' && (
             <div className="admin-sidebar-sublist">
-              <span className="t-label-sm text-muted" style={{ padding: '6px 8px 2px', display: 'block' }}>
+              <span
+                className="t-label-sm text-muted"
+                style={{ padding: '6px 8px 2px', display: 'block' }}
+              >
                 Sections ({permittedCollections.length + permittedSingletons.length})
               </span>
               {permittedCollections.map((col) => {
@@ -218,7 +258,9 @@ function AdminPage({
           )}
 
           {onLogout && (
-            <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--outline-variant)' }}>
+            <div
+              style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--outline-variant)' }}
+            >
               <button type="button" className="admin-nav-btn" onClick={onLogout}>
                 <Icon name="logout" size={16} />
                 <span>Sign Out</span>
@@ -228,6 +270,12 @@ function AdminPage({
         </aside>
 
         <div style={{ minWidth: 0 }}>
+          {mustChangePw && (
+            <div className="admin-banner admin-banner--error" style={{ marginBottom: 16 }}>
+              Password reset active: you must set a new password in My Account before accessing
+              other administration features.
+            </div>
+          )}
           {requestedUnauthorized && (
             <div className="admin-banner admin-banner--error" style={{ marginBottom: 16 }}>
               You do not have permission to view that section.
@@ -268,7 +316,9 @@ function AdminPage({
             <RolesPanel user={user} onRefreshUser={onRefreshUser} />
           )}
 
-          {activeTab === 'account' && <AdminAccountPanel user={user} />}
+          {activeTab === 'account' && (
+            <AdminAccountPanel user={user} onRefreshUser={onRefreshUser} />
+          )}
 
           {activeTab === 'settings' && hasSettingsAccess && (
             <SettingsPanel user={user} onRefreshPublic={onRefreshPublic} />

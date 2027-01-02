@@ -11,7 +11,11 @@ export function createMessagesRoutes({ store, auditService }) {
   router.get('/messages', requirePermission('messages.view'), controller.listMessages);
   router.delete('/messages/:id', requirePermission('messages.delete'), controller.deleteMessage);
   router.get('/newsletter', requirePermission('messages.view'), controller.listNewsletter);
-  router.delete('/newsletter/:id', requirePermission('messages.delete'), controller.deleteNewsletter);
+  router.delete(
+    '/newsletter/:id',
+    requirePermission('messages.delete'),
+    controller.deleteNewsletter,
+  );
 
   return router;
 }

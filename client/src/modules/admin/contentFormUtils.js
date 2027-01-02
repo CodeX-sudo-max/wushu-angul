@@ -1,4 +1,4 @@
-export function validateSchemaForm(fields, values) {
+export function validateSchemaForm(fields, values, relatedCollections = {}) {
   for (const field of fields) {
     const val = values[field.name];
     const str = val === undefined || val === null ? '' : String(val).trim();
@@ -13,6 +13,22 @@ export function validateSchemaForm(fields, values) {
         return `${field.label} is required.`;
       }
     }
+    if (field.type === 'date' && str && !/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+      return `${field.label} must be a valid date (YYYY-MM-DD).`;
+    }
+    if (field.type === 'select' && str) {
+      if (field.optionsCollection) {
+        const rel = relatedCollections?.[field.optionsCollection];
+        if (rel && !rel.loading && !rel.error) {
+          const validIds = new Set((rel.items || []).map((item) => item.id));
+          if (!validIds.has(str)) {
+            return `${field.label} must reference an existing album.`;
+          }
+        }
+      } else if (Array.isArray(field.options) && !field.options.includes(str)) {
+        return `${field.label} must be a valid option.`;
+      }
+    }
     if (
       field.maxLength &&
       field.type !== 'number' &&
@@ -23,7 +39,11 @@ export function validateSchemaForm(fields, values) {
       return `${field.label} must not exceed ${field.maxLength} characters.`;
     }
     if ((field.type === 'upload' || field.format === 'url') && str) {
-      if (!str.startsWith('/') && !str.startsWith('#')) {
+      if (str.startsWith('/')) {
+        if (str[1] === '/' || str[1] === '\\') {
+          return `${field.label} cannot start with // or /\\.`;
+        }
+      } else if (!str.startsWith('#')) {
         try {
           const parsed = new URL(str);
           if (!['http:', 'https:'].includes(parsed.protocol)) {
@@ -36,6 +56,33 @@ export function validateSchemaForm(fields, values) {
     }
     if (field.format === 'email' && str && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str)) {
       return `${field.label} must be a valid email address.`;
+    }
+    if (field.type === 'list' && Array.isArray(val)) {
+      if (field.maxLength && val.length > field.maxLength) {
+        return `${field.label} allows at most ${field.maxLength} items.`;
+      }
+      if (field.itemType === 'string' || !(field.itemFields || []).length) {
+        const itemMax = field.itemMaxLength || 300;
+        for (const entry of val) {
+          const text = typeof entry === 'string' ? entry.trim() : '';
+          if (!text) return `Entries in ${field.label} cannot be empty.`;
+          if (text.length > itemMax) {
+            return `Entries in ${field.label} must not exceed ${itemMax} characters.`;
+          }
+        }
+      } else {
+        for (const row of val) {
+          for (const sf of field.itemFields || []) {
+            const subText = String(row?.[sf.name] ?? '').trim();
+            if (sf.required && !subText) {
+              return `${sf.label || sf.name} in ${field.label} is required.`;
+            }
+            if (sf.maxLength && subText.length > sf.maxLength) {
+              return `${sf.label || sf.name} in ${field.label} must not exceed ${sf.maxLength} characters.`;
+            }
+          }
+        }
+      }
     }
     if (field.type === 'number' && str !== '') {
       const num = Number(val);

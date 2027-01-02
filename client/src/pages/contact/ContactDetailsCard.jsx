@@ -6,11 +6,11 @@ import Icon from '../../components/Icon.jsx';
 function ContactDetailsCard({ details }) {
   const hasDetails = Boolean(
     details.officeAddress ||
-      details.email ||
-      details.phone ||
-      details.district ||
-      details.officeHours ||
-      details.mapEmbedUrl,
+    details.email ||
+    details.phone ||
+    details.district ||
+    details.officeHours ||
+    details.mapEmbedUrl,
   );
 
   return (
@@ -31,12 +31,20 @@ function ContactDetailsCard({ details }) {
 
         {!hasDetails ? (
           <p className="t-body-md text-muted" style={{ margin: 0 }}>
-            Official office address, email, phone number, and directions will appear here once confirmed. You can reach us right now using the enquiry form.
+            Official office address, email, phone number, and directions will appear here once
+            confirmed. You can reach us right now using the enquiry form.
           </p>
         ) : (
           <div>
             {details.officeAddress && (
-              <div style={{ padding: '14px 0', borderBottom: '1px solid var(--outline-variant)', display: 'flex', gap: 14 }}>
+              <div
+                style={{
+                  padding: '14px 0',
+                  borderBottom: '1px solid var(--outline-variant)',
+                  display: 'flex',
+                  gap: 14,
+                }}
+              >
                 <span
                   style={{
                     width: 36,
@@ -65,7 +73,14 @@ function ContactDetailsCard({ details }) {
             )}
 
             {details.email && (
-              <div style={{ padding: '14px 0', borderBottom: '1px solid var(--outline-variant)', display: 'flex', gap: 14 }}>
+              <div
+                style={{
+                  padding: '14px 0',
+                  borderBottom: '1px solid var(--outline-variant)',
+                  display: 'flex',
+                  gap: 14,
+                }}
+              >
                 <span
                   style={{
                     width: 36,
@@ -94,7 +109,14 @@ function ContactDetailsCard({ details }) {
             )}
 
             {details.phone && (
-              <div style={{ padding: '14px 0', borderBottom: '1px solid var(--outline-variant)', display: 'flex', gap: 14 }}>
+              <div
+                style={{
+                  padding: '14px 0',
+                  borderBottom: '1px solid var(--outline-variant)',
+                  display: 'flex',
+                  gap: 14,
+                }}
+              >
                 <span
                   style={{
                     width: 36,

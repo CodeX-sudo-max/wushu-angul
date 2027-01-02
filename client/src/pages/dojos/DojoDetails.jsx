@@ -1,4 +1,5 @@
 import Icon from '../../components/Icon.jsx';
+import { FIELD_MAX_LENGTHS, FIELD_MIN_LENGTHS } from '../contact/contactValidation.js';
 
 /**
  * Coaches directory, why-train pillars, and dojo owner feature enquiry section.
@@ -9,11 +10,12 @@ function DojoDetails({
   pillars,
   ownerFormOpen,
   onToggleOwnerForm,
-  dojoName,
-  onChangeDojoName,
-  contactInfo,
-  onChangeContactInfo,
+  ownerValues,
+  ownerErrors = {},
+  onChangeOwnerField,
+  onBlurOwnerField,
   ownerStatus,
+  ownerStatusType,
   submitting,
   onSubmitOwner,
 }) {
@@ -36,7 +38,8 @@ function DojoDetails({
           {coaches.length === 0 ? (
             <div className="surface-card" style={{ textAlign: 'center', padding: 32 }}>
               <p className="t-body-md text-muted" style={{ margin: 0 }}>
-                No coach profiles have been published yet. Verified profiles and credentials will appear here once confirmed.
+                No coach profiles have been published yet. Verified profiles and credentials will
+                appear here once confirmed.
               </p>
             </div>
           ) : (
@@ -45,7 +48,13 @@ function DojoDetails({
                 <article
                   key={coach.id}
                   className="surface-card"
-                  style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                    gap: 16,
+                  }}
                 >
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16 }}>
                     <div className="avatar-circle" style={{ width: 64, height: 64 }}>
@@ -63,7 +72,10 @@ function DojoDetails({
                       )}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span className="t-label-sm text-highlight" style={{ textTransform: 'uppercase' }}>
+                      <span
+                        className="t-label-sm text-highlight"
+                        style={{ textTransform: 'uppercase' }}
+                      >
                         {coach.roleBadge}
                       </span>
                       <h3 className="t-title-lg" style={{ textTransform: 'uppercase' }}>
@@ -89,7 +101,11 @@ function DojoDetails({
                   <button
                     type="button"
                     className="btn btn--surface btn--sm"
-                    onClick={() => document.getElementById('centre-directory')?.scrollIntoView({ behavior: 'smooth' })}
+                    onClick={() =>
+                      document
+                        .getElementById('centre-directory')
+                        ?.scrollIntoView({ behavior: 'smooth' })
+                    }
                   >
                     View Dojo
                   </button>
@@ -98,13 +114,20 @@ function DojoDetails({
 
               <article
                 className="surface-card"
-                style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8 }}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center',
+                  gap: 8,
+                }}
               >
                 <h3 className="t-title-lg" style={{ textTransform: 'uppercase' }}>
                   COACH PROFILES ARE UPDATED AS CONFIRMED
                 </h3>
                 <p className="t-body-md text-muted" style={{ margin: 0 }}>
-                  A professional portrait and credentials will be added after the coach&apos;s identity and permission to use the photograph are confirmed. Verified credentials ensure the highest standard of instruction across Angul.
+                  A professional portrait and credentials will be added after the coach&apos;s
+                  identity and permission to use the photograph are confirmed. Verified credentials
+                  ensure the highest standard of instruction across Angul.
                 </p>
               </article>
             </div>
@@ -112,7 +135,10 @@ function DojoDetails({
         </section>
       )}
 
-      <section className="page-container section-py" style={{ display: 'flex', flexDirection: 'column', gap: 56 }}>
+      <section
+        className="page-container section-py"
+        style={{ display: 'flex', flexDirection: 'column', gap: 56 }}
+      >
         {vis.dojosWhyTrain !== false && (
           <div>
             <div style={{ textAlign: 'center', marginBottom: 32 }}>
@@ -136,7 +162,13 @@ function DojoDetails({
                   <article
                     key={pillar.id}
                     className="surface-card"
-                    style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 10 }}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      textAlign: 'center',
+                      gap: 10,
+                    }}
                   >
                     <div
                       style={{
@@ -186,7 +218,9 @@ function DojoDetails({
               WANT YOUR DOJO TO BE FEATURED?
             </h2>
             <p className="t-body-md text-muted" style={{ margin: 0, maxWidth: 640 }}>
-              Are you operating a Wushu training centre in Angul? Connect with the Wushu Association of Angul to enquire about affiliation, verification and being listed in the official training-centre directory.
+              Are you operating a Wushu training centre in Angul? Connect with the Wushu Association
+              of Angul to enquire about affiliation, verification and being listed in the official
+              training-centre directory.
             </p>
             <div className="pill-badge">
               <Icon name="warning" size={16} />
@@ -197,11 +231,7 @@ function DojoDetails({
               <a href="#/contact" className="btn btn--surface">
                 Contact the Association
               </a>
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={onToggleOwnerForm}
-              >
+              <button type="button" className="btn btn--primary" onClick={onToggleOwnerForm}>
                 Submit a Dojo Enquiry
               </button>
             </div>
@@ -217,8 +247,8 @@ function DojoDetails({
                   textAlign: 'left',
                 }}
               >
-                <form onSubmit={onSubmitOwner} className="grid-2" style={{ gap: 16 }}>
-                  <div>
+                <form noValidate onSubmit={onSubmitOwner} className="grid-2" style={{ gap: 16 }}>
+                  <div style={{ gridColumn: '1 / -1' }}>
                     <label htmlFor="enq-dojo-name" className="field-label">
                       Dojo / Academy Name
                     </label>
@@ -226,25 +256,73 @@ function DojoDetails({
                       id="enq-dojo-name"
                       type="text"
                       required
-                      value={dojoName}
-                      onChange={(e) => onChangeDojoName(e.target.value)}
+                      maxLength={FIELD_MAX_LENGTHS.dojoName}
+                      value={ownerValues.dojoName}
+                      onChange={(e) => onChangeOwnerField('dojoName', e.target.value)}
+                      onBlur={() => onBlurOwnerField('dojoName')}
+                      aria-invalid={Boolean(ownerErrors.dojoName)}
+                      aria-describedby={ownerErrors.dojoName ? 'enq-dojo-name-error' : undefined}
                       placeholder="Enter dojo or academy name"
-                      className="field-input"
+                      className={`field-input${ownerErrors.dojoName ? ' field-input--invalid' : ''}`}
                     />
+                    {ownerErrors.dojoName && (
+                      <p id="enq-dojo-name-error" className="field-error" role="alert">
+                        {ownerErrors.dojoName}
+                      </p>
+                    )}
                   </div>
                   <div>
                     <label htmlFor="enq-dojo-locality" className="field-label">
-                      Locality &amp; Contact Phone
+                      Locality
                     </label>
                     <input
                       id="enq-dojo-locality"
                       type="text"
                       required
-                      value={contactInfo}
-                      onChange={(e) => onChangeContactInfo(e.target.value)}
-                      placeholder="Locality & phone number"
-                      className="field-input"
+                      minLength={FIELD_MIN_LENGTHS.locality}
+                      maxLength={FIELD_MAX_LENGTHS.locality}
+                      value={ownerValues.locality}
+                      onChange={(e) => onChangeOwnerField('locality', e.target.value)}
+                      onBlur={() => onBlurOwnerField('locality')}
+                      aria-invalid={Boolean(ownerErrors.locality)}
+                      aria-describedby={
+                        ownerErrors.locality ? 'enq-dojo-locality-error' : undefined
+                      }
+                      placeholder="Enter locality or town"
+                      className={`field-input${ownerErrors.locality ? ' field-input--invalid' : ''}`}
                     />
+                    {ownerErrors.locality && (
+                      <p id="enq-dojo-locality-error" className="field-error" role="alert">
+                        {ownerErrors.locality}
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <label htmlFor="enq-dojo-phone" className="field-label">
+                      Contact Phone
+                    </label>
+                    <input
+                      id="enq-dojo-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      required
+                      minLength={FIELD_MIN_LENGTHS.phone}
+                      maxLength={FIELD_MAX_LENGTHS.phone}
+                      value={ownerValues.phone}
+                      onChange={(e) =>
+                        onChangeOwnerField('phone', e.target.value.replace(/\D/g, '').slice(0, 10))
+                      }
+                      onBlur={() => onBlurOwnerField('phone')}
+                      aria-invalid={Boolean(ownerErrors.phone)}
+                      aria-describedby={ownerErrors.phone ? 'enq-dojo-phone-error' : undefined}
+                      placeholder="Enter 10-digit phone number"
+                      className={`field-input${ownerErrors.phone ? ' field-input--invalid' : ''}`}
+                    />
+                    {ownerErrors.phone && (
+                      <p id="enq-dojo-phone-error" className="field-error" role="alert">
+                        {ownerErrors.phone}
+                      </p>
+                    )}
                   </div>
                   <div
                     style={{
@@ -256,9 +334,16 @@ function DojoDetails({
                       flexWrap: 'wrap',
                     }}
                   >
-                    <span className="t-body-md text-orange" role="status" aria-live="polite">
-                      {ownerStatus}
-                    </span>
+                    {ownerStatus && (
+                      <div
+                        role={ownerStatusType === 'error' ? 'alert' : 'status'}
+                        aria-live="polite"
+                        className={`t-body-md ${ownerStatusType === 'error' ? 'field-error' : 'text-orange'}`}
+                        style={{ margin: 0 }}
+                      >
+                        {ownerStatus}
+                      </div>
+                    )}
                     <button
                       type="submit"
                       disabled={submitting}

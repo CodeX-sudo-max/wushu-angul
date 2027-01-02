@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import Icon from '../../components/Icon.jsx';
 import { api } from '../../services/api.js';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import { UserCreateForm, UserEditForm } from './UserForms.jsx';
-import { hasPermission } from './cmsConfig.js';
+import { UsersDirectoryTable } from './UsersDirectoryTable.jsx';
+import { canManageUser, hasPermission, hasRoleManagementPermission } from './cmsConfig.js';
 
 const PAGE_SIZE = 10;
 
@@ -44,15 +44,20 @@ export function UsersPanel({ user, onRefreshUser }) {
   const canHide = hasPermission(user, 'users.hide');
   const canDelete = hasPermission(user, 'users.delete');
 
+  const activeRoleManagersCount = useMemo(
+    () => users.filter((u) => u.isActive && hasRoleManagementPermission(u.permissions)).length,
+    [users],
+  );
+
   const callerPerms = useMemo(() => new Set(user?.permissions || []), [user]);
 
   const canManageRole = useCallback(
     (role) => {
       if (!role) return false;
       if (role.id === 'role-platform-admin' && !user?.isPlatformAdmin) return false;
-      return (role.permissions || []).every((p) => callerPerms.has(p));
+      return canManageUser({ id: user?.id, permissions: [...callerPerms] }, role);
     },
-    [callerPerms, user?.isPlatformAdmin],
+    [callerPerms, user?.id, user?.isPlatformAdmin],
   );
 
   const assignableRoles = useMemo(
@@ -118,7 +123,9 @@ export function UsersPanel({ user, onRefreshUser }) {
       return;
     }
     if (!hasStrongPassword(password)) {
-      setErrorMsg('Password must be 8+ chars with uppercase, lowercase, number, and special symbol.');
+      setErrorMsg(
+        'Password must be 8+ chars with uppercase, lowercase, number, and special symbol.',
+      );
       return;
     }
 
@@ -178,7 +185,12 @@ export function UsersPanel({ user, onRefreshUser }) {
     setErrorMsg('');
     try {
       const res = await api.resetUserPassword(target.id);
-      setStatus(res.message || `Password recovery sent for ${target.email}.`);
+      setStatus(
+        res.temporaryPassword
+          ? `Temporary password for ${target.email}: ${res.temporaryPassword} — share securely; user must change password upon sign-in.`
+          : res.message || `Password reset completed for ${target.email}.`,
+      );
+      await load();
     } catch (err) {
       setErrorMsg(err.message);
     }
@@ -203,8 +215,16 @@ export function UsersPanel({ user, onRefreshUser }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {status && <div className="admin-banner admin-banner--success" role="status">{status}</div>}
-      {errorMsg && <div className="admin-banner admin-banner--error" role="alert">{errorMsg}</div>}
+      {status && (
+        <div className="admin-banner admin-banner--success" role="status">
+          {status}
+        </div>
+      )}
+      {errorMsg && (
+        <div className="admin-banner admin-banner--error" role="alert">
+          {errorMsg}
+        </div>
+      )}
 
       {canCreate && (
         <UserCreateForm
@@ -234,152 +254,36 @@ export function UsersPanel({ user, onRefreshUser }) {
         />
       )}
 
-      <div className="surface-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-          <h3 className="t-title-lg" style={{ textTransform: 'uppercase', margin: 0 }}>
-            Accounts Directory ({users.length})
-          </h3>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Search name, email, role..."
-              className="field-input"
-              style={{ width: 220 }}
-            />
-            <select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                setPage(1);
-              }}
-              className="field-select"
-              style={{ width: 150 }}
-            >
-              <option value="all">All Accounts</option>
-              <option value="active">Active Only</option>
-              <option value="disabled">Disabled Only</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="admin-table-wrap">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Assigned Roles</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pagedUsers.map((u) => {
-                const targetProtected = u.isPlatformAdmin;
-                const isSelf = u.id === user?.id;
-                const higherPriv = (u.permissions || []).some((p) => !callerPerms.has(p));
-                const canModifyTarget = !(targetProtected && !isSelf) && !higherPriv;
-
-                return (
-                  <tr key={u.id}>
-                    <td>
-                      <strong>{u.name}</strong>
-                      {targetProtected && (
-                        <div>
-                          <span className="pill-badge" style={{ marginTop: 4 }}>Protected Platform Admin</span>
-                        </div>
-                      )}
-                    </td>
-                    <td>{u.email}</td>
-                    <td>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                        {(u.roles || []).length === 0 ? (
-                          <span className="t-label-sm text-muted">Unassigned</span>
-                        ) : (
-                          u.roles.map((r) => (
-                            <span key={r.id} className="pill-badge">{r.name}</span>
-                          ))
-                        )}
-                      </div>
-                    </td>
-                    <td>
-                      <span className="pill-badge">{u.isActive ? 'Active' : 'Disabled'}</span>
-                    </td>
-                    <td>
-                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                        {canEdit && canModifyTarget && (
-                          <button
-                            type="button"
-                            className="btn btn--surface btn--xs"
-                            onClick={() => {
-                              setEditingUser(u);
-                              setEditName(u.name);
-                              setEditRoleIds(u.roleIds || []);
-                            }}
-                          >
-                            <Icon name="edit" size={14} />
-                            <span>Edit</span>
-                          </button>
-                        )}
-                        {canHide && !targetProtected && !isSelf && canModifyTarget && (
-                          <button
-                            type="button"
-                            className="btn btn--surface btn--xs"
-                            onClick={() => handleToggleActive(u)}
-                          >
-                            <Icon name={u.isActive ? 'visibility_off' : 'visibility'} size={14} />
-                            <span>{u.isActive ? 'Disable' : 'Activate'}</span>
-                          </button>
-                        )}
-                        {canEdit && canModifyTarget && (
-                          <button
-                            type="button"
-                            className="btn btn--surface btn--xs"
-                            title="Initiate password recovery"
-                            onClick={() => handleResetPassword(u)}
-                          >
-                            <Icon name="key" size={14} />
-                            <span>Reset PW</span>
-                          </button>
-                        )}
-                        {canDelete && !targetProtected && !isSelf && canModifyTarget && (
-                          <button
-                            type="button"
-                            className="btn btn--surface btn--xs"
-                            onClick={() => setDeleteTarget(u)}
-                          >
-                            <Icon name="delete" size={14} />
-                            <span>Delete</span>
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        {totalPages > 1 && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span className="t-label-sm text-muted">Page {safePage} of {totalPages}</span>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button type="button" className="btn btn--surface btn--xs" disabled={safePage <= 1} onClick={() => setPage((p) => p - 1)}>
-                Previous
-              </button>
-              <button type="button" className="btn btn--surface btn--xs" disabled={safePage >= totalPages} onClick={() => setPage((p) => p + 1)}>
-                Next
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
+      <UsersDirectoryTable
+        totalCount={users.length}
+        pagedUsers={pagedUsers}
+        activeRoleManagersCount={activeRoleManagersCount}
+        search={search}
+        statusFilter={statusFilter}
+        safePage={safePage}
+        totalPages={totalPages}
+        user={user}
+        canEdit={canEdit}
+        canHide={canHide}
+        canDelete={canDelete}
+        onSearchChange={(val) => {
+          setSearch(val);
+          setPage(1);
+        }}
+        onStatusFilterChange={(val) => {
+          setStatusFilter(val);
+          setPage(1);
+        }}
+        onPageChange={setPage}
+        onEdit={(u) => {
+          setEditingUser(u);
+          setEditName(u.name);
+          setEditRoleIds(u.roleIds || []);
+        }}
+        onToggleActive={handleToggleActive}
+        onResetPassword={handleResetPassword}
+        onDelete={setDeleteTarget}
+      />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

@@ -33,8 +33,7 @@ function ContentSingletonView({
           <div
             key={field.name}
             style={{
-              gridColumn:
-                field.type === 'textarea' || field.type === 'list' ? '1 / -1' : undefined,
+              gridColumn: field.type === 'textarea' || field.type === 'list' ? '1 / -1' : undefined,
             }}
           >
             <FieldControl

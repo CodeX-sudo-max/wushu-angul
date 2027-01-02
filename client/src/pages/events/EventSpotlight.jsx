@@ -1,4 +1,5 @@
 import Icon from '../../components/Icon.jsx';
+import { formatDisplayDate } from '../../utils/dateUtils.js';
 
 /**
  * Spotlight card highlighting the nearest upcoming featured tournament.
@@ -38,10 +39,14 @@ function EventSpotlight({ spotlightEvent, showSpotlightDetails, onToggleDetails 
                 insetInline: 0,
                 bottom: 0,
                 padding: 16,
-                background: 'linear-gradient(to top, rgba(15,16,20,0.92), rgba(15,16,20,0.45), transparent)',
+                background:
+                  'linear-gradient(to top, rgba(15,16,20,0.92), rgba(15,16,20,0.45), transparent)',
               }}
             >
-              <p className="t-title-md" style={{ margin: 0, color: '#fff', textTransform: 'uppercase' }}>
+              <p
+                className="t-title-md"
+                style={{ margin: 0, color: '#fff', textTransform: 'uppercase' }}
+              >
                 {spotlightEvent.title}
               </p>
             </div>
@@ -52,7 +57,10 @@ function EventSpotlight({ spotlightEvent, showSpotlightDetails, onToggleDetails 
             style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 14 }}
           >
             <span className="pill-badge pill-badge--solid">
-              FEATURED EVENT - {spotlightEvent.dateLabel}
+              FEATURED EVENT -{' '}
+              {spotlightEvent.iso
+                ? formatDisplayDate(spotlightEvent.iso)
+                : spotlightEvent.dateLabel}
             </span>
             <h3 className="t-headline-md" style={{ textTransform: 'uppercase' }}>
               {spotlightEvent.title}
@@ -74,7 +82,10 @@ function EventSpotlight({ spotlightEvent, showSpotlightDetails, onToggleDetails 
                   padding: 16,
                 }}
               >
-                <p className="t-label-md text-highlight" style={{ margin: '0 0 4px', textTransform: 'uppercase' }}>
+                <p
+                  className="t-label-md text-highlight"
+                  style={{ margin: '0 0 4px', textTransform: 'uppercase' }}
+                >
                   Event Highlights
                 </p>
                 <p className="t-body-md text-muted" style={{ margin: 0 }}>
@@ -84,11 +95,7 @@ function EventSpotlight({ spotlightEvent, showSpotlightDetails, onToggleDetails 
               </div>
             )}
 
-            <button
-              type="button"
-              className="btn btn--primary"
-              onClick={onToggleDetails}
-            >
+            <button type="button" className="btn btn--primary" onClick={onToggleDetails}>
               <span>{showSpotlightDetails ? 'Hide Event Details' : 'Read Event Details'}</span>
               <Icon name="arrow_forward" size={18} />
             </button>

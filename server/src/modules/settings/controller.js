@@ -4,61 +4,41 @@ export function createSettingsController(settingsService) {
       res.json(settingsService.getContentSchema());
     },
 
-    async getSummary(req, res, next) {
-      try {
-        const summary = await settingsService.getAdminSummary(req.user.permissions);
-        res.json(summary);
-      } catch (error) {
-        next(error);
-      }
+    async getSummary(req, res) {
+      const summary = await settingsService.getAdminSummary(req.user.permissions);
+      res.json(summary);
     },
 
-    async getSettings(req, res, next) {
-      try {
-        const result = await settingsService.getSettings();
-        res.json(result);
-      } catch (error) {
-        next(error);
-      }
+    async getSettings(req, res) {
+      const result = await settingsService.getSettings();
+      res.json(result);
     },
 
-    async updateLook(req, res, next) {
-      try {
-        const settings = await settingsService.updateLook({
-          body: req.body,
-          actor: req.user,
-          req,
-        });
-        res.json({ settings });
-      } catch (error) {
-        next(error);
-      }
+    async updateLook(req, res) {
+      const settings = await settingsService.updateLook({
+        body: req.body,
+        actor: req.user,
+        req,
+      });
+      res.json({ settings });
     },
 
-    async updateSystem(req, res, next) {
-      try {
-        const settings = await settingsService.updateSystem({
-          body: req.body,
-          actor: req.user,
-          req,
-        });
-        res.json({ settings });
-      } catch (error) {
-        next(error);
-      }
+    async updateSystem(req, res) {
+      const settings = await settingsService.updateSystem({
+        body: req.body,
+        actor: req.user,
+        req,
+      });
+      res.json({ settings });
     },
 
-    async updateNavbar(req, res, next) {
-      try {
-        const settings = await settingsService.updateNavbar({
-          body: req.body,
-          actor: req.user,
-          req,
-        });
-        res.json({ settings });
-      } catch (error) {
-        next(error);
-      }
+    async updateNavbar(req, res) {
+      const settings = await settingsService.updateNavbar({
+        body: req.body,
+        actor: req.user,
+        req,
+      });
+      res.json({ settings });
     },
   };
 }

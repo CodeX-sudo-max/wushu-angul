@@ -1,5 +1,9 @@
 import express from 'express';
-import { requireAnyPermission, requireAuth, requirePermission } from '../../middleware/permissions.js';
+import {
+  requireAnyPermission,
+  requireAuth,
+  requirePermission,
+} from '../../middleware/permissions.js';
 import { createSettingsController } from './controller.js';
 import { createSettingsService } from './service.js';
 
@@ -12,7 +16,14 @@ export function createSettingsRoutes({ store, auditService }) {
   router.get('/summary', requireAuth, controller.getSummary);
   router.get(
     '/settings',
-    requireAnyPermission(['look.view', 'look.edit', 'settings.view', 'settings.edit', 'navbar.view', 'navbar.edit']),
+    requireAnyPermission([
+      'look.view',
+      'look.edit',
+      'settings.view',
+      'settings.edit',
+      'navbar.view',
+      'navbar.edit',
+    ]),
     controller.getSettings,
   );
   router.put('/settings/look', requirePermission('look.edit'), controller.updateLook);

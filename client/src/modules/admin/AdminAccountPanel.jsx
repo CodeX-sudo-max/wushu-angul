@@ -11,7 +11,7 @@ function passwordChecks(pw) {
   };
 }
 
-function AdminAccountPanel({ user }) {
+function AdminAccountPanel({ user, onRefreshUser }) {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -41,6 +41,7 @@ function AdminAccountPanel({ user }) {
       setNewPassword('');
       setConfirmPassword('');
       setPwStatus('Password updated cleanly. Earlier sessions were signed out.');
+      if (onRefreshUser) await onRefreshUser();
     } catch (err) {
       setPwError(err.message);
     }
@@ -69,13 +70,19 @@ function AdminAccountPanel({ user }) {
         </div>
       </div>
 
-      <form onSubmit={handlePasswordChange} className="surface-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <form
+        onSubmit={handlePasswordChange}
+        className="surface-card"
+        style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+      >
         <h3 className="t-title-lg" style={{ textTransform: 'uppercase', margin: 0 }}>
           Change Password
         </h3>
         <div className="grid-3" style={{ gap: 12 }}>
           <div>
-            <label htmlFor="pw-current" className="field-label">Current Password</label>
+            <label htmlFor="pw-current" className="field-label">
+              Current Password
+            </label>
             <input
               id="pw-current"
               type="password"
@@ -86,7 +93,9 @@ function AdminAccountPanel({ user }) {
             />
           </div>
           <div>
-            <label htmlFor="pw-new" className="field-label">New Password</label>
+            <label htmlFor="pw-new" className="field-label">
+              New Password
+            </label>
             <input
               id="pw-new"
               type="password"
@@ -98,7 +107,9 @@ function AdminAccountPanel({ user }) {
             />
           </div>
           <div>
-            <label htmlFor="pw-confirm" className="field-label">Confirm New Password</label>
+            <label htmlFor="pw-confirm" className="field-label">
+              Confirm New Password
+            </label>
             <input
               id="pw-confirm"
               type="password"
@@ -118,8 +129,16 @@ function AdminAccountPanel({ user }) {
           <span className={pwCheck.symbol ? 'text-highlight' : 'text-muted'}>• Symbol</span>
         </div>
 
-        {pwStatus && <div className="admin-banner admin-banner--success" role="status">{pwStatus}</div>}
-        {pwError && <div className="admin-banner admin-banner--error" role="alert">{pwError}</div>}
+        {pwStatus && (
+          <div className="admin-banner admin-banner--success" role="status">
+            {pwStatus}
+          </div>
+        )}
+        {pwError && (
+          <div className="admin-banner admin-banner--error" role="alert">
+            {pwError}
+          </div>
+        )}
 
         <div>
           <button type="submit" className="btn btn--primary btn--sm">

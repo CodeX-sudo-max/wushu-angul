@@ -81,7 +81,14 @@ function EventFilterControls({
             </button>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginBottom: 14 }}>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, 1fr)',
+              gap: 6,
+              marginBottom: 14,
+            }}
+          >
             {[
               { id: 'on', label: 'On Date' },
               { id: 'range', label: 'From – To' },

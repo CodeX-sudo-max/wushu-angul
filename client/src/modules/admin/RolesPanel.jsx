@@ -166,17 +166,34 @@ export function RolesPanel({ user, onRefreshUser }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {status && <div className="admin-banner admin-banner--success" role="status">{status}</div>}
-      {errorMsg && <div className="admin-banner admin-banner--error" role="alert">{errorMsg}</div>}
+      {status && (
+        <div className="admin-banner admin-banner--success" role="status">
+          {status}
+        </div>
+      )}
+      {errorMsg && (
+        <div className="admin-banner admin-banner--error" role="alert">
+          {errorMsg}
+        </div>
+      )}
 
       <div className="surface-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 12,
+          }}
+        >
           <div>
             <h2 className="t-headline-md" style={{ textTransform: 'uppercase', margin: 0 }}>
               Roles Directory ({roles.length})
             </h2>
             <p className="t-body-md text-muted" style={{ margin: '4px 0 0' }}>
-              Roles are completely dynamic combinations of permissions. Users with multiple roles receive combined access.
+              Roles are completely dynamic combinations of permissions. Users with multiple roles
+              receive combined access.
             </p>
           </div>
           {canCreate && (
@@ -211,7 +228,9 @@ export function RolesPanel({ user, onRefreshUser }) {
                       <strong>{r.name}</strong>
                       {r.isSystem && (
                         <div>
-                          <span className="pill-badge" style={{ marginTop: 4 }}>System Role</span>
+                          <span className="pill-badge" style={{ marginTop: 4 }}>
+                            System Role
+                          </span>
                         </div>
                       )}
                     </td>

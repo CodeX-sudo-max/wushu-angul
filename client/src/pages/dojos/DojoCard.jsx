@@ -38,7 +38,8 @@ function DojoCard({ dojo, isOpen, onToggle }) {
             }}
           >
             <p className="t-body-md" style={{ margin: 0 }}>
-              <strong className="text-highlight">Locality:</strong> {dojo.localityLabel || dojo.locality}
+              <strong className="text-highlight">Locality:</strong>{' '}
+              {dojo.localityLabel || dojo.locality}
             </p>
             <p className="t-body-md text-muted" style={{ margin: 0 }}>
               <strong>Address:</strong> {dojo.address}

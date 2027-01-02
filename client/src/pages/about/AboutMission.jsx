@@ -48,7 +48,10 @@ export function AboutCommunitySection({ community }) {
                 />
               </div>
             ) : (
-              <div className="surface-card" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div
+                className="surface-card"
+                style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              >
                 <p className="t-body-md text-muted" style={{ margin: 0 }}>
                   Community photograph pending confirmation.
                 </p>
@@ -145,7 +148,8 @@ export function AboutMissionFooter({
                 VOICES OF OUR COMMUNITY
               </h2>
               <p className="t-body-md text-muted" style={{ margin: '6px 0 0' }}>
-                Hear what our Wushu athletes, parents, and coaches say about training with the Wushu Association of Angul.
+                Hear what our Wushu athletes, parents, and coaches say about training with the Wushu
+                Association of Angul.
               </p>
             </div>
 
@@ -183,7 +187,12 @@ export function AboutMissionFooter({
                 <article
                   key={item.id}
                   className="surface-card"
-                  style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: 16,
+                  }}
                 >
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                     <div
@@ -219,14 +228,16 @@ export function AboutMissionFooter({
               OUR ASSOCIATIONAL NETWORK
             </h2>
             <p className="t-body-md text-muted" style={{ margin: '6px 0 0' }}>
-              We value the sporting relationships and institutional support that contribute to the promotion and development of Wushu.
+              We value the sporting relationships and institutional support that contribute to the
+              promotion and development of Wushu.
             </p>
           </div>
 
           {affiliations.length === 0 ? (
             <div className="surface-card" style={{ textAlign: 'center' }}>
               <p className="t-body-md text-muted" style={{ margin: 0 }}>
-                Official affiliations and institutional recognition details will appear here once verified.
+                Official affiliations and institutional recognition details will appear here once
+                verified.
               </p>
             </div>
           ) : (
@@ -251,7 +262,13 @@ export function AboutMissionFooter({
                   >
                     {aff.logo && (
                       <div className="affiliation-logo-box">
-                        <img src={aff.logo} alt={`${aff.name} Logo`} width={64} height={64} loading="lazy" />
+                        <img
+                          src={aff.logo}
+                          alt={`${aff.name} Logo`}
+                          width={64}
+                          height={64}
+                          loading="lazy"
+                        />
                       </div>
                     )}
                     <span className="t-title-md">{aff.name}</span>

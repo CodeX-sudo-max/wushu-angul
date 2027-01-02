@@ -13,13 +13,10 @@ export function createUploadsRoutes({ store, auditService, uploadRateLimiter }) 
     '/upload',
     uploadRateLimiter,
     requireAnyPermission(UPLOAD_PERMISSIONS),
+    express.json({ limit: '35mb' }),
     controller.upload,
   );
-  router.delete(
-    '/upload',
-    requireAnyPermission(UPLOAD_PERMISSIONS),
-    controller.remove,
-  );
+  router.delete('/upload', requireAnyPermission(UPLOAD_PERMISSIONS), controller.remove);
 
   return router;
 }

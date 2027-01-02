@@ -31,7 +31,8 @@ function ChampionshipResults({ archive, medalsByLevel, collapsedLevels, onToggle
         {archive.length === 0 ? (
           <div className="surface-card" style={{ textAlign: 'center', padding: 32 }}>
             <p className="t-body-md text-muted" style={{ margin: 0 }}>
-              Championship medal counts by level will appear here once verified competition results are added.
+              Championship medal counts by level will appear here once verified competition results
+              are added.
             </p>
           </div>
         ) : (
@@ -61,7 +62,11 @@ function ChampionshipResults({ archive, medalsByLevel, collapsedLevels, onToggle
                     }}
                   >
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-                      <Icon name={LEVEL_ICONS[lvl.level] || 'emoji_events'} size={20} className="text-highlight" />
+                      <Icon
+                        name={LEVEL_ICONS[lvl.level] || 'emoji_events'}
+                        size={20}
+                        className="text-highlight"
+                      />
                       <span className="t-title-md" style={{ textTransform: 'uppercase' }}>
                         {lvl.level}
                       </span>
@@ -92,7 +97,10 @@ function ChampionshipResults({ archive, medalsByLevel, collapsedLevels, onToggle
                         </div>
                       </div>
 
-                      <p className="t-label-md text-muted" style={{ margin: 0, textAlign: 'center' }}>
+                      <p
+                        className="t-label-md text-muted"
+                        style={{ margin: 0, textAlign: 'center' }}
+                      >
                         {LEVEL_SUBTITLES[lvl.level]}
                       </p>
                     </div>

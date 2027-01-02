@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { api } from '../../services/api.js';
 import ConfirmDialog from './ConfirmDialog.jsx';
+import { MessageDetailModal } from './MessageDetailModal.jsx';
 import { hasPermission } from './cmsConfig.js';
 
 const PAGE_SIZE = 10;
@@ -52,8 +53,20 @@ function MessagesPanel({ user }) {
     return messages.filter((m) => {
       if (sourceFilter !== 'all' && m.sourceType !== sourceFilter) return false;
       if (!q) return true;
-      return [m.fullName, m.email, m.phone, m.subject, m.message, m.dojoName, m.dojoLocation, m.queryType]
-        .some((v) => String(v || '').toLowerCase().includes(q));
+      return [
+        m.fullName,
+        m.email,
+        m.phone,
+        m.subject,
+        m.message,
+        m.dojoName,
+        m.dojoLocation,
+        m.queryType,
+      ].some((v) =>
+        String(v || '')
+          .toLowerCase()
+          .includes(q),
+      );
     });
   }, [messages, search, sourceFilter]);
 
@@ -86,8 +99,16 @@ function MessagesPanel({ user }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {status && <div className="admin-banner admin-banner--success" role="status">{status}</div>}
-      {errorMsg && <div className="admin-banner admin-banner--error" role="alert">{errorMsg}</div>}
+      {status && (
+        <div className="admin-banner admin-banner--success" role="status">
+          {status}
+        </div>
+      )}
+      {errorMsg && (
+        <div className="admin-banner admin-banner--error" role="alert">
+          {errorMsg}
+        </div>
+      )}
 
       <div className="surface-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div>
@@ -95,7 +116,8 @@ function MessagesPanel({ user }) {
             Visitor Enquiries &amp; Questions ({messages.length})
           </h2>
           <p className="t-body-md text-muted" style={{ margin: '4px 0 0' }}>
-            Visitor submissions are read-only and preserved verbatim. Staff may inspect or delete spam/resolved entries according to permissions.
+            Visitor submissions are read-only and preserved verbatim. Staff may inspect or delete
+            spam/resolved entries according to permissions.
           </p>
         </div>
 
@@ -131,7 +153,9 @@ function MessagesPanel({ user }) {
 
         {filteredMessages.length === 0 ? (
           <p className="t-body-md text-muted" style={{ margin: 0 }}>
-            {messages.length === 0 ? 'No visitor submissions received yet.' : 'No messages match your search filter.'}
+            {messages.length === 0
+              ? 'No visitor submissions received yet.'
+              : 'No messages match your search filter.'}
           </p>
         ) : (
           <>
@@ -159,7 +183,11 @@ function MessagesPanel({ user }) {
                         </div>
                       </td>
                       <td>
-                        {m.subject && <div><strong>{m.subject}</strong></div>}
+                        {m.subject && (
+                          <div>
+                            <strong>{m.subject}</strong>
+                          </div>
+                        )}
                         <div className="text-muted">
                           {String(m.message || m.dojoName || '').slice(0, 120)}
                           {String(m.message || '').length > 120 ? '...' : ''}
@@ -202,7 +230,14 @@ function MessagesPanel({ user }) {
             </div>
 
             {totalPages > 1 && (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                }}
+              >
                 <span className="t-label-sm text-muted tabular-nums">
                   Page {safePage} of {totalPages} ({filteredMessages.length} total)
                 </span>
@@ -241,7 +276,11 @@ function MessagesPanel({ user }) {
         ) : (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {subscribers.map((s) => (
-              <span key={s.id} className="pill-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <span
+                key={s.id}
+                className="pill-badge"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+              >
                 <span>{s.email}</span>
                 {canDelete && (
                   <button
@@ -269,105 +308,15 @@ function MessagesPanel({ user }) {
         )}
       </div>
 
-      {selectedMessage && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="msg-detail-title"
-          className="modal-backdrop"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSelectedMessage(null);
-          }}
-        >
-          <div className="modal-panel" style={{ maxWidth: 600, padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--outline)', paddingBottom: 10 }}>
-              <div>
-                <span className="pill-badge">{selectedMessage.sourceType}</span>
-                <h3 id="msg-detail-title" className="t-title-lg" style={{ margin: '6px 0 0' }}>
-                  {selectedMessage.subject || `Submission from ${selectedMessage.fullName}`}
-                </h3>
-              </div>
-              <button type="button" className="btn btn--icon" aria-label="Close message details" onClick={() => setSelectedMessage(null)}>
-                <Icon name="close" size={18} />
-              </button>
-            </div>
-
-            <div className="grid-2" style={{ gap: 10 }}>
-              <div>
-                <span className="field-label">Sender Name</span>
-                <p className="t-body-md" style={{ margin: 0 }}>{selectedMessage.fullName}</p>
-              </div>
-              <div>
-                <span className="field-label">Submitted At</span>
-                <p className="t-body-md" style={{ margin: 0 }}>
-                  {selectedMessage.submittedAt || selectedMessage.createdAt
-                    ? new Date(selectedMessage.submittedAt || selectedMessage.createdAt).toLocaleString()
-                    : '—'}
-                </p>
-              </div>
-              {selectedMessage.email && (
-                <div>
-                  <span className="field-label">Email</span>
-                  <p className="t-body-md" style={{ margin: 0 }}>{selectedMessage.email}</p>
-                </div>
-              )}
-              {(selectedMessage.phone || selectedMessage.contactInfo) && (
-                <div>
-                  <span className="field-label">Phone / Contact</span>
-                  <p className="t-body-md" style={{ margin: 0 }}>
-                    {selectedMessage.phone || selectedMessage.contactInfo}
-                  </p>
-                </div>
-              )}
-              {selectedMessage.queryType && (
-                <div>
-                  <span className="field-label">Query Type</span>
-                  <p className="t-body-md" style={{ margin: 0 }}>{selectedMessage.queryType}</p>
-                </div>
-              )}
-            </div>
-
-            {(selectedMessage.dojoName || selectedMessage.dojoLocation || selectedMessage.headCoach || selectedMessage.approxStudents || selectedMessage.socialLink) && (
-              <div style={{ padding: 12, borderRadius: 8, background: 'var(--surface-low)', border: '1px solid var(--outline-variant)' }}>
-                <span className="field-label">Dojo Details</span>
-                <div className="t-body-md" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {selectedMessage.dojoName && <div><strong>Dojo:</strong> {selectedMessage.dojoName}</div>}
-                  {selectedMessage.dojoLocation && <div><strong>Location:</strong> {selectedMessage.dojoLocation}</div>}
-                  {selectedMessage.headCoach && <div><strong>Head Coach:</strong> {selectedMessage.headCoach}</div>}
-                  {selectedMessage.approxStudents && <div><strong>Approx. Students:</strong> {selectedMessage.approxStudents}</div>}
-                  {selectedMessage.socialLink && <div><strong>Link:</strong> {selectedMessage.socialLink}</div>}
-                </div>
-              </div>
-            )}
-
-            <div>
-              <span className="field-label">Message</span>
-              <p className="t-body-md" style={{ margin: 0, whiteSpace: 'pre-wrap' }}>
-                {selectedMessage.message || '—'}
-              </p>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, paddingTop: 8 }}>
-              {canDelete && (
-                <button
-                  type="button"
-                  className="btn btn--surface btn--xs"
-                  onClick={() => {
-                    setDeleteKind('message');
-                    setDeleteTarget(selectedMessage);
-                  }}
-                >
-                  <Icon name="delete" size={14} />
-                  <span>Delete Message</span>
-                </button>
-              )}
-              <button type="button" className="btn btn--primary btn--xs" onClick={() => setSelectedMessage(null)}>
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <MessageDetailModal
+        selectedMessage={selectedMessage}
+        canDelete={canDelete}
+        onClose={() => setSelectedMessage(null)}
+        onDelete={(target) => {
+          setDeleteKind('message');
+          setDeleteTarget(target);
+        }}
+      />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

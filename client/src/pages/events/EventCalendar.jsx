@@ -88,7 +88,9 @@ function EventCalendar({
                 type="button"
                 disabled={!ev}
                 onClick={() => ev && onSelectIso(ev.iso)}
-                aria-label={ev ? `View event on ${dayNum} ${MONTH_NAMES[viewMonth]}` : String(dayNum)}
+                aria-label={
+                  ev ? `View event on ${dayNum} ${MONTH_NAMES[viewMonth]}` : String(dayNum)
+                }
                 className={`cal-day-btn${ev ? ' has-event' : ''}${isSelected ? ' is-selected' : ''}`}
               >
                 {dayNum}
@@ -108,13 +110,25 @@ function EventCalendar({
           gap: 10,
         }}
       >
-        <span className="t-label-sm text-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+        <span
+          className="t-label-sm text-muted"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
+        >
           <span
-            style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--primary)', display: 'inline-block' }}
+            style={{
+              width: 12,
+              height: 12,
+              borderRadius: 3,
+              background: 'var(--primary)',
+              display: 'inline-block',
+            }}
           />
           Selected Event Day
         </span>
-        <span className="t-label-sm text-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+        <span
+          className="t-label-sm text-muted"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
+        >
           <span
             style={{
               width: 12,

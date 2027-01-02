@@ -37,7 +37,14 @@ function AboutHero({ hero, vis }) {
                     )}
                   </h1>
                   {(hero.paragraph1 || hero.paragraph2) && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: '62ch' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 12,
+                        maxWidth: '62ch',
+                      }}
+                    >
                       {hero.paragraph1 && (
                         <p className="t-body-lg" style={{ margin: 0 }}>
                           {hero.paragraph1}
@@ -57,7 +64,8 @@ function AboutHero({ hero, vis }) {
                     ABOUT US
                   </h1>
                   <p className="t-body-lg text-muted" style={{ margin: 0, maxWidth: '62ch' }}>
-                    Association background, mission details, and verified figures will be published here soon.
+                    Association background, mission details, and verified figures will be published
+                    here soon.
                   </p>
                 </>
               )}
@@ -74,7 +82,10 @@ function AboutHero({ hero, vis }) {
                       >
                         {stat.value}
                       </span>
-                      <span className="t-label-sm text-muted" style={{ textTransform: 'uppercase' }}>
+                      <span
+                        className="t-label-sm text-muted"
+                        style={{ textTransform: 'uppercase' }}
+                      >
                         {stat.label}
                       </span>
                     </div>
@@ -123,7 +134,12 @@ function AboutHero({ hero, vis }) {
                     </span>
                     <span
                       aria-hidden="true"
-                      style={{ width: 10, height: 10, borderRadius: 9999, background: 'var(--brand-orange)' }}
+                      style={{
+                        width: 10,
+                        height: 10,
+                        borderRadius: 9999,
+                        background: 'var(--brand-orange)',
+                      }}
                     />
                   </div>
                 )}

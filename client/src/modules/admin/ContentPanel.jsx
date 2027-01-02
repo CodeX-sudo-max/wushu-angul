@@ -4,12 +4,9 @@ import ConfirmDialog from './ConfirmDialog.jsx';
 import ContentCollectionView from './ContentCollectionView.jsx';
 import ContentSectionHeader from './ContentSectionHeader.jsx';
 import ContentSingletonView from './ContentSingletonView.jsx';
-import {
-  getPermittedCollections,
-  getPermittedSingletons,
-  hasAnyPermission,
-} from './cmsConfig.js';
+import { getPermittedCollections, getPermittedSingletons, hasAnyPermission } from './cmsConfig.js';
 import { validateSchemaForm } from './contentFormUtils.js';
+import { useRelatedCollections } from './useRelatedCollections.js';
 
 function ContentPanel({
   user,
@@ -74,12 +71,15 @@ function ContentPanel({
 
   const isCollection = mode.startsWith('col:');
   const activeKey = mode.slice(4);
-  const activeSingleton = !isCollection
-    ? visibleSingletons.find((s) => s.key === activeKey)
-    : null;
+  const activeSingleton = !isCollection ? visibleSingletons.find((s) => s.key === activeKey) : null;
   const activeCollection = isCollection
     ? visibleCollections.find((c) => c.name === activeKey)
     : null;
+
+  const { relatedCollections, loadRelatedCollection } = useRelatedCollections(
+    activeCollection?.fields || activeSingleton?.fields,
+    mode,
+  );
 
   async function refreshCurrent(targetMode) {
     const activeTarget = targetMode || mode;
@@ -184,7 +184,11 @@ function ContentPanel({
     setStatus('');
     setErrorMsg('');
 
-    const validationError = validateSchemaForm(activeCollection.fields, draftForm);
+    const validationError = validateSchemaForm(
+      activeCollection.fields,
+      draftForm,
+      relatedCollections,
+    );
     if (validationError) {
       setErrorMsg(validationError);
       return;
@@ -305,6 +309,8 @@ function ContentPanel({
           saving={saving}
           canUpload={canUpload}
           maxUploadMb={maxUploadMb}
+          relatedCollections={relatedCollections}
+          onRetryRelated={loadRelatedCollection}
           search={search}
           visibilityFilter={visibilityFilter}
           categoryFilter={categoryFilter}
@@ -318,7 +324,8 @@ function ContentPanel({
           onStartAdd={() => {
             const defaults = {};
             activeCollection.fields.forEach((f) => {
-              if (f.type === 'select') defaults[f.name] = f.options?.[0] || '';
+              if (f.type === 'select' && !f.optionsCollection)
+                defaults[f.name] = f.options?.[0] || '';
               if (f.type === 'boolean') defaults[f.name] = false;
             });
             setDraftForm(defaults);

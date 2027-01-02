@@ -1,19 +1,9 @@
 import { COLLECTION_PREFIXES, getClientContentSchema } from '../../config/contentSchema.js';
 import { createHttpError } from '../../middleware/roleGuards.js';
-import {
-  cleanString,
-  isValidHexColor,
-  isValidHttpOrLocalUrl,
-} from '../../middleware/validate.js';
+import { cleanString, isValidHexColor, isValidHttpOrLocalUrl } from '../../middleware/validate.js';
 import { getActiveStorageMode } from '../../services/storageService.js';
 
-const ALLOWED_FONTS = new Set([
-  'Poppins',
-  'Inter',
-  'Plus Jakarta Sans',
-  'Roboto',
-  'Montserrat',
-]);
+const ALLOWED_FONTS = new Set(['Poppins', 'Inter', 'Plus Jakarta Sans', 'Roboto', 'Montserrat']);
 
 export function createSettingsService({ store, auditService }) {
   return {
@@ -81,7 +71,10 @@ export function createSettingsService({ store, auditService }) {
       if (body?.fontFamily !== undefined) {
         const font = cleanString(body.fontFamily, { maxLength: 60 });
         if (!ALLOWED_FONTS.has(font)) {
-          throw createHttpError(400, `Unsupported font family. Allowed: ${[...ALLOWED_FONTS].join(', ')}.`);
+          throw createHttpError(
+            400,
+            `Unsupported font family. Allowed: ${[...ALLOWED_FONTS].join(', ')}.`,
+          );
         }
         allowed.fontFamily = font;
       }
@@ -100,7 +93,11 @@ export function createSettingsService({ store, auditService }) {
         allowed.defaultTheme = body.defaultTheme;
       }
       if (body?.sectionVisibility !== undefined) {
-        if (!body.sectionVisibility || typeof body.sectionVisibility !== 'object' || Array.isArray(body.sectionVisibility)) {
+        if (
+          !body.sectionVisibility ||
+          typeof body.sectionVisibility !== 'object' ||
+          Array.isArray(body.sectionVisibility)
+        ) {
           throw createHttpError(400, 'sectionVisibility must be an object.');
         }
         const cleanVis = {};
@@ -165,7 +162,10 @@ export function createSettingsService({ store, auditService }) {
         const label = cleanString(item?.label, { maxLength: 60 });
         const location = cleanString(item?.location, { maxLength: 20 });
         if (!route || !label || !['primary', 'more'].includes(location)) {
-          throw createHttpError(400, 'Each navbar item requires route, label, and location (primary or more).');
+          throw createHttpError(
+            400,
+            'Each navbar item requires route, label, and location (primary or more).',
+          );
         }
         cleaned.push({ route, label, location });
       }

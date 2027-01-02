@@ -81,7 +81,11 @@ export function SettingsAssetUpload({ label, value, accept, hint, onChange, canU
 
 export function SystemSettingsForm({ settings, setSettings, onSubmit }) {
   return (
-    <form onSubmit={onSubmit} className="surface-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <form
+      onSubmit={onSubmit}
+      className="surface-card"
+      style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+    >
       <h3 className="t-title-lg" style={{ textTransform: 'uppercase', margin: 0 }}>
         Preview Card Limits &amp; Upload Quota
       </h3>
@@ -106,9 +110,7 @@ export function SystemSettingsForm({ settings, setSettings, onSubmit }) {
             min={1}
             max={50}
             value={settings.faqsPreviewCount || 6}
-            onChange={(e) =>
-              setSettings({ ...settings, faqsPreviewCount: Number(e.target.value) })
-            }
+            onChange={(e) => setSettings({ ...settings, faqsPreviewCount: Number(e.target.value) })}
             className="field-input"
           />
         </div>
@@ -148,7 +150,11 @@ export function SystemSettingsForm({ settings, setSettings, onSubmit }) {
 
 export function NavbarSettingsForm({ settings, setSettings, onSubmit }) {
   return (
-    <form onSubmit={onSubmit} className="surface-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <form
+      onSubmit={onSubmit}
+      className="surface-card"
+      style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+    >
       <div>
         <h3 className="t-title-lg" style={{ textTransform: 'uppercase', margin: 0 }}>
           Navbar Menu Labels

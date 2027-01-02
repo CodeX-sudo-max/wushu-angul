@@ -3,13 +3,9 @@ import { SINGLETON_SCHEMAS } from './singletonSchemas.js';
 
 export { COLLECTION_SCHEMAS, EVENT_TYPES, SINGLETON_SCHEMAS };
 
-export const SINGLETON_SCHEMA_MAP = Object.fromEntries(
-  SINGLETON_SCHEMAS.map((s) => [s.key, s]),
-);
+export const SINGLETON_SCHEMA_MAP = Object.fromEntries(SINGLETON_SCHEMAS.map((s) => [s.key, s]));
 
-export const COLLECTION_SCHEMA_MAP = Object.fromEntries(
-  COLLECTION_SCHEMAS.map((c) => [c.name, c]),
-);
+export const COLLECTION_SCHEMA_MAP = Object.fromEntries(COLLECTION_SCHEMAS.map((c) => [c.name, c]));
 
 export const COLLECTION_PREFIXES = Object.fromEntries(
   COLLECTION_SCHEMAS.map((c) => [c.name, c.prefix]),

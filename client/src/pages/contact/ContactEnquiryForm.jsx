@@ -165,7 +165,11 @@ function ContactEnquiryForm({ enquiryOptions }) {
         SEND AN ENQUIRY
       </h2>
 
-      <form noValidate onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <form
+        noValidate
+        onSubmit={handleSubmit}
+        style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+      >
         <div>
           <label htmlFor="contact-full-name" className="field-label">
             Full Name

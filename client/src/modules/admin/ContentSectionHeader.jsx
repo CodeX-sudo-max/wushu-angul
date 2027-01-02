@@ -1,9 +1,4 @@
-function ContentSectionHeader({
-  mode,
-  visibleCollections,
-  visibleSingletons,
-  onSelectMode,
-}) {
+function ContentSectionHeader({ mode, visibleCollections, visibleSingletons, onSelectMode }) {
   return (
     <div
       className="surface-card"

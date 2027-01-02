@@ -15,7 +15,8 @@ function AdminDashboard({
           Welcome, {user.name}
         </h2>
         <p className="t-body-md text-muted" style={{ margin: '6px 0 0' }}>
-          Signed in as <strong>{user.roleName}</strong> • {user.permissions.length} permission(s) granted.
+          Signed in as <strong>{user.roleName}</strong> • {user.permissions.length} permission(s)
+          granted.
           {activeSummary?.storageMode && (
             <>
               {' '}
@@ -99,7 +100,8 @@ function AdminDashboard({
         !hasPermission(user, 'roles.view') && (
           <div className="surface-card">
             <p className="t-body-md text-muted" style={{ margin: 0 }}>
-              No content or administrative modules are currently assigned to your role. Ask an administrator to assign permissions to your account.
+              No content or administrative modules are currently assigned to your role. Ask an
+              administrator to assign permissions to your account.
             </p>
           </div>
         )}

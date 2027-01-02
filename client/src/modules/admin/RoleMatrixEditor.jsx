@@ -25,15 +25,28 @@ function RoleMatrixEditor({
   onSubmit,
 }) {
   return (
-    <form onSubmit={onSubmit} className="surface-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+    <form
+      onSubmit={onSubmit}
+      className="surface-card"
+      style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 10,
+        }}
+      >
         <div>
           <h3 className="t-title-lg" style={{ textTransform: 'uppercase', margin: 0 }}>
             {isCreating ? 'New Custom Role' : `Permissions Matrix: ${activeRole?.name}`}
           </h3>
           {activeRoleLocked && (
             <p className="t-label-sm text-orange" style={{ margin: '4px 0 0' }}>
-              Read-only: you cannot modify the Platform Admin role or roles containing permissions you do not hold.
+              Read-only: you cannot modify the Platform Admin role or roles containing permissions
+              you do not hold.
             </p>
           )}
         </div>
@@ -87,13 +100,21 @@ function RoleMatrixEditor({
             border: '1px solid var(--outline-variant)',
           }}
         >
-          <span className="t-label-sm text-muted" style={{ alignSelf: 'center' }}>Public Access:</span>
+          <span className="t-label-sm text-muted" style={{ alignSelf: 'center' }}>
+            Public Access:
+          </span>
           {extraPerms.map((p) => {
             const locked = !matrixEditable || !callerPerms.has(p.key);
             return (
               <label
                 key={p.key}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: locked ? 'not-allowed' : 'pointer' }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  fontSize: 13,
+                  cursor: locked ? 'not-allowed' : 'pointer',
+                }}
               >
                 <input
                   type="checkbox"
@@ -125,13 +146,18 @@ function RoleMatrixEditor({
               <tr key={scr.key}>
                 <td>
                   <strong>{scr.label}</strong>
-                  <div className="t-label-sm text-muted">{scr.group} ({scr.key}.*)</div>
+                  <div className="t-label-sm text-muted">
+                    {scr.group} ({scr.key}.*)
+                  </div>
                 </td>
                 {MATRIX_ACTIONS.map((action) => {
                   const supported = scr.actions.includes(action);
                   if (!supported) {
                     return (
-                      <td key={action} style={{ textAlign: 'center', color: 'var(--on-surface-variant)' }}>
+                      <td
+                        key={action}
+                        style={{ textAlign: 'center', color: 'var(--on-surface-variant)' }}
+                      >
                         —
                       </td>
                     );

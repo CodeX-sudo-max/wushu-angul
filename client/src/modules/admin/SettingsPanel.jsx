@@ -112,7 +112,8 @@ export function SettingsPanel({ user, onRefreshPublic }) {
             Platform Admin Settings
           </h2>
           <p className="t-body-md text-muted" style={{ margin: '4px 0 0' }}>
-            Restricted to the Platform Admin account. Controls branding, visual theme, preview limits, and menu labels.
+            Restricted to the Platform Admin account. Controls branding, visual theme, preview
+            limits, and menu labels.
           </p>
         </div>
         <span className="pill-badge">
@@ -120,11 +121,23 @@ export function SettingsPanel({ user, onRefreshPublic }) {
         </span>
       </div>
 
-      {status && <div className="admin-banner admin-banner--success" role="status">{status}</div>}
-      {errorMsg && <div className="admin-banner admin-banner--error" role="alert">{errorMsg}</div>}
+      {status && (
+        <div className="admin-banner admin-banner--success" role="status">
+          {status}
+        </div>
+      )}
+      {errorMsg && (
+        <div className="admin-banner admin-banner--error" role="alert">
+          {errorMsg}
+        </div>
+      )}
 
       {canLook && (
-        <form onSubmit={saveLook} className="surface-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <form
+          onSubmit={saveLook}
+          className="surface-card"
+          style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+        >
           <h3 className="t-title-lg" style={{ textTransform: 'uppercase', margin: 0 }}>
             Branding, Colours, Fonts &amp; Section Visibility
           </h3>
@@ -170,7 +183,9 @@ export function SettingsPanel({ user, onRefreshPublic }) {
                 className="field-select"
               >
                 {FONT_OPTIONS.map((f) => (
-                  <option key={f} value={f}>{f}</option>
+                  <option key={f} value={f}>
+                    {f}
+                  </option>
                 ))}
               </select>
             </div>
@@ -225,7 +240,10 @@ export function SettingsPanel({ user, onRefreshPublic }) {
             </h4>
             <div className="grid-3" style={{ gap: 8 }}>
               {Object.entries(settings.sectionVisibility || {}).map(([key, val]) => (
-                <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+                <label
+                  key={key}
+                  style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}
+                >
                   <input
                     type="checkbox"
                     checked={val !== false}
