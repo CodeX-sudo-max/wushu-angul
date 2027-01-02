@@ -20,6 +20,7 @@ const UserSchema = new mongoose.Schema(
     roleIds: { type: [String], default: [], index: true },
     passwordHash: { type: String, required: true },
     isActive: { type: Boolean, default: true },
+    mustChangePassword: { type: Boolean, default: false },
     passwordChangedAt: { type: String, default: '' },
     failedLoginCount: { type: Number, default: 0 },
     lockUntil: { type: String, default: '' },
