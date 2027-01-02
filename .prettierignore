@@ -1,0 +1,10 @@
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+package-lock.json
+**/package-lock.json
+docs/
+prototype/
+server/data/db.json
+server/uploads/

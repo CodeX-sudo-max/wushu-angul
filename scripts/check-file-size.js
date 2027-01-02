@@ -51,7 +51,9 @@ async function main() {
     return;
   }
 
-  console.log(`File size check passed: ${checkedCount} files in client/src and server/src are <= ${MAX_LINES} lines.`);
+  console.log(
+    `File size check passed: ${checkedCount} files in client/src and server/src are <= ${MAX_LINES} lines.`,
+  );
 }
 
 main();
