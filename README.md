@@ -47,11 +47,13 @@ npm run ci
 Staff credentials are never stored in documentation or source-controlled `.env` files.
 
 ### Production (`NODE_ENV=production`)
+
 - Configure `AUTH_SECRET`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `server/.env` (or your hosting environment variables; never commit `.env` files).
 - On startup, the server validates that `ADMIN_EMAIL` and `ADMIN_PASSWORD` are non-empty (refusing to start otherwise) and idempotently seeds **one** initial **Platform Admin** account with a bcrypt-hashed password. No Association Admin, Coach, Media Volunteer, or Office Helper accounts are auto-created in production.
 - Create additional staff or role accounts from the **Users & Roles** panel in the Admin Console after signing in.
 
 ### Local development (`NODE_ENV` != `production`)
+
 - Local development seeds role-based development accounts strictly outside production via `server/src/data/demoSeed.js` (`getDemoUsers`).
 - Set `DEMO_DEFAULT_PASSWORD` in `server/.env` to configure your own local password for development accounts instead of relying on any shared default, or create your own local accounts directly in the Admin Console.
 
