@@ -1,25 +1,25 @@
 :root {
-  --brand-orange: #F96822;
-  --accent: #F3641D;
-  --light-primary: #C44400;
-  --dark-primary: #C44400;
+  --brand-orange: #f96822;
+  --accent: #f3641d;
+  --light-primary: #c44400;
+  --dark-primary: #c44400;
 
   --primary: var(--light-primary);
-  --on-primary: #FFFFFF;
-  --primary-container: #FFDBCE;
-  --on-primary-container: #370E00;
-  --secondary: #1A1B21;
-  --on-secondary: #FFFFFF;
-  --surface: #FFFFFF;
+  --on-primary: #ffffff;
+  --primary-container: #ffdbce;
+  --on-primary-container: #370e00;
+  --secondary: #1a1b21;
+  --on-secondary: #ffffff;
+  --surface: #ffffff;
   --surface-95: rgba(255, 255, 255, 0.95);
   --surface-85: rgba(255, 255, 255, 0.88);
-  --surface-low: #FAF9F6;
-  --surface-container: #F3F4F6;
-  --surface-high: #E5E7EB;
+  --surface-low: #faf9f6;
+  --surface-container: #f3f4f6;
+  --surface-high: #e5e7eb;
   --on-surface: #111318;
-  --on-surface-variant: #4B5563;
-  --outline: #D1D5DB;
-  --outline-variant: #E5E7EB;
+  --on-surface-variant: #4b5563;
+  --outline: #d1d5db;
+  --outline-variant: #e5e7eb;
   --highlight-text: var(--light-primary);
 
   --gutter-xs: 4px;
@@ -43,21 +43,21 @@
 html.dark {
   color-scheme: dark;
   --primary: var(--dark-primary);
-  --on-primary: #FFFFFF;
-  --primary-container: #591C00;
-  --on-primary-container: #FFDBCE;
-  --secondary: #1E2028;
-  --on-secondary: #F5F5F7;
-  --surface: #0F1014;
+  --on-primary: #ffffff;
+  --primary-container: #591c00;
+  --on-primary-container: #ffdbce;
+  --secondary: #1e2028;
+  --on-secondary: #f5f5f7;
+  --surface: #0f1014;
   --surface-95: rgba(15, 16, 20, 0.95);
   --surface-85: rgba(24, 26, 32, 0.88);
-  --surface-low: #14161C;
-  --surface-container: #181A20;
-  --surface-high: #22252E;
-  --on-surface: #F5F5F7;
-  --on-surface-variant: #9CA3AF;
-  --outline: #2E313B;
-  --outline-variant: #22252E;
+  --surface-low: #14161c;
+  --surface-container: #181a20;
+  --surface-high: #22252e;
+  --on-surface: #f5f5f7;
+  --on-surface-variant: #9ca3af;
+  --outline: #2e313b;
+  --outline-variant: #22252e;
   --highlight-text: var(--brand-orange);
 
   --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
@@ -78,7 +78,12 @@ body {
   min-width: 320px;
   background-color: var(--surface);
   color: var(--on-surface);
-  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family:
+    'Poppins',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

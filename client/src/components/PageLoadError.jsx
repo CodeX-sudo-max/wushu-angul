@@ -27,12 +27,7 @@ function PageLoadError({ retrying, onRetry }) {
             ? 'Reconnecting and loading page content...'
             : 'Please check your connection and try again.'}
         </p>
-        <button
-          type="button"
-          className="btn btn--primary"
-          disabled={retrying}
-          onClick={onRetry}
-        >
+        <button type="button" className="btn btn--primary" disabled={retrying} onClick={onRetry}>
           <span>{retrying ? 'Retrying...' : 'Retry'}</span>
           {!retrying && <Icon name="arrow_forward" size={18} />}
         </button>

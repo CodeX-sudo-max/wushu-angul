@@ -86,8 +86,10 @@ html.dark .light-frost-card--light-only {
   box-shadow: none;
 }
 
-.bg-photo-copy :is(h1, h2, h3, .t-display, .t-headline-lg, .t-headline-md, .t-title-lg, .t-title-md),
-.light-frost-card--light-only :is(h1, h2, h3, .t-display, .t-headline-lg, .t-headline-md, .t-title-lg, .t-title-md) {
+.bg-photo-copy
+  :is(h1, h2, h3, .t-display, .t-headline-lg, .t-headline-md, .t-title-lg, .t-title-md),
+.light-frost-card--light-only
+  :is(h1, h2, h3, .t-display, .t-headline-lg, .t-headline-md, .t-title-lg, .t-title-md) {
   color: #ffffff;
   font-weight: 800;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.78);
@@ -227,9 +229,15 @@ html.dark .about-hero-overlay {
   gap: 32px;
 }
 
-.col-span-7 { grid-column: span 7 / span 7; }
-.col-span-6 { grid-column: span 6 / span 6; }
-.col-span-5 { grid-column: span 5 / span 5; }
+.col-span-7 {
+  grid-column: span 7 / span 7;
+}
+.col-span-6 {
+  grid-column: span 6 / span 6;
+}
+.col-span-5 {
+  grid-column: span 5 / span 5;
+}
 
 .stats-grid-3 {
   display: grid;
@@ -303,4 +311,3 @@ html.dark .timeline-card {
 .timeline-dot.is-active {
   background: var(--brand-orange);
 }
-

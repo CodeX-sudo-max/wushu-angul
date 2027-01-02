@@ -101,14 +101,19 @@ function SiteFooter({ settings, footerData }) {
               </form>
             )}
             {statusMessage && (
-              <p className="t-label-md text-orange" role="status" aria-live="polite" style={{ margin: 0 }}>
+              <p
+                className="t-label-md text-orange"
+                role="status"
+                aria-live="polite"
+                style={{ margin: 0 }}
+              >
                 {statusMessage}
               </p>
             )}
-            {(footerData?.facebookUrl ||
-              footerData?.xUrl ||
-              footerData?.instagramUrl ||
-              footerData?.youtubeUrl) ? (
+            {footerData?.facebookUrl ||
+            footerData?.xUrl ||
+            footerData?.instagramUrl ||
+            footerData?.youtubeUrl ? (
               <div className="footer-socials">
                 {footerData.facebookUrl && (
                   <a href={footerData.facebookUrl} target="_blank" rel="noreferrer">
@@ -143,9 +148,7 @@ function SiteFooter({ settings, footerData }) {
           <p style={{ margin: 0 }}>
             {footerData?.copyrightLine || settings?.siteName || 'Angul Wushu Association'}
           </p>
-          {footerData?.recognitionLine && (
-            <p style={{ margin: 0 }}>{footerData.recognitionLine}</p>
-          )}
+          {footerData?.recognitionLine && <p style={{ margin: 0 }}>{footerData.recognitionLine}</p>}
         </div>
       </div>
     </footer>

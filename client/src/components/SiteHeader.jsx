@@ -3,15 +3,7 @@ import { handleCrestError, resolveCrestUrl } from '../utils/imageUtils.js';
 import { resolveNavbarItems } from '../utils/navigation.js';
 import Icon from './Icon.jsx';
 
-function SiteHeader({
-  activeRoute,
-  theme,
-  onToggleTheme,
-  settings,
-  user,
-  onOpenLogin,
-  onLogout,
-}) {
+function SiteHeader({ activeRoute, theme, onToggleTheme, settings, user, onOpenLogin, onLogout }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [shareToast, setShareToast] = useState('');
@@ -83,7 +75,9 @@ function SiteHeader({
           />
           <div className="brand-text">
             <span className="brand-title">{settings?.siteName || 'ANGUL WUSHU ASSOCIATION'}</span>
-            <span className="brand-subtitle">{settings?.siteLocation || 'Angul, Odisha, India'}</span>
+            <span className="brand-subtitle">
+              {settings?.siteLocation || 'Angul, Odisha, India'}
+            </span>
           </div>
         </a>
 

@@ -10,7 +10,9 @@ describe('LoginModal', () => {
   });
 
   it('does not render when closed and handles sign-in success and error', async () => {
-    const { rerender } = render(<LoginModal open={false} onClose={() => {}} onSuccess={() => {}} />);
+    const { rerender } = render(
+      <LoginModal open={false} onClose={() => {}} onSuccess={() => {}} />,
+    );
     expect(screen.queryByRole('dialog')).toBeNull();
 
     const onSuccess = vi.fn();

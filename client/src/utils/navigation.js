@@ -14,6 +14,22 @@ export const VALID_PUBLIC_ROUTES = new Set([
   'contact',
 ]);
 
+export const PUBLIC_ROUTE_LABELS = {
+  home: 'Home',
+  about: 'About Us',
+  news: 'News',
+  events: 'Events',
+  gallery: 'Gallery',
+  'gallery/albums': 'Gallery — Albums',
+  'gallery/photos': 'Gallery — Photos',
+  'gallery/videos': 'Gallery — Videos',
+  'gallery/all': 'Gallery — All Media',
+  dojos: 'Explore Dojos',
+  achievements: 'Achievements',
+  faq: 'FAQ',
+  contact: 'Contact Us',
+};
+
 export const DEFAULT_NAVBAR_ITEMS = [
   { route: 'home', label: 'Home', location: 'primary' },
   { route: 'about', label: 'About Us', location: 'primary' },
@@ -31,7 +47,8 @@ export const DEFAULT_NAVBAR_ITEMS = [
  * client-side fallback when the backend cannot be reached.
  */
 export function resolveNavbarItems(serverItems) {
-  const source = Array.isArray(serverItems) && serverItems.length > 0 ? serverItems : DEFAULT_NAVBAR_ITEMS;
+  const source =
+    Array.isArray(serverItems) && serverItems.length > 0 ? serverItems : DEFAULT_NAVBAR_ITEMS;
   const seen = new Set();
   const normalized = [];
 

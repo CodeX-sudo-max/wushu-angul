@@ -32,15 +32,21 @@ export const api = {
   getHealth: () => request('/api/health'),
   getBootstrap: () => request('/api/public/bootstrap'),
   submitEnquiry: (payload) => request('/api/public/enquiries', { method: 'POST', body: payload }),
-  subscribeNewsletter: (email) => request('/api/public/newsletter', { method: 'POST', body: { email } }),
+  subscribeNewsletter: (email) =>
+    request('/api/public/newsletter', { method: 'POST', body: { email } }),
 
   me: () => request('/api/auth/me'),
-  login: (email, password) => request('/api/auth/login', { method: 'POST', body: { email, password } }),
+  login: (email, password) =>
+    request('/api/auth/login', { method: 'POST', body: { email, password } }),
   logout: () => request('/api/auth/logout', { method: 'POST' }),
   changePassword: (currentPassword, newPassword, confirmPassword) =>
     request('/api/auth/change-password', {
       method: 'POST',
-      body: { currentPassword, newPassword, ...(confirmPassword !== undefined ? { confirmPassword } : {}) },
+      body: {
+        currentPassword,
+        newPassword,
+        ...(confirmPassword !== undefined ? { confirmPassword } : {}),
+      },
     }),
   forgotPassword: (email) =>
     request('/api/auth/forgot-password', { method: 'POST', body: { email } }),
@@ -54,7 +60,8 @@ export const api = {
   getContentSchema: () => request('/api/admin/content-schema'),
 
   getSingleton: (key) => request(`/api/content/singletons/${key}`),
-  updateSingleton: (key, body) => request(`/api/content/singletons/${key}`, { method: 'PUT', body }),
+  updateSingleton: (key, body) =>
+    request(`/api/content/singletons/${key}`, { method: 'PUT', body }),
 
   listCollection: (name) => request(`/api/content/${name}`),
   createItem: (name, body) => request(`/api/content/${name}`, { method: 'POST', body }),

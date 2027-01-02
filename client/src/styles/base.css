@@ -160,7 +160,11 @@
   font-weight: 600;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out, transform 120ms ease-out;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out,
+    transform 120ms ease-out;
 }
 
 .btn--primary {
@@ -339,4 +343,3 @@ html.dark .form-banner--error {
   border-color: rgba(248, 113, 113, 0.45);
   color: #fca5a5;
 }
-
