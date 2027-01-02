@@ -17,12 +17,7 @@ function matchesMagicBytes(mimeType, buffer) {
     return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
   }
   if (mimeType === 'image/png') {
-    return (
-      buffer[0] === 0x89 &&
-      buffer[1] === 0x50 &&
-      buffer[2] === 0x4e &&
-      buffer[3] === 0x47
-    );
+    return buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
   }
   if (mimeType === 'image/webp') {
     return (
@@ -37,9 +32,7 @@ function matchesMagicBytes(mimeType, buffer) {
 }
 
 export function isCloudinaryConfigured() {
-  return Boolean(
-    env.cloudinaryCloudName && env.cloudinaryApiKey && env.cloudinaryApiSecret,
-  );
+  return Boolean(env.cloudinaryCloudName && env.cloudinaryApiKey && env.cloudinaryApiSecret);
 }
 
 export function getActiveStorageMode() {
@@ -51,7 +44,11 @@ export function getActiveStorageMode() {
 
 export function getOptimizedImageUrl(url) {
   if (!url || typeof url !== 'string') return '';
-  if (url.includes('res.cloudinary.com') && url.includes('/upload/') && !url.includes('/upload/f_auto')) {
+  if (
+    url.includes('res.cloudinary.com') &&
+    url.includes('/upload/') &&
+    !url.includes('/upload/f_auto')
+  ) {
     return url.replace('/upload/', '/upload/f_auto,q_auto,w_1600,c_limit/');
   }
   return url;
@@ -82,7 +79,11 @@ export async function validateUpload({ mimeType, buffer, kind = 'any' }, maxUplo
   const ext = allowedMap.get(mimeType);
   if (!ext) {
     const allowedText =
-      kind === 'image' ? 'JPG, PNG, or WebP images' : kind === 'document' ? 'PDF documents' : 'JPG, PNG, WebP, or PDF';
+      kind === 'image'
+        ? 'JPG, PNG, or WebP images'
+        : kind === 'document'
+          ? 'PDF documents'
+          : 'JPG, PNG, WebP, or PDF';
     return { ok: false, error: `Unsupported file type. Allowed: ${allowedText}.` };
   }
 
@@ -138,7 +139,13 @@ async function uploadToCloudinary({ buffer, mimeType, safeBase, isImage }) {
   };
 }
 
-export async function uploadFile({ originalName, mimeType, buffer, maxUploadMb = 5, kind = 'any' }) {
+export async function uploadFile({
+  originalName,
+  mimeType,
+  buffer,
+  maxUploadMb = 5,
+  kind = 'any',
+}) {
   const validation = await validateUpload({ mimeType, buffer, kind }, maxUploadMb);
   if (!validation.ok) {
     const err = new Error(validation.error);
@@ -174,7 +181,11 @@ export async function uploadFile({ originalName, mimeType, buffer, maxUploadMb =
   };
 }
 
-export async function deleteUploadedAsset({ url = '', publicId = '', resourceType = 'image' } = {}) {
+export async function deleteUploadedAsset({
+  url = '',
+  publicId = '',
+  resourceType = 'image',
+} = {}) {
   if (publicId && isCloudinaryConfigured()) {
     const timestamp = Math.floor(Date.now() / 1000);
     const signParams = { public_id: publicId, timestamp };
@@ -187,7 +198,10 @@ export async function deleteUploadedAsset({ url = '', publicId = '', resourceTyp
     form.append('signature', signature);
     const res = await fetch(endpoint, { method: 'POST', body: form });
     const data = await res.json().catch(() => ({}));
-    return { ok: res.ok && (data.result === 'ok' || data.result === 'not found'), provider: 'cloudinary' };
+    return {
+      ok: res.ok && (data.result === 'ok' || data.result === 'not found'),
+      provider: 'cloudinary',
+    };
   }
 
   if (typeof url === 'string' && url.startsWith('/uploads/')) {
@@ -209,7 +223,11 @@ export async function deleteUploadedAsset({ url = '', publicId = '', resourceTyp
 
 export function getFileUrl(fileIdOrUrl) {
   if (!fileIdOrUrl) return '';
-  if (fileIdOrUrl.startsWith('http://') || fileIdOrUrl.startsWith('https://') || fileIdOrUrl.startsWith('/')) {
+  if (
+    fileIdOrUrl.startsWith('http://') ||
+    fileIdOrUrl.startsWith('https://') ||
+    fileIdOrUrl.startsWith('/')
+  ) {
     return fileIdOrUrl;
   }
   return `/uploads/${fileIdOrUrl}`;

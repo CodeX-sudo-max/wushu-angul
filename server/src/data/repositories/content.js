@@ -4,6 +4,63 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+function parseIsoDateKey(value) {
+  const raw = String(value || '').trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+  if (!match) return -Infinity;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return -Infinity;
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    return -Infinity;
+  }
+  return year * 10000 + month * 100 + day;
+}
+
+function parseYearKey(value) {
+  if (value === undefined || value === null || value === '' || typeof value === 'boolean') {
+    return -Infinity;
+  }
+  const num = Number(value);
+  return Number.isFinite(num) ? num : -Infinity;
+}
+
+function sortDescendingByKey(items = [], getKey) {
+  return [...items].sort((a, b) => {
+    const keyA = getKey(a);
+    const keyB = getKey(b);
+    const validA = Number.isFinite(keyA);
+    const validB = Number.isFinite(keyB);
+    if (validA && validB) return keyB - keyA;
+    if (validA) return -1;
+    if (validB) return 1;
+    return 0;
+  });
+}
+
+export function sortCollectionItems(name, items = []) {
+  if (!Array.isArray(items)) return [];
+  if (name === 'announcements' || name === 'mediaCoverage') {
+    return sortDescendingByKey(items, (item) => parseIsoDateKey(item?.date));
+  }
+  if (name === 'events') {
+    return sortDescendingByKey(items, (item) => parseIsoDateKey(item?.iso));
+  }
+  if (name === 'achievements') {
+    return sortDescendingByKey(items, (item) => parseYearKey(item?.year));
+  }
+  if (name === 'homeButtons' || name === 'historyMilestones' || name === 'leadershipMembers') {
+    return [...items].sort((a, b) => (a.order || 0) - (b.order || 0));
+  }
+  return [...items];
+}
+
 export function migrateLegacyImageSettings(settings, defaultSettings = {}) {
   if (!settings) return defaultSettings;
   const next = {
@@ -31,23 +88,20 @@ export function toContentItemDoc(section, item, createdAt) {
 
 export function fromContentItemDoc(doc) {
   return {
-    ...(doc.data || {}),
+    ...doc.data,
     id: doc.itemId,
     isVisible: doc.isVisible !== false,
   };
 }
 
 export function createContentRepository(ctx) {
-  async function persistSiteSection(key, data) {
-    if (ctx.isDbConnected()) {
-      await ctx.models.SiteSectionModel.findOneAndUpdate(
+  function siteSectionWrite(key, nextData) {
+    return () =>
+      ctx.models.SiteSectionModel.findOneAndUpdate(
         { key },
-        { key, data: clone(data) },
+        { key, data: clone(nextData) },
         { upsert: true, new: true },
       );
-      return;
-    }
-    await ctx.persistFile();
   }
 
   return {
@@ -55,7 +109,7 @@ export function createContentRepository(ctx) {
       const state = await ctx.getState();
       const visible = (arr = []) => arr.filter((item) => item.isVisible !== false);
 
-      const archive = visible(state.collections.achievements);
+      const archive = sortCollectionItems('achievements', visible(state.collections.achievements));
       const medalsByLevel = ['International', 'National', 'State'].map((level) => {
         const rows = archive.filter((item) => item.level === level);
         return {
@@ -106,20 +160,26 @@ export function createContentRepository(ctx) {
         settings: clone(state.settings),
         singletons: singletonsCopy,
         collections: {
-          homeButtons: visible(state.collections.homeButtons).sort(
-            (a, b) => (a.order || 0) - (b.order || 0),
+          homeButtons: sortCollectionItems('homeButtons', visible(state.collections.homeButtons)),
+          historyMilestones: sortCollectionItems(
+            'historyMilestones',
+            visible(state.collections.historyMilestones),
           ),
-          historyMilestones: visible(state.collections.historyMilestones).sort(
-            (a, b) => (a.order || 0) - (b.order || 0),
-          ),
-          leadershipMembers: visible(state.collections.leadershipMembers).sort(
-            (a, b) => (a.order || 0) - (b.order || 0),
+          leadershipMembers: sortCollectionItems(
+            'leadershipMembers',
+            visible(state.collections.leadershipMembers),
           ),
           testimonials: visible(state.collections.testimonials),
           affiliations: visible(state.collections.affiliations),
-          announcements: visible(state.collections.announcements),
-          mediaCoverage: visible(state.collections.mediaCoverage),
-          events: visible(state.collections.events),
+          announcements: sortCollectionItems(
+            'announcements',
+            visible(state.collections.announcements),
+          ),
+          mediaCoverage: sortCollectionItems(
+            'mediaCoverage',
+            visible(state.collections.mediaCoverage),
+          ),
+          events: sortCollectionItems('events', visible(state.collections.events)),
           galleryAlbums: visible(state.collections.galleryAlbums),
           galleryPhotos: photos,
           galleryVideos: videos,
@@ -143,15 +203,23 @@ export function createContentRepository(ctx) {
     async updateSettings(patch) {
       const state = await ctx.getState();
       const before = clone(state.settings);
-      state.settings = {
+      const nextSettings = {
         ...state.settings,
         ...patch,
         sectionVisibility: {
           ...state.settings.sectionVisibility,
-          ...(patch.sectionVisibility || {}),
+          ...patch.sectionVisibility,
         },
       };
-      await persistSiteSection('settings', state.settings);
+      await ctx.persistChange(
+        () => {
+          state.settings = nextSettings;
+        },
+        siteSectionWrite('settings', nextSettings),
+        () => {
+          state.settings = before;
+        },
+      );
       return { before, after: clone(state.settings) };
     },
 
@@ -164,15 +232,23 @@ export function createContentRepository(ctx) {
       const state = await ctx.getState();
       if (!state.singletons[key]) return null;
       const before = clone(state.singletons[key]);
-      state.singletons[key] = { ...state.singletons[key], ...patch };
-      await persistSiteSection(key, state.singletons[key]);
+      const nextSingleton = { ...state.singletons[key], ...patch };
+      await ctx.persistChange(
+        () => {
+          state.singletons[key] = nextSingleton;
+        },
+        siteSectionWrite(key, nextSingleton),
+        () => {
+          state.singletons[key] = before;
+        },
+      );
       return { before, after: clone(state.singletons[key]) };
     },
 
     async listCollection(name) {
       const state = await ctx.getState();
       if (!Array.isArray(state.collections[name])) return null;
-      return clone(state.collections[name]);
+      return clone(sortCollectionItems(name, state.collections[name]));
     },
 
     async getCollectionItem(name, id) {
@@ -193,12 +269,16 @@ export function createContentRepository(ctx) {
         id: `${name.slice(0, 4)}-${crypto.randomBytes(4).toString('hex')}`,
         isVisible: true,
       };
-      list.unshift(item);
-      if (ctx.isDbConnected()) {
-        await ctx.models.ContentItemModel.create(toContentItemDoc(name, item));
-      } else {
-        await ctx.persistFile();
-      }
+      await ctx.persistChange(
+        () => {
+          list.unshift(item);
+        },
+        () => ctx.models.ContentItemModel.create(toContentItemDoc(name, item)),
+        () => {
+          const i = list.indexOf(item);
+          if (i !== -1) list.splice(i, 1);
+        },
+      );
       return clone(item);
     },
 
@@ -214,17 +294,21 @@ export function createContentRepository(ctx) {
       if (options.allowVisibilityChange && typeof patchVis === 'boolean') {
         next.isVisible = patchVis;
       }
-      list[idx] = next;
-      if (ctx.isDbConnected()) {
-        const doc = toContentItemDoc(name, next);
-        await ctx.models.ContentItemModel.findOneAndUpdate(
-          { section: name, itemId: id },
-          { data: doc.data, isVisible: doc.isVisible, order: doc.order },
-          { new: true },
-        );
-      } else {
-        await ctx.persistFile();
-      }
+      const doc = toContentItemDoc(name, next);
+      await ctx.persistChange(
+        () => {
+          list[idx] = next;
+        },
+        () =>
+          ctx.models.ContentItemModel.findOneAndUpdate(
+            { section: name, itemId: id },
+            { data: doc.data, isVisible: doc.isVisible, order: doc.order },
+            { new: true },
+          ),
+        () => {
+          list[idx] = before;
+        },
+      );
       return { before, after: clone(list[idx]) };
     },
 
@@ -234,12 +318,16 @@ export function createContentRepository(ctx) {
       if (!Array.isArray(list)) return null;
       const idx = list.findIndex((item) => item.id === id);
       if (idx === -1) return null;
-      const [removed] = list.splice(idx, 1);
-      if (ctx.isDbConnected()) {
-        await ctx.models.ContentItemModel.deleteOne({ section: name, itemId: id });
-      } else {
-        await ctx.persistFile();
-      }
+      const removed = clone(list[idx]);
+      await ctx.persistChange(
+        () => {
+          list.splice(idx, 1);
+        },
+        () => ctx.models.ContentItemModel.deleteOne({ section: name, itemId: id }),
+        () => {
+          list.splice(idx, 0, removed);
+        },
+      );
       return clone(removed);
     },
   };

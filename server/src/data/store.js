@@ -35,16 +35,50 @@ export function createStore(options = {}) {
     ContentItemModel,
     SiteSectionModel,
     AuditLogModel,
-    ...(options.models || {}),
+    ...options.models,
   };
 
   let state = null;
   let initPromise = null;
+  let storageBackend = null; // Locked once during init(): 'mongodb' | 'file' | 'memory'
+
+  function createDbSaveError(reason, cause) {
+    const err = new Error(reason || 'Database write failed while using MongoDB backend.');
+    err.status = 500;
+    err.publicMessage = "Couldn't save, please try again.";
+    if (cause) err.cause = cause;
+    return err;
+  }
 
   async function persistFile() {
-    if (checkDb() || memoryOnly) return;
+    if (storageBackend !== 'file' || memoryOnly) return;
     await fs.mkdir(path.dirname(dataFile), { recursive: true });
     await fs.writeFile(dataFile, JSON.stringify(state, null, 2), 'utf8');
+  }
+
+  async function persistChange(commitState, dbWriteFn, rollbackState) {
+    if (storageBackend === 'mongodb') {
+      if (!checkDb()) {
+        throw createDbSaveError('MongoDB connection lost. Refusing silent JSON fallback.');
+      }
+      try {
+        await dbWriteFn();
+      } catch (cause) {
+        throw createDbSaveError(cause?.message || 'MongoDB write failed.', cause);
+      }
+      commitState();
+      return;
+    }
+
+    commitState();
+    if (storageBackend === 'file') {
+      try {
+        await persistFile();
+      } catch (cause) {
+        if (typeof rollbackState === 'function') rollbackState();
+        throw cause;
+      }
+    }
   }
 
   async function init() {
@@ -54,9 +88,14 @@ export function createStore(options = {}) {
     initPromise = (async () => {
       const nodeEnv = options.nodeEnv !== undefined ? options.nodeEnv : env.nodeEnv;
       const isProd = nodeEnv === 'production';
-      const seed = buildSeedData(options);
+      const allowLocalFallback = nodeEnv === 'development' || nodeEnv === 'test';
+      const seed = buildSeedData({ ...options, allowEmptyUsersOnExistingDb: true });
+      const missingAdminMessage = isProd
+        ? 'ADMIN_EMAIL and ADMIN_PASSWORD are required in production and must not be empty.'
+        : 'ADMIN_EMAIL and ADMIN_PASSWORD are required when the users collection is empty and SEED_DEMO_CONTENT is not enabled.';
 
       if (checkDb()) {
+        storageBackend = 'mongodb';
         const [dbRoles, initialDbUsers, dbSections, dbItems, dbAudits] = await Promise.all([
           models.RoleModel.find({}).lean(),
           models.UserModel.find({}).lean(),
@@ -70,7 +109,10 @@ export function createStore(options = {}) {
         }
 
         let dbUsers = initialDbUsers;
-        if (isProd) {
+        if (dbUsers.length === 0 && seed.users.length === 0) {
+          throw new Error(missingAdminMessage);
+        }
+        if (isProd && seed.users.length > 0) {
           const [prodAdmin] = seed.users;
           const hasProdAdmin = dbUsers.some(
             (u) =>
@@ -157,14 +199,27 @@ export function createStore(options = {}) {
         return state;
       }
 
+      if (isProd || !allowLocalFallback) {
+        throw new Error(
+          'MongoDB is unavailable and JSON file storage is restricted to development and test environments. Production startup has been aborted.',
+        );
+      }
+
+      storageBackend = memoryOnly ? 'memory' : 'file';
+
       if (!memoryOnly) {
         try {
           const raw = await fs.readFile(dataFile, 'utf8');
           const parsed = JSON.parse(raw);
-          let users = Array.isArray(parsed.users) && parsed.users.length ? parsed.users : seed.users;
+          let users =
+            Array.isArray(parsed.users) && parsed.users.length ? parsed.users : seed.users;
           let shouldPersist = !Array.isArray(parsed.users) || parsed.users.length === 0;
 
-          if (isProd) {
+          if (users.length === 0) {
+            throw new Error(missingAdminMessage);
+          }
+
+          if (isProd && seed.users.length > 0) {
             const [prodAdmin] = seed.users;
             const hasProdAdmin = users.some(
               (u) =>
@@ -181,11 +236,11 @@ export function createStore(options = {}) {
             ...seed,
             ...parsed,
             settings: migrateLegacyImageSettings(
-              { ...seed.settings, ...(parsed.settings || {}) },
+              { ...seed.settings, ...parsed.settings },
               seed.settings,
             ),
-            singletons: { ...seed.singletons, ...(parsed.singletons || {}) },
-            collections: { ...seed.collections, ...(parsed.collections || {}) },
+            singletons: { ...seed.singletons, ...parsed.singletons },
+            collections: { ...seed.collections, ...parsed.collections },
             roles: migrateLegacyRoles(
               Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : seed.roles,
             ),
@@ -202,6 +257,10 @@ export function createStore(options = {}) {
         }
       }
 
+      if (seed.users.length === 0) {
+        throw new Error(missingAdminMessage);
+      }
+
       state = seed;
       await persistFile();
       return state;
@@ -216,13 +275,17 @@ export function createStore(options = {}) {
 
   const ctx = {
     getState: init,
-    isDbConnected: checkDb,
+    isMongoBackend: () => storageBackend === 'mongodb',
+    isLiveDbConnected: checkDb,
+    createDbError: createDbSaveError,
+    persistChange,
     models,
     persistFile,
   };
 
   return {
     init,
+    getStorageBackend: () => storageBackend,
     ...createContentRepository(ctx),
     ...createUsersRepository(ctx),
     ...createRolesRepository(ctx),

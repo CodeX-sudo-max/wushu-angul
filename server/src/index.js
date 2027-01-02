@@ -4,7 +4,7 @@ import { createApp } from './app.js';
 
 async function start() {
   validateProductionEnv(env);
-  await connectDB(env.mongoUri);
+  await connectDB(env.mongoUri, { isProduction: env.isProduction });
   const { app, store } = createApp();
   await store.init();
 

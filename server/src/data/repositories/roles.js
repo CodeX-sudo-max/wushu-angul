@@ -60,12 +60,16 @@ export function createRolesRepository(ctx) {
         isSystem: false,
         permissions: [...new Set(permissions || [])],
       };
-      state.roles.push(role);
-      if (ctx.isDbConnected()) {
-        await ctx.models.RoleModel.create(role);
-      } else {
-        await ctx.persistFile();
-      }
+      await ctx.persistChange(
+        () => {
+          state.roles.push(role);
+        },
+        () => ctx.models.RoleModel.create(role),
+        () => {
+          const i = state.roles.indexOf(role);
+          if (i !== -1) state.roles.splice(i, 1);
+        },
+      );
       return clone(role);
     },
 
@@ -74,20 +78,26 @@ export function createRolesRepository(ctx) {
       const idx = state.roles.findIndex((r) => r.id === id);
       if (idx === -1) return null;
       const before = clone(state.roles[idx]);
-      state.roles[idx] = {
+      const nextRole = {
         ...state.roles[idx],
         name: patch.name !== undefined ? String(patch.name).trim() : state.roles[idx].name,
         description:
-          patch.description !== undefined ? String(patch.description).trim() : state.roles[idx].description,
+          patch.description !== undefined
+            ? String(patch.description).trim()
+            : state.roles[idx].description,
         permissions: Array.isArray(patch.permissions)
           ? [...new Set(patch.permissions)]
           : state.roles[idx].permissions,
       };
-      if (ctx.isDbConnected()) {
-        await ctx.models.RoleModel.findOneAndUpdate({ id }, state.roles[idx]);
-      } else {
-        await ctx.persistFile();
-      }
+      await ctx.persistChange(
+        () => {
+          state.roles[idx] = nextRole;
+        },
+        () => ctx.models.RoleModel.findOneAndUpdate({ id }, nextRole),
+        () => {
+          state.roles[idx] = before;
+        },
+      );
       return { before, after: clone(state.roles[idx]) };
     },
 
@@ -95,11 +105,13 @@ export function createRolesRepository(ctx) {
       const state = await ctx.getState();
       const idx = state.roles.findIndex((r) => r.id === id);
       if (idx === -1) return null;
-      const [removed] = state.roles.splice(idx, 1);
+      const beforeRoles = clone(state.roles);
+      const beforeUsers = clone(state.users);
+      const removed = clone(state.roles[idx]);
 
       let affectedUsers = 0;
       const updatedUserIds = [];
-      state.users = state.users.map((u) => {
+      const nextUsers = state.users.map((u) => {
         const norm = normalizeUserRecord(u);
         if (!norm.roleIds.includes(id)) return norm;
         affectedUsers += 1;
@@ -108,15 +120,26 @@ export function createRolesRepository(ctx) {
         return { ...norm, roleIds: nextRoleIds, roleId: nextRoleIds[0] || '' };
       });
 
-      if (ctx.isDbConnected()) {
-        await ctx.models.RoleModel.deleteOne({ id });
-        for (const u of updatedUserIds) {
-          await ctx.models.UserModel.findOneAndUpdate({ id: u.id }, { roleIds: u.roleIds, roleId: u.roleId });
-        }
-      } else {
-        await ctx.persistFile();
-      }
-      return { role: clone(removed), affectedUsers };
+      await ctx.persistChange(
+        () => {
+          state.roles.splice(idx, 1);
+          state.users = nextUsers;
+        },
+        async () => {
+          await ctx.models.RoleModel.deleteOne({ id });
+          for (const u of updatedUserIds) {
+            await ctx.models.UserModel.findOneAndUpdate(
+              { id: u.id },
+              { roleIds: u.roleIds, roleId: u.roleId },
+            );
+          }
+        },
+        () => {
+          state.roles = beforeRoles;
+          state.users = beforeUsers;
+        },
+      );
+      return { role: removed, affectedUsers };
     },
   };
 }

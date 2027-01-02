@@ -8,7 +8,7 @@ export function createSessionsRepository(ctx) {
       const state = await ctx.getState();
       if (!state.sessions) state.sessions = {};
       state.sessions[sid] = sessionData;
-      if (!ctx.isDbConnected()) {
+      if (!ctx.isMongoBackend()) {
         await ctx.persistFile();
       }
     },
@@ -22,7 +22,7 @@ export function createSessionsRepository(ctx) {
       const state = await ctx.getState();
       if (state.sessions?.[sid]) {
         delete state.sessions[sid];
-        if (!ctx.isDbConnected()) {
+        if (!ctx.isMongoBackend()) {
           await ctx.persistFile();
         }
       }
@@ -38,7 +38,7 @@ export function createSessionsRepository(ctx) {
           changed = true;
         }
       }
-      if (changed && !ctx.isDbConnected()) {
+      if (changed && !ctx.isMongoBackend()) {
         await ctx.persistFile();
       }
     },

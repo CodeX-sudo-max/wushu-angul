@@ -55,4 +55,22 @@ describe('Media Upload Security', () => {
     });
     assert.equal(disguised.status, 400);
   });
+
+  it('allows image uploads larger than 100 KB on /api/admin/upload within the 35 MB upload limit', async () => {
+    const coach = await loginAs(ctx.baseUrl, 'coach@angulwushu.org');
+    const largeValidPng = Buffer.alloc(150 * 1024, 0);
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(largeValidPng, 0);
+
+    const res = await request(ctx.baseUrl, '/api/admin/upload', {
+      method: 'POST',
+      cookie: coach.cookie,
+      body: {
+        fileName: 'large-event.png',
+        mimeType: 'image/png',
+        dataBase64: largeValidPng.toString('base64'),
+      },
+    });
+    assert.equal(res.status, 201);
+    assert.ok(res.json.file.url);
+  });
 });

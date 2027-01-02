@@ -9,18 +9,24 @@ export function createAuditRepository(ctx) {
       const retentionDays = Math.max(1, Number(state.settings?.auditRetentionDays || 365));
       const cutoffIso = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000).toISOString();
 
-      state.auditLogs.unshift(entry);
-      state.auditLogs = state.auditLogs.filter((l) => l.timestamp >= cutoffIso);
-      if (state.auditLogs.length > 5000) {
-        state.auditLogs.length = 5000;
+      const prevLogs = state.auditLogs;
+      const nextLogs = [entry, ...prevLogs].filter((l) => l.timestamp >= cutoffIso);
+      if (nextLogs.length > 5000) {
+        nextLogs.length = 5000;
       }
 
-      if (ctx.isDbConnected()) {
-        await ctx.models.AuditLogModel.create(entry);
-        await ctx.models.AuditLogModel.deleteMany({ timestamp: { $lt: cutoffIso } });
-      } else {
-        await ctx.persistFile();
-      }
+      await ctx.persistChange(
+        () => {
+          state.auditLogs = nextLogs;
+        },
+        async () => {
+          await ctx.models.AuditLogModel.create(entry);
+          await ctx.models.AuditLogModel.deleteMany({ timestamp: { $lt: cutoffIso } });
+        },
+        () => {
+          state.auditLogs = prevLogs;
+        },
+      );
       return clone(entry);
     },
 
@@ -28,7 +34,10 @@ export function createAuditRepository(ctx) {
       const state = await ctx.getState();
       const cappedLimit = Math.min(Math.max(1, Number(limit) || 100), 500);
 
-      if (ctx.isDbConnected()) {
+      if (ctx.isMongoBackend()) {
+        if (!ctx.isLiveDbConnected()) {
+          throw ctx.createDbError('MongoDB connection lost while querying audit logs.');
+        }
         const filter = {};
         if (actor) {
           const rx = new RegExp(String(actor).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
@@ -42,11 +51,15 @@ export function createAuditRepository(ctx) {
           if (from) filter.timestamp.$gte = from;
           if (to) filter.timestamp.$lte = `${to}T23:59:59.999Z`;
         }
-        const rows = await ctx.models.AuditLogModel.find(filter)
-          .sort({ timestamp: -1 })
-          .limit(cappedLimit)
-          .lean();
-        return rows.map(({ _id, __v, ...rest }) => rest);
+        try {
+          const rows = await ctx.models.AuditLogModel.find(filter)
+            .sort({ timestamp: -1 })
+            .limit(cappedLimit)
+            .lean();
+          return rows.map(({ _id, __v, ...rest }) => rest);
+        } catch (cause) {
+          throw ctx.createDbError(cause?.message || 'Audit log query failed.', cause);
+        }
       }
 
       let logs = state.auditLogs;

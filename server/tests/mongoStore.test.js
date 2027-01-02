@@ -16,7 +16,11 @@ describe('MongoDB Store Integration (mongodb-memory-server)', () => {
     mongod = await MongoMemoryServer.create();
     const connected = await connectDB(mongod.getUri());
     assert.equal(connected, true, 'Expected connectDB to connect to in-memory MongoDB');
-    store = createStore({ nodeEnv: 'development', defaultPassword: 'TestPassword@123' });
+    store = createStore({
+      nodeEnv: 'development',
+      adminEmail: 'mongoadmin@angulwushu.org',
+      adminPassword: 'MongoAdmin!2026',
+    });
     await store.init();
   });
 
@@ -81,7 +85,9 @@ describe('MongoDB Store Integration (mongodb-memory-server)', () => {
     assert.equal(dbDoc.isVisible, true);
     assert.equal(dbDoc.data.title, 'Mongo Notice');
 
-    await store.updateCollectionItem('announcements', created.id, { title: 'Mongo Notice Updated' });
+    await store.updateCollectionItem('announcements', created.id, {
+      title: 'Mongo Notice Updated',
+    });
     const updatedDoc = await ContentItemModel.findOne({ itemId: created.id }).lean();
     assert.equal(updatedDoc.data.title, 'Mongo Notice Updated');
 

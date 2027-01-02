@@ -1,51 +1,65 @@
 import bcrypt from 'bcryptjs';
+import { env } from '../config/env.js';
 import { DEFAULT_ROLES } from '../config/permissions.js';
 import { cleanString, isValidEmail } from '../middleware/validate.js';
 import { getDemoSeedContent, getDemoUsers } from './demoSeed.js';
 
-function buildUsersForEnvironment(options = {}, isProduction) {
-  if (isProduction) {
-    const rawEmail = options.adminEmail !== undefined ? options.adminEmail : process.env.ADMIN_EMAIL;
-    const rawPassword = options.adminPassword !== undefined ? options.adminPassword : process.env.ADMIN_PASSWORD;
-    const adminEmail = cleanString(rawEmail, { maxLength: 160 }).toLowerCase();
-    const adminPassword = typeof rawPassword === 'string' ? rawPassword : String(rawPassword ?? '');
-
-    if (!adminEmail || !adminPassword.trim()) {
-      throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD are required in production and must not be empty.');
-    }
-    if (!isValidEmail(adminEmail)) {
-      throw new Error('ADMIN_EMAIL must be a valid email address in production.');
-    }
-
-    return [
-      {
-        id: 'user-platform-admin',
-        name: 'Platform Admin',
-        email: adminEmail,
-        roleId: 'role-platform-admin',
-        roleIds: ['role-platform-admin'],
-        passwordHash: bcrypt.hashSync(adminPassword, 10),
-        isActive: true,
-        passwordChangedAt: new Date(0).toISOString(),
-      },
-    ];
+function buildUsersForEnvironment(options = {}, isProduction, loadDemo) {
+  if (loadDemo || (!isProduction && options.includeTestUsers)) {
+    const devPassword =
+      options.defaultPassword || process.env.DEMO_DEFAULT_PASSWORD || 'Wushu@2026';
+    const passwordHash = bcrypt.hashSync(devPassword, 10);
+    return getDemoUsers(passwordHash);
   }
 
-  const devPassword = options.defaultPassword || process.env.DEMO_DEFAULT_PASSWORD || 'Wushu@2026';
-  const passwordHash = bcrypt.hashSync(devPassword, 10);
-  return getDemoUsers(passwordHash);
+  const rawEmail =
+    options.adminEmail !== undefined
+      ? options.adminEmail
+      : process.env.ADMIN_EMAIL || env.adminEmail;
+  const rawPassword =
+    options.adminPassword !== undefined
+      ? options.adminPassword
+      : process.env.ADMIN_PASSWORD || env.adminPassword;
+  const adminEmail = cleanString(rawEmail, { maxLength: 160 }).toLowerCase();
+  const adminPassword = typeof rawPassword === 'string' ? rawPassword : String(rawPassword ?? '');
+
+  if (!adminEmail || !adminPassword.trim()) {
+    if (options.allowEmptyUsersOnExistingDb) {
+      return [];
+    }
+    throw new Error(
+      isProduction
+        ? 'ADMIN_EMAIL and ADMIN_PASSWORD are required in production and must not be empty.'
+        : 'ADMIN_EMAIL and ADMIN_PASSWORD are required when the users collection is empty and SEED_DEMO_CONTENT is not enabled.',
+    );
+  }
+  if (!isValidEmail(adminEmail)) {
+    throw new Error('ADMIN_EMAIL must be a valid email address.');
+  }
+
+  return [
+    {
+      id: 'user-platform-admin',
+      name: 'Platform Admin',
+      email: adminEmail,
+      roleId: 'role-platform-admin',
+      roleIds: ['role-platform-admin'],
+      passwordHash: bcrypt.hashSync(adminPassword, 10),
+      isActive: true,
+      mustChangePassword: false,
+      passwordChangedAt: new Date(0).toISOString(),
+    },
+  ];
 }
 
 export function buildSeedData(options = {}) {
   const nodeEnv = options.nodeEnv !== undefined ? options.nodeEnv : process.env.NODE_ENV;
   const isProduction = nodeEnv === 'production';
   const seedDemoRaw =
-    options.seedDemoContent !== undefined
-      ? options.seedDemoContent
-      : process.env.SEED_DEMO_CONTENT;
+    options.seedDemoContent !== undefined ? options.seedDemoContent : process.env.SEED_DEMO_CONTENT;
   const loadDemo =
     !isProduction && (seedDemoRaw === true || String(seedDemoRaw).toLowerCase() === 'true');
-  const users = buildUsersForEnvironment(options, isProduction);
+  const users = buildUsersForEnvironment(options, isProduction, loadDemo);
 
   const seed = {
     settings: {
@@ -161,9 +175,30 @@ export function buildSeedData(options = {}) {
     },
     collections: {
       homeButtons: [
-        { id: 'btn-1', label: 'Explore News', route: 'news', variant: 'primary', isVisible: true, order: 1 },
-        { id: 'btn-2', label: 'Explore Events', route: 'events', variant: 'primary', isVisible: true, order: 2 },
-        { id: 'btn-3', label: 'Explore Dojos', route: 'dojos', variant: 'primary', isVisible: true, order: 3 },
+        {
+          id: 'btn-1',
+          label: 'Explore News',
+          route: 'news',
+          variant: 'primary',
+          isVisible: true,
+          order: 1,
+        },
+        {
+          id: 'btn-2',
+          label: 'Explore Events',
+          route: 'events',
+          variant: 'primary',
+          isVisible: true,
+          order: 2,
+        },
+        {
+          id: 'btn-3',
+          label: 'Explore Dojos',
+          route: 'dojos',
+          variant: 'primary',
+          isVisible: true,
+          order: 3,
+        },
       ],
       historyMilestones: [],
       leadershipMembers: [],
@@ -181,15 +216,55 @@ export function buildSeedData(options = {}) {
       whyTrainPillars: [],
       faqs: [],
       enquiryOptions: [
-        { id: 'enq-opt-1', value: 'athlete-registration', label: 'Athlete Registration & Membership', isVisible: true },
-        { id: 'enq-opt-2', value: 'join-dojo', label: 'Join a Training Center / Dojo', isVisible: true },
-        { id: 'enq-opt-3', value: 'tournaments', label: 'Tournaments, Trials & Championships', isVisible: true },
-        { id: 'enq-opt-4', value: 'affiliate-dojo', label: 'Affiliate a New Dojo / Club', isVisible: true },
+        {
+          id: 'enq-opt-1',
+          value: 'athlete-registration',
+          label: 'Athlete Registration & Membership',
+          isVisible: true,
+        },
+        {
+          id: 'enq-opt-2',
+          value: 'join-dojo',
+          label: 'Join a Training Center / Dojo',
+          isVisible: true,
+        },
+        {
+          id: 'enq-opt-3',
+          value: 'tournaments',
+          label: 'Tournaments, Trials & Championships',
+          isVisible: true,
+        },
+        {
+          id: 'enq-opt-4',
+          value: 'affiliate-dojo',
+          label: 'Affiliate a New Dojo / Club',
+          isVisible: true,
+        },
         { id: 'enq-opt-5', value: 'feature-dojo', label: 'Get My Dojo Featured', isVisible: true },
-        { id: 'enq-opt-6', value: 'belt-grading', label: 'Belt Grading & Certification', isVisible: true },
-        { id: 'enq-opt-7', value: 'coaching-seminars', label: 'Coaching & Referee Seminars', isVisible: true },
-        { id: 'enq-opt-8', value: 'school-programs', label: 'School / College Self-Defense Programs', isVisible: true },
-        { id: 'enq-opt-9', value: 'sponsorship-media', label: 'Sponsorship & Media Inquiries', isVisible: true },
+        {
+          id: 'enq-opt-6',
+          value: 'belt-grading',
+          label: 'Belt Grading & Certification',
+          isVisible: true,
+        },
+        {
+          id: 'enq-opt-7',
+          value: 'coaching-seminars',
+          label: 'Coaching & Referee Seminars',
+          isVisible: true,
+        },
+        {
+          id: 'enq-opt-8',
+          value: 'school-programs',
+          label: 'School / College Self-Defense Programs',
+          isVisible: true,
+        },
+        {
+          id: 'enq-opt-9',
+          value: 'sponsorship-media',
+          label: 'Sponsorship & Media Inquiries',
+          isVisible: true,
+        },
         { id: 'enq-opt-10', value: 'general', label: 'General Inquiry & Support', isVisible: true },
       ],
       messages: [],

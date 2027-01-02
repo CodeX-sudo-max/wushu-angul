@@ -23,7 +23,9 @@ export function createSessionManager(store) {
     const sid = crypto.randomBytes(16).toString('hex');
     await store.saveSession(sid, { userId, issuedAt: now, lastActivityAt: now });
 
-    const payloadB64 = Buffer.from(JSON.stringify({ sid, userId, issuedAt: now })).toString('base64url');
+    const payloadB64 = Buffer.from(JSON.stringify({ sid, userId, issuedAt: now })).toString(
+      'base64url',
+    );
     const token = `${payloadB64}.${sign(payloadB64)}`;
 
     res.cookie(env.cookieName, token, {
@@ -85,7 +87,10 @@ export function createSessionManager(store) {
         return next();
       }
 
-      if (now - session.issuedAt > env.sessionTtlMs || now - session.lastActivityAt > env.inactivityTtlMs) {
+      if (
+        now - session.issuedAt > env.sessionTtlMs ||
+        now - session.lastActivityAt > env.inactivityTtlMs
+      ) {
         await clearSessionCookie(res, parsed.sid);
         req.user = null;
         return next();

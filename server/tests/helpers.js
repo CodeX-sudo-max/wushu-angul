@@ -4,12 +4,19 @@ import { createApp } from '../src/app.js';
 import { createStore } from '../src/data/store.js';
 
 export async function startTestServer(options = {}) {
-  const store = createStore({ memoryOnly: true, defaultPassword: 'TestPassword@123', ...options });
+  const store = createStore({
+    memoryOnly: true,
+    includeTestUsers: options.nodeEnv !== 'production' && options.adminEmail === undefined,
+    defaultPassword: 'TestPassword@123',
+    ...options,
+  });
   await store.init();
   const { app } = createApp({
     store,
+    trustProxy: options.trustProxy !== undefined ? options.trustProxy : false,
     rateWindowMs: 60_000,
     loginRateMax: options.loginRateMax || 50,
+    emailLoginMax: options.emailLoginMax || 10,
     formRateMax: options.formRateMax || 50,
     uploadRateMax: 50,
   });
@@ -26,8 +33,12 @@ export async function closeTestServer(server) {
   await new Promise((resolve) => server.close(resolve));
 }
 
-export async function request(baseUrl, path, { method = 'GET', body, cookie } = {}) {
-  const headers = {};
+export async function request(
+  baseUrl,
+  path,
+  { method = 'GET', body, cookie, headers: customHeaders } = {},
+) {
+  const headers = { ...customHeaders };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (cookie) headers.Cookie = cookie;
 

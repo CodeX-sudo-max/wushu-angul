@@ -26,9 +26,7 @@ export function sanitizeUser(roles, user) {
   const assignedRoles = normalized.roleIds
     .map((rid) => roles.find((r) => r.id === rid))
     .filter(Boolean);
-  const combinedPermissions = [
-    ...new Set(assignedRoles.flatMap((role) => role.permissions || [])),
-  ];
+  const combinedPermissions = [...new Set(assignedRoles.flatMap((role) => role.permissions || []))];
   return {
     id: normalized.id,
     name: normalized.name,
@@ -42,6 +40,7 @@ export function sanitizeUser(roles, user) {
       assignedRoles.some((r) => r.id === 'role-platform-admin'),
     permissions: combinedPermissions,
     isActive: Boolean(normalized.isActive),
+    mustChangePassword: Boolean(normalized.mustChangePassword),
     passwordChangedAt: normalized.passwordChangedAt || '',
   };
 }
@@ -50,7 +49,9 @@ export function createUsersRepository(ctx) {
   return {
     async findUserByEmail(email) {
       const state = await ctx.getState();
-      const normalized = String(email || '').trim().toLowerCase();
+      const normalized = String(email || '')
+        .trim()
+        .toLowerCase();
       const user = state.users.find((u) => u.email.toLowerCase() === normalized);
       return user ? clone(user) : null;
     },
@@ -114,18 +115,23 @@ export function createUsersRepository(ctx) {
         roleIds: nextRoleIds,
         passwordHash,
         isActive: true,
+        mustChangePassword: false,
         passwordChangedAt: new Date(0).toISOString(),
         failedLoginCount: 0,
         lockUntil: '',
         resetTokenHash: '',
         resetTokenExpiresAt: '',
       };
-      state.users.push(user);
-      if (ctx.isDbConnected()) {
-        await ctx.models.UserModel.create(user);
-      } else {
-        await ctx.persistFile();
-      }
+      await ctx.persistChange(
+        () => {
+          state.users.push(user);
+        },
+        () => ctx.models.UserModel.create(user),
+        () => {
+          const i = state.users.indexOf(user);
+          if (i !== -1) state.users.splice(i, 1);
+        },
+      );
       return sanitizeUser(state.roles, user);
     },
 
@@ -133,6 +139,7 @@ export function createUsersRepository(ctx) {
       const state = await ctx.getState();
       const idx = state.users.findIndex((u) => u.id === id);
       if (idx === -1) return null;
+      const beforeRaw = clone(state.users[idx]);
       const before = sanitizeUser(state.roles, state.users[idx]);
       const nextPatch = { ...patch };
       if (Array.isArray(patch?.roleIds)) {
@@ -141,16 +148,20 @@ export function createUsersRepository(ctx) {
       } else if (patch?.roleId !== undefined) {
         nextPatch.roleIds = patch.roleId ? [patch.roleId] : [];
       }
-      state.users[idx] = normalizeUserRecord({
+      const nextUser = normalizeUserRecord({
         ...state.users[idx],
         ...nextPatch,
         id,
       });
-      if (ctx.isDbConnected()) {
-        await ctx.models.UserModel.findOneAndUpdate({ id }, state.users[idx]);
-      } else {
-        await ctx.persistFile();
-      }
+      await ctx.persistChange(
+        () => {
+          state.users[idx] = nextUser;
+        },
+        () => ctx.models.UserModel.findOneAndUpdate({ id }, nextUser),
+        () => {
+          state.users[idx] = beforeRaw;
+        },
+      );
       return { before, after: sanitizeUser(state.roles, state.users[idx]) };
     },
 
@@ -158,13 +169,17 @@ export function createUsersRepository(ctx) {
       const state = await ctx.getState();
       const idx = state.users.findIndex((u) => u.id === id);
       if (idx === -1) return null;
+      const beforeRaw = clone(state.users[idx]);
       const removed = sanitizeUser(state.roles, state.users[idx]);
-      state.users.splice(idx, 1);
-      if (ctx.isDbConnected()) {
-        await ctx.models.UserModel.deleteOne({ id });
-      } else {
-        await ctx.persistFile();
-      }
+      await ctx.persistChange(
+        () => {
+          state.users.splice(idx, 1);
+        },
+        () => ctx.models.UserModel.deleteOne({ id }),
+        () => {
+          state.users.splice(idx, 0, beforeRaw);
+        },
+      );
       return removed;
     },
   };

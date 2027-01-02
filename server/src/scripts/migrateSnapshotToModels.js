@@ -76,7 +76,9 @@ export async function migrateSnapshotToModels({
     }
     await SiteSection.findOneAndUpdate(
       { key: sec.key },
-      overwrite ? { key: sec.key, data: sec.data } : { $setOnInsert: { key: sec.key, data: sec.data } },
+      overwrite
+        ? { key: sec.key, data: sec.data }
+        : { $setOnInsert: { key: sec.key, data: sec.data } },
       { upsert: true, new: true },
     );
     sectionsMigrated += 1;
@@ -125,8 +127,7 @@ export async function migrateSnapshotToModels({
 }
 
 const isDirectExecution =
-  process.argv[1] &&
-  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 
 if (isDirectExecution) {
   const overwrite = process.argv.includes('--overwrite');

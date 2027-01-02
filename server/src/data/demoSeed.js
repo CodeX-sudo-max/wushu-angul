@@ -89,8 +89,7 @@ export function getDemoSeedContent() {
       aboutCommunity: {
         caption: '02 / DEMO COMMUNITY SECTION',
         heading: 'DEMO — SAMPLE COMMUNITY HEADING',
-        paragraph1:
-          'DEMO preview copy: Sample paragraph illustrating the community overview card.',
+        paragraph1: 'DEMO preview copy: Sample paragraph illustrating the community overview card.',
         paragraph2:
           'DEMO preview copy: Edit or replace all pillars and descriptions in the Admin Console.',
         image: '/images/about_us_light_theme_leadership_section_background_image.webp',
@@ -112,8 +111,8 @@ export function getDemoSeedContent() {
         silverCount: 0,
         bronzeCount: 0,
         medalists: [
-          { name: 'Sample Athlete 1', detail: 'DEMO Entry' },
-          { name: 'Sample Athlete 2', detail: 'DEMO Entry' },
+          { name: 'Sample Athlete 1', medal: 'Gold', event: 'DEMO Taolu Event' },
+          { name: 'Sample Athlete 2', medal: 'Silver', event: 'DEMO Sanda Event' },
         ],
         photo: '/images/achievements_page_background.webp',
         photoCaption: 'DEMO sample tournament photograph (placeholder only)',
@@ -139,9 +138,30 @@ export function getDemoSeedContent() {
     },
     collections: {
       homeButtons: [
-        { id: 'btn-1', label: 'DEMO News', route: 'news', variant: 'primary', isVisible: true, order: 1 },
-        { id: 'btn-2', label: 'DEMO Events', route: 'events', variant: 'primary', isVisible: true, order: 2 },
-        { id: 'btn-3', label: 'DEMO Dojos', route: 'dojos', variant: 'primary', isVisible: true, order: 3 },
+        {
+          id: 'btn-1',
+          label: 'DEMO News',
+          route: 'news',
+          variant: 'primary',
+          isVisible: true,
+          order: 1,
+        },
+        {
+          id: 'btn-2',
+          label: 'DEMO Events',
+          route: 'events',
+          variant: 'primary',
+          isVisible: true,
+          order: 2,
+        },
+        {
+          id: 'btn-3',
+          label: 'DEMO Dojos',
+          route: 'dojos',
+          variant: 'primary',
+          isVisible: true,
+          order: 3,
+        },
       ],
       historyMilestones: [
         {
@@ -415,8 +435,8 @@ export function getDemoSeedContent() {
           image: '/images/about_us_background_image_first_page.webp',
           featuredSpotlight: false,
           subEvents: [
-            { title: 'DEMO Sub-Event 1A', description: 'Sample division description.' },
-            { title: 'DEMO Sub-Event 1B', description: 'Sample division description.' },
+            { title: 'DEMO Sub-Event 1A', time: '09:30 AM', venue: 'Mat A' },
+            { title: 'DEMO Sub-Event 1B', time: '11:30 AM', venue: 'Mat B' },
           ],
           isVisible: true,
         },
@@ -431,7 +451,7 @@ export function getDemoSeedContent() {
           description: 'DEMO placeholder seminar details for local preview.',
           image: '/images/about_us_light_theme_leadership_section_background_image.webp',
           featuredSpotlight: false,
-          subEvents: [{ title: 'DEMO Sub-Event 2A', description: 'Sample rules workshop.' }],
+          subEvents: [{ title: 'DEMO Sub-Event 2A', time: '10:30 AM', venue: 'Main Hall' }],
           isVisible: true,
         },
         {
@@ -447,8 +467,8 @@ export function getDemoSeedContent() {
           featuredSpotlight: true,
           spotlightHighlights: 'DEMO sample spotlight highlights text.',
           subEvents: [
-            { title: 'DEMO Sub-Event 3A', description: 'Sample bracket session.' },
-            { title: 'DEMO Sub-Event 3B', description: 'Sample finals session.' },
+            { title: 'DEMO Sub-Event 3A', time: '09:00 AM', venue: 'Indoor Arena' },
+            { title: 'DEMO Sub-Event 3B', time: '02:00 PM', venue: 'Indoor Arena' },
           ],
           isVisible: true,
         },
@@ -507,8 +527,8 @@ export function getDemoSeedContent() {
           featuredSpotlight: true,
           spotlightHighlights: 'DEMO upcoming tournament divisions and schedule.',
           subEvents: [
-            { title: 'DEMO Sub-Event 7A', description: 'Sample forms division.' },
-            { title: 'DEMO Sub-Event 7B', description: 'Sample combat division.' },
+            { title: 'DEMO Sub-Event 7A', time: '09:00 AM', venue: 'Ring 1' },
+            { title: 'DEMO Sub-Event 7B', time: '01:00 PM', venue: 'Ring 2' },
           ],
           isVisible: true,
         },
@@ -683,9 +703,9 @@ export function getDemoSeedContent() {
           silver: 0,
           bronze: 0,
           details: [
-            { label: 'Category', value: 'DEMO Sample Division' },
-            { label: 'Venue', value: 'DEMO Sample Hall' },
-            { label: 'Note', value: 'Sample placeholder entry only' },
+            'Category: DEMO Sample Division',
+            'Venue: DEMO Sample Hall',
+            'Note: Sample placeholder entry only',
           ],
           isVisible: true,
         },
@@ -699,9 +719,9 @@ export function getDemoSeedContent() {
           silver: 0,
           bronze: 0,
           details: [
-            { label: 'Dates', value: 'DEMO Dates' },
-            { label: 'Venue', value: 'DEMO Sample Stadium' },
-            { label: 'Note', value: 'Sample placeholder entry only' },
+            'Dates: DEMO Dates',
+            'Venue: DEMO Sample Stadium',
+            'Note: Sample placeholder entry only',
           ],
           isVisible: true,
         },
@@ -715,9 +735,9 @@ export function getDemoSeedContent() {
           silver: 0,
           bronze: 0,
           details: [
-            { label: 'Category', value: 'DEMO Sample Division' },
-            { label: 'Venue', value: 'DEMO Sample Venue' },
-            { label: 'Note', value: 'Sample placeholder entry only' },
+            'Category: DEMO Sample Division',
+            'Venue: DEMO Sample Venue',
+            'Note: Sample placeholder entry only',
           ],
           isVisible: true,
         },
@@ -731,9 +751,9 @@ export function getDemoSeedContent() {
           silver: 0,
           bronze: 0,
           details: [
-            { label: 'Organiser', value: 'DEMO Sample Organiser' },
-            { label: 'Venue', value: 'DEMO Sample Venue' },
-            { label: 'Note', value: 'Sample placeholder entry only' },
+            'Organiser: DEMO Sample Organiser',
+            'Venue: DEMO Sample Venue',
+            'Note: Sample placeholder entry only',
           ],
           isVisible: true,
         },

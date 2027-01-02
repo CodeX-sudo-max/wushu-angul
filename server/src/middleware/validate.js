@@ -35,16 +35,27 @@ export function validateStrongPassword(password) {
   if (value.length < 8 || value.length > 128) {
     return 'Password must be between 8 and 128 characters.';
   }
-  if (!/[A-Z]/.test(value) || !/[a-z]/.test(value) || !/\d/.test(value) || !/[^A-Za-z0-9]/.test(value)) {
+  if (
+    !/[A-Z]/.test(value) ||
+    !/[a-z]/.test(value) ||
+    !/\d/.test(value) ||
+    !/[^A-Za-z0-9]/.test(value)
+  ) {
     return 'Password must include uppercase, lowercase, number, and special character.';
   }
   return '';
 }
 
 export function isValidHttpOrLocalUrl(url) {
-  const trimmed = cleanString(url, { maxLength: 500 });
+  if (url === null || url === undefined) return true;
+  const trimmed = String(url).trim();
   if (!trimmed) return true;
-  if (trimmed.startsWith('/') || trimmed.startsWith('#')) return true;
+  if (trimmed.length > 500) return false;
+  if (trimmed.startsWith('#')) return true;
+  if (trimmed.startsWith('/')) {
+    if (trimmed[1] === '/' || trimmed[1] === '\\') return false;
+    return true;
+  }
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === 'http:' || parsed.protocol === 'https:';
